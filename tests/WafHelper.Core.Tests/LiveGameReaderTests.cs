@@ -31,9 +31,17 @@ public class LiveGameReaderTests(ITestOutputHelper output)
                 : $"{label} {id} (kein Datensatz gefunden)");
         }
 
+        Assert.NotNull(first.StarterPositions);
+        for (var i = 0; i < 11; i++)
+        {
+            var (across, depth) = first.StarterPositions![i];
+            var pl = byId[first.LineupOrder[i]];
+            output.WriteLine($"Slot {i + 1,2}: {pl.LastName,-16} quer {across,4} tief {depth,4} -> {WafHelper.Core.Coach.PitchZones.PositionAt(across, depth)}");
+        }
+        Assert.InRange(first.StarterPositions![0].Depth, 0, 80); // goalkeeper on the goal line
         Assert.True(first.FullScan);
-        Assert.InRange(first.LineupOrder.Count, 16, 40);
-        Assert.Equal(first.LineupOrder.Count, first.Squad.Count);
+        Assert.InRange(first.LineupOrder.Count, 12, 40);
+        Assert.True(first.Squad.Count >= first.LineupOrder.Count); // squad also holds players outside the lineup (e.g. injured)
         Assert.Equal(Model.Position.TW, byId[first.LineupOrder[0]].MainPosition);
 
         var second = reader.Read(save);

@@ -75,6 +75,7 @@
   <data name="Ui_AppTitle" xml:space="preserve"><value>WAF Co-Trainer</value></data>
   <data name="Ui_SaveGame" xml:space="preserve"><value>Spielstand</value></data>
   <data name="Ui_Reload" xml:space="preserve"><value>Neu laden</value></data>
+  <data name="Ui_ReloadTip" xml:space="preserve"><value>Lädt den Spielstand neu und liest das laufende Spiel komplett neu ein. Im Live-Modus kommen Änderungen im Spiel aber auch ohne Klick nach spätestens 3 Sekunden an.</value></data>
   <data name="Ui_AutoRefresh" xml:space="preserve"><value>Automatisch aktualisieren</value></data>
   <data name="Ui_AlwaysOnTop" xml:space="preserve"><value>Immer im Vordergrund</value></data>
   <data name="Ui_Language" xml:space="preserve"><value>Sprache</value></data>
@@ -150,4 +151,10 @@ Fitness {2} · Form {3}</value></data>
   <data name="Cmp_Same" xml:space="preserve"><value>Deine Startelf entspricht der Empfehlung. ✔</value></data>
   <data name="Cmp_In" xml:space="preserve"><value>Rein</value></data>
   <data name="Cmp_Out" xml:space="preserve"><value>Raus</value></data>
+  <data name="Pitch_Recommended" xml:space="preserve"><value>Empfehlung</value></data>
+  <data name="Pitch_Current" xml:space="preserve"><value>Aktuell im Spiel</value></data>
+  <data name="Pitch_Subtitle" xml:space="preserve"><value>{0} · Ø {1:0.00}</value></data>
+  <data name="Bench_InGame" xml:space="preserve"><value>Bank im Spiel</value></data>
+  <data name="Diff_In" xml:space="preserve"><value>Laut Empfehlung neu in die Startelf.</value></data>
+  <data name="Diff_Out" xml:space="preserve"><value>Laut Empfehlung nicht in der Startelf.</value></data>
 </root>

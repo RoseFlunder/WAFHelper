@@ -13,9 +13,26 @@ public interface IPitchItem
     double Y { get; }
 }
 
+/// <summary>How a starter differs from the other pitch: +1 = comes in (recommendation), −1 = goes out (current).</summary>
+public enum SlotDiff { None, In, Out }
+
 /// <summary>A player chip on the pitch.</summary>
-public sealed partial class PitchSlotViewModel(SlotAssignment a, Action<Player> select) : ViewModelBase, IPitchItem
+public sealed partial class PitchSlotViewModel(SlotAssignment a, Action<Player> select, SlotDiff diff = SlotDiff.None) : ViewModelBase, IPitchItem
 {
+    public IBrush DiffBrush => diff switch
+    {
+        SlotDiff.In => Palette.Good,
+        SlotDiff.Out => Palette.Bad,
+        _ => Brushes.Transparent,
+    };
+
+    public string DiffMark => diff switch
+    {
+        SlotDiff.In => "+",
+        SlotDiff.Out => "−",
+        _ => "",
+    };
+
     public double X => a.Slot.X;
     public double Y => a.Slot.Y;
     public Player Player => a.Player;
@@ -37,7 +54,13 @@ public sealed partial class PitchSlotViewModel(SlotAssignment a, Action<Player> 
     };
 
     public string Tooltip => Loc.F("Ui_ChipTip", a.Player.Name, a.Slot.Position.Text(), a.Rating.FitText, a.Rating.Value,
-        a.Rating.Explain(), a.Player.Form, a.Player.Condition, a.Player.Freshness, a.Type.Text());
+        a.Rating.Explain(), a.Player.Form, a.Player.Condition, a.Player.Freshness, a.Type.Text())
+        + diff switch
+        {
+            SlotDiff.In => "\n" + Loc.T("Diff_In"),
+            SlotDiff.Out => "\n" + Loc.T("Diff_Out"),
+            _ => "",
+        };
 
     [RelayCommand]
     private void Select() => select(a.Player);
@@ -60,6 +83,14 @@ public sealed partial class BenchItemViewModel(BenchPick b, int number, Action<P
     [RelayCommand]
     private void Select() => select(b.Player);
 }
+
+/// <summary>One pitch with its bench (recommendation or the current lineup in the game).</summary>
+public sealed record PitchViewModel(
+    string Title,
+    string Subtitle,
+    IReadOnlyList<PitchSlotViewModel> Slots,
+    IReadOnlyList<BenchItemViewModel> Bench,
+    IBrush Accent);
 
 /// <summary>Entry of the formation selector.</summary>
 public sealed class FormationOptionViewModel(LineupProposal proposal, bool recommended)

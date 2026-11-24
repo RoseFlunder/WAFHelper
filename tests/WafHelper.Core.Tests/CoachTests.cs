@@ -69,3 +69,22 @@ public class CoachTests(ITestOutputHelper output)
         Assert.Equal(Position.TW, best.StartingEleven.Single(a => a.Slot.Position == Position.TW).Player.MainPosition);
     }
 }
+
+public class PitchZoneTests
+{
+    // In-game coordinates of the lineup 4-1-4-1 with an attacking midfielder (read from the running game, 24.11.2026)
+    private static readonly (int, int)[] Ingame =
+        [(500, 1), (124, 227), (879, 227), (626, 227), (374, 227), (636, 418), (130, 592), (884, 609), (364, 490), (503, 665), (513, 872)];
+
+    [Fact]
+    public void Maps_ingame_coordinates_to_positions()
+    {
+        Model.Position[] expected = [Model.Position.TW, Model.Position.LAV, Model.Position.RAV, Model.Position.IV, Model.Position.IV,
+            Model.Position.DM, Model.Position.LM, Model.Position.RM, Model.Position.ZM, Model.Position.OM, Model.Position.ST];
+        Assert.Equal(expected, Ingame.Select(c => WafHelper.Core.Coach.PitchZones.PositionAt(c.Item1, c.Item2)));
+    }
+
+    [Fact]
+    public void Names_formation_by_zones() =>
+        Assert.Equal("4-1-3-1-1", WafHelper.Core.Coach.PitchZones.FormationName(Ingame));
+}

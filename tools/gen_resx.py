@@ -101,6 +101,8 @@ TABLE = [
     ("Ui_AppTitle", "WAF Co-Trainer", "WAF Assistant Coach"),
     ("Ui_SaveGame", "Spielstand", "Save game"),
     ("Ui_Reload", "Neu laden", "Reload"),
+    ("Ui_ReloadTip", "Lädt den Spielstand neu und liest das laufende Spiel komplett neu ein. Im Live-Modus kommen Änderungen im Spiel aber auch ohne Klick nach spätestens 3 Sekunden an.",
+     "Reloads the save game and re-reads the running game from scratch. In live mode, changes in the game also arrive on their own within 3 seconds."),
     ("Ui_AutoRefresh", "Automatisch aktualisieren", "Auto refresh"),
     ("Ui_AlwaysOnTop", "Immer im Vordergrund", "Always on top"),
     ("Ui_Language", "Sprache", "Language"),
@@ -177,6 +179,12 @@ TABLE = [
     ("Cmp_Same", "Deine Startelf entspricht der Empfehlung. ✔", "Your starting eleven matches the recommendation. ✔"),
     ("Cmp_In", "Rein", "In"),
     ("Cmp_Out", "Raus", "Out"),
+    ("Pitch_Recommended", "Empfehlung", "Recommended"),
+    ("Pitch_Current", "Aktuell im Spiel", "Current (in game)"),
+    ("Pitch_Subtitle", "{0} · Ø {1:0.00}", "{0} · avg {1:0.00}"),
+    ("Bench_InGame", "Bank im Spiel", "Bench in game"),
+    ("Diff_In", "Laut Empfehlung neu in die Startelf.", "Recommended to come into the starting eleven."),
+    ("Diff_Out", "Laut Empfehlung nicht in der Startelf.", "Not in the recommended starting eleven."),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

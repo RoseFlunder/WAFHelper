@@ -13,7 +13,12 @@ public sealed record LiveSnapshot(
     IReadOnlyList<uint> LineupOrder,
     DateTime ReadAt,
     TimeSpan Duration,
-    bool FullScan)
+    bool FullScan,
+    /// <summary>
+    /// Pitch position of each starter as placed in the game (same order as the eleven):
+    /// Across 0 = left touchline … 1000 = right, Depth 0 = own goal line … 1000 = opponent's. Null if unreadable.
+    /// </summary>
+    IReadOnlyList<(int Across, int Depth)>? StarterPositions = null)
 {
     public IReadOnlyList<uint> StartingEleven => LineupOrder.Take(11).ToList();
     public IReadOnlyList<uint> Bench => LineupOrder.Skip(11).Take(9).ToList();
@@ -23,9 +28,11 @@ public sealed record LiveSnapshot(
 /// Reads the manager's squad live from the running <c>waf2024.exe</c>.
 /// <para>
 /// The game keeps the same bit-packed player records in RAM as in the save (first 353 bytes identical), so the
-/// save's decoder and name pools are reused. The first read scans the heap for (a) the lineup list — a run of
-/// u32 player IDs in UI order — and (b) the records of those players; later reads only re-read the cached
-/// addresses and rescan when something no longer validates.
+/// save's decoder and name pools are reused. The live matchday lineup is a structure holding exactly 11 u32
+/// player IDs (the starters, slot order), followed by formation data and — about 0x60 bytes later — the bench
+/// and reserves as another u32 run. (Other squad lists in RAM are stale copies and do not follow edits.)
+/// The first read scans the heap for that structure and for the player records; later reads only re-read
+/// the cached addresses and rescan when something no longer validates.
 /// </para>
 /// </summary>
 [SupportedOSPlatform("windows")]
@@ -34,17 +41,26 @@ public sealed class LiveGameReader : IDisposable
     public const string ProcessName = "waf2024";
     private const int Chunk = 16 * 1024 * 1024;
     private const int Overlap = RecordLayout.SaveRecordSize + 64;
-    private const int MinSquad = 16, MaxSquad = 40;
+    private const int MinRun = 9, MaxSquad = 40, StartingEleven = 11;
+    /// <summary>Bench run starts this many bytes after the end of the starting eleven at most.</summary>
+    private const ulong MaxBenchGap = 0x400;
 
     private readonly ProcessMemory _memory;
     private readonly Dictionary<uint, ulong> _recordAddress = new();
-    private ulong _lineupAddress;
-    private int _lineupLength;
+    private ulong _elevenAddress;
+    private ulong _benchAddress;
 
     private LiveGameReader(ProcessMemory memory) => _memory = memory;
 
     public int ProcessId => _memory.ProcessId;
     public bool HasExited => _memory.HasExited;
+
+    /// <summary>Forgets all cached addresses; the next <see cref="Read"/> does a full heap scan.</summary>
+    public void Invalidate()
+    {
+        _recordAddress.Clear();
+        _elevenAddress = _benchAddress = 0;
+    }
 
     public static LiveGameReader? TryAttach() => ProcessMemory.Open(ProcessName) is { } m ? new LiveGameReader(m) : null;
 
@@ -63,28 +79,58 @@ public sealed class LiveGameReader : IDisposable
 
         var squad = new List<Player>(lineup.Count);
         var rec = new byte[RecordLayout.SaveRecordSize];
-        foreach (var id in lineup)
+        // players listed neither in the eleven nor on the bench (e.g. injured) still belong to the squad
+        var everyone = lineup.Concat(save.Squad.Select(p => p.Id).Where(id => !lineup.Contains(id)));
+        foreach (var id in everyone)
         {
             if (!_recordAddress.TryGetValue(id, out var addr)) continue;
             if (_memory.Read(addr, rec) != rec.Length) continue;
             squad.Add(RecordLayout.Decode(rec, save.FirstNames, save.LastNames));
         }
-        return new LiveSnapshot(squad, lineup, DateTime.Now, sw.Elapsed, full);
+        return new LiveSnapshot(squad, lineup, DateTime.Now, sw.Elapsed, full, ReadStarterPositions());
+    }
+
+    /// <summary>The 11 starter IDs are directly followed by 11 (across, depth) u32 pairs in the range 0..1000.</summary>
+    private List<(int, int)>? ReadStarterPositions()
+    {
+        if (_elevenAddress == 0) return null;
+        var buf = new byte[StartingEleven * 8];
+        if (_memory.Read(_elevenAddress + StartingEleven * 4, buf) != buf.Length) return null;
+        var result = new List<(int, int)>(StartingEleven);
+        for (var i = 0; i < StartingEleven; i++)
+        {
+            var across = BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i * 8));
+            var depth = BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i * 8 + 4));
+            if (across > 1000 || depth > 1000) return null;
+            result.Add(((int)across, (int)depth));
+        }
+        return result;
     }
 
     // ------------------------------------------------------------------ cheap refresh
     private List<uint>? RereadLineup(SaveGame save)
     {
-        if (_lineupAddress == 0) return null;
-        var buf = new byte[_lineupLength * 4 + 4];
-        if (_memory.Read(_lineupAddress, buf) != buf.Length) return null;
-        var ids = new List<uint>(_lineupLength);
-        for (var i = 0; i < _lineupLength; i++) ids.Add(BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i * 4)));
-        // still a list of distinct, known players (lineup changes keep the address, a squad change may not)
-        var plausible = IdFilter(save);
-        return ids.All(plausible) && ids.Distinct().Count() == ids.Count && BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(_lineupLength * 4)) is var next && !plausible(next)
-            ? ids
-            : null;
+        if (_elevenAddress == 0) return null;
+        var ids = new IdTable(save);
+        var eleven = ReadRun(_elevenAddress, StartingEleven, ids);
+        if (eleven.Count != StartingEleven) return null;
+        var bench = ReadRun(_benchAddress, MaxSquad, ids).Where(id => !eleven.Contains(id)).ToList();
+        return bench.Count == 0 ? null : [.. eleven, .. bench];
+    }
+
+    /// <summary>Reads up to <paramref name="max"/> distinct plausible IDs starting at <paramref name="address"/>.</summary>
+    private List<uint> ReadRun(ulong address, int max, IdTable ids)
+    {
+        var buf = new byte[max * 4];
+        var n = _memory.Read(address, buf) / 4;
+        var run = new List<uint>(max);
+        for (var i = 0; i < n; i++)
+        {
+            var v = BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i * 4));
+            if (!ids.IsPlausible(v) || run.Contains(v)) break;
+            run.Add(v);
+        }
+        return run;
     }
 
     private bool RecordsStillValid(List<uint> lineup, SaveGame save)
@@ -99,26 +145,29 @@ public sealed class LiveGameReader : IDisposable
     }
 
     // ------------------------------------------------------------------ full heap scan
-    /// <summary>Known players, or new ones created after the save (IDs only grow). Flat table for a fast heap scan.</summary>
+    /// <summary>
+    /// The manager's squad at save time, or players created after the save (IDs only grow). Restricting the scan
+    /// to these IDs makes the 11-player run end exactly where the formation data begins. Flat table for speed.
+    /// </summary>
     private sealed class IdTable
     {
         private readonly bool[] _known;
-        private readonly uint _newLimit;
+        private readonly uint _newFrom, _newLimit;
 
         public IdTable(SaveGame save)
         {
-            var max = save.Players.Count == 0 ? 0u : save.Players.Keys.Max();
-            _known = new bool[max + 1];
-            foreach (var id in save.Players.Keys) _known[id] = true;
+            var maxAll = save.Players.Count == 0 ? 0u : save.Players.Keys.Max();
+            var squadMax = save.Squad.Count == 0 ? 0u : save.Squad.Max(p => p.Id);
+            _known = new bool[squadMax + 1];
+            foreach (var p in save.Squad) _known[p.Id] = true;
             _known[0] = false;
-            _newLimit = max + 1_000_000u;
+            _newFrom = maxAll + 1;
+            _newLimit = maxAll + 1_000_000u;
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        public bool IsPlausible(uint id) => id < (uint)_known.Length ? _known[id] : id < _newLimit;
+        public bool IsPlausible(uint id) => id < (uint)_known.Length ? _known[id] : id >= _newFrom && id < _newLimit;
     }
-
-    private static Func<uint, bool> IdFilter(SaveGame save) => new IdTable(save).IsPlausible;
 
     private static bool LooksLikeRecordOf(ReadOnlySpan<byte> rec, uint id, SaveGame save)
     {
@@ -137,13 +186,11 @@ public sealed class LiveGameReader : IDisposable
     private List<uint> FullScan(SaveGame save)
     {
         _recordAddress.Clear();
-        _lineupAddress = 0;
+        _elevenAddress = _benchAddress = 0;
         var saveSquad = save.Squad.Select(p => p.Id).ToHashSet();
         var goalkeepers = save.Players.Values.Where(p => p.MainPosition == Position.TW).Select(p => p.Id).ToHashSet();
 
-        // pass 1: candidate lineup lists (runs of distinct plausible IDs, 4-byte aligned)
         var lists = new List<(ulong Address, uint[] Ids)>();
-        // pass 2 needs the wanted IDs, so remember record candidates for every plausible ID seen at 8-byte alignment
         var recordCandidates = new Dictionary<uint, List<ulong>>();
 
         var ids = new IdTable(save);
@@ -180,24 +227,30 @@ public sealed class LiveGameReader : IDisposable
                 }
             });
 
-        // choose the lineup list: most overlap with the saved squad, starts with a goalkeeper, longest, most copies
-        var best = lists
-            .GroupBy(l => string.Join(',', l.Ids))
-            .Select(g => (Address: g.Min(x => x.Address), g.First().Ids, Copies: g.Count()))
-            .OrderByDescending(l => l.Ids.Count(saveSquad.Contains) - l.Ids.Count(id => !saveSquad.Contains(id)))
-            .ThenByDescending(l => goalkeepers.Contains(l.Ids[0]))
-            .ThenByDescending(l => l.Ids.Length)
-            .ThenByDescending(l => l.Copies)
+        // the live lineup: a run of exactly 11 (goalkeeper first) followed closely by the bench run
+        var byAddress = lists.OrderBy(l => l.Address).ToList();
+        var best = byAddress
+            .Where(l => l.Ids.Length == StartingEleven && goalkeepers.Contains(l.Ids[0]))
+            .Select(xi =>
+            {
+                var end = xi.Address + StartingEleven * 4;
+                var bench = byAddress.FirstOrDefault(b => b.Address > end && b.Address <= end + MaxBenchGap);
+                return (Eleven: xi, Bench: bench);
+            })
+            .Where(c => c.Bench.Ids is not null)
+            .OrderByDescending(c => c.Eleven.Ids.Concat(c.Bench.Ids).Count(saveSquad.Contains))
+            .ThenBy(c => c.Bench.Address - c.Eleven.Address)
             .FirstOrDefault();
 
-        if (best.Ids is null) return [];
-        _lineupAddress = best.Address;
-        _lineupLength = best.Ids.Length;
+        if (best.Eleven.Ids is null) return [];
+        _elevenAddress = best.Eleven.Address;
+        _benchAddress = best.Bench.Address;
+        List<uint> lineup = [.. best.Eleven.Ids, .. best.Bench.Ids.Where(id => !best.Eleven.Ids.Contains(id))];
 
-        foreach (var id in best.Ids)
+        foreach (var id in lineup.Concat(saveSquad))
             if (recordCandidates.TryGetValue(id, out var addrs))
                 _recordAddress[id] = addrs.Min();
-        return [.. best.Ids];
+        return lineup;
     }
 
     /// <summary>
@@ -233,7 +286,7 @@ public sealed class LiveGameReader : IDisposable
             var j = i + 1;
             while (j < words.Length && j - i <= MaxSquad && ids.IsPlausible(words[j])) j++;
             var len = j - i;
-            if (len is < MinSquad or > MaxSquad) continue;
+            if (len is < MinRun or > MaxSquad) continue;
             var run = words.Slice(i, len).ToArray();
             if (run.Distinct().Count() == len) lists.Add((baseAddress + (ulong)(i * 4), run));
         }

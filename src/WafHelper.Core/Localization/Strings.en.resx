@@ -75,6 +75,7 @@
   <data name="Ui_AppTitle" xml:space="preserve"><value>WAF Assistant Coach</value></data>
   <data name="Ui_SaveGame" xml:space="preserve"><value>Save game</value></data>
   <data name="Ui_Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Ui_ReloadTip" xml:space="preserve"><value>Reloads the save game and re-reads the running game from scratch. In live mode, changes in the game also arrive on their own within 3 seconds.</value></data>
   <data name="Ui_AutoRefresh" xml:space="preserve"><value>Auto refresh</value></data>
   <data name="Ui_AlwaysOnTop" xml:space="preserve"><value>Always on top</value></data>
   <data name="Ui_Language" xml:space="preserve"><value>Language</value></data>
@@ -150,4 +151,10 @@ Fitness {2} · form {3}</value></data>
   <data name="Cmp_Same" xml:space="preserve"><value>Your starting eleven matches the recommendation. ✔</value></data>
   <data name="Cmp_In" xml:space="preserve"><value>In</value></data>
   <data name="Cmp_Out" xml:space="preserve"><value>Out</value></data>
+  <data name="Pitch_Recommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="Pitch_Current" xml:space="preserve"><value>Current (in game)</value></data>
+  <data name="Pitch_Subtitle" xml:space="preserve"><value>{0} · avg {1:0.00}</value></data>
+  <data name="Bench_InGame" xml:space="preserve"><value>Bench in game</value></data>
+  <data name="Diff_In" xml:space="preserve"><value>Recommended to come into the starting eleven.</value></data>
+  <data name="Diff_Out" xml:space="preserve"><value>Not in the recommended starting eleven.</value></data>
 </root>

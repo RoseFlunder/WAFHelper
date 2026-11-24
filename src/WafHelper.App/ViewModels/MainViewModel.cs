@@ -158,8 +158,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         if (value is not null) ShowProposal(value.Proposal);
     }
 
-    public ObservableCollection<PitchSlotViewModel> PitchSlots { get; } = [];
-    public ObservableCollection<BenchItemViewModel> Bench { get; } = [];
+    /// <summary>One or two pitches: the recommendation and — in live mode — the current lineup in the game.</summary>
+    public ObservableCollection<PitchViewModel> Pitches { get; } = [];
     public ObservableCollection<string> Notes { get; } = [];
 
     [ObservableProperty]
@@ -197,8 +197,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private async Task Reload()
     {
+        // reload the save file AND re-read the running game from scratch
+        _live?.Invalidate();
+        _liveSignature = "";
         RefreshSaveList(selectNewest: false);
         await LoadSelectedAsync();
+        await PollLiveAsync();
     }
 
     private void RefreshSaveList(bool selectNewest)
@@ -289,8 +293,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private void ClearLineup()
     {
-        PitchSlots.Clear();
-        Bench.Clear();
+        Pitches.Clear();
         Notes.Clear();
         HasNotes = false;
     }
@@ -298,8 +301,15 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private void ShowProposal(LineupProposal proposal)
     {
         ClearLineup();
-        foreach (var a in proposal.StartingEleven) PitchSlots.Add(new PitchSlotViewModel(a, SelectPlayer));
-        for (var i = 0; i < proposal.Bench.Count; i++) Bench.Add(new BenchItemViewModel(proposal.Bench[i], i + 1, SelectPlayer));
+        var current = BuildInGameProposal();
+        var currentIds = current?.StartingEleven.Select(a => a.Player.Id).ToHashSet();
+        var recommendedIds = proposal.StartingEleven.Select(a => a.Player.Id).ToHashSet();
+
+        Pitches.Add(BuildPitch(proposal, Loc.T("Pitch_Recommended"), Palette.Good,
+            a => currentIds is not null && !currentIds.Contains(a.Player.Id) ? SlotDiff.In : SlotDiff.None));
+        if (current is not null)
+            Pitches.Add(BuildPitch(current, Loc.T("Pitch_Current"), Palette.Analytiker,
+                a => !recommendedIds.Contains(a.Player.Id) ? SlotDiff.Out : SlotDiff.None));
         foreach (var n in proposal.Notes) Notes.Add(n);
         HasNotes = Notes.Count > 0;
 
@@ -353,6 +363,39 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         SelectedPlayer = new PlayerDetailViewModel(p, _evaluator, DateOnly.FromDateTime(DateTime.Today));
         HasSelectedPlayer = true;
         SelectedTab = 2;
+    }
+
+    private PitchViewModel BuildPitch(LineupProposal p, string title, IBrush accent, Func<SlotAssignment, SlotDiff> diff) =>
+        new(title,
+            Loc.F("Pitch_Subtitle", p.Formation.Name, p.AverageValue),
+            p.StartingEleven.Select(a => new PitchSlotViewModel(a, SelectPlayer, diff(a))).ToList(),
+            p.Bench.Select((b, i) => new BenchItemViewModel(b, i + 1, SelectPlayer)).ToList(),
+            accent);
+
+    /// <summary>The lineup currently set in the game (live mode), placed at the game's own pitch coordinates.</summary>
+    private LineupProposal? BuildInGameProposal()
+    {
+        if (_snapshot is not { StarterPositions: { Count: 11 } spots } snap || snap.LineupOrder.Count < 11) return null;
+        var byId = CurrentSquad.ToDictionary(p => p.Id);
+        var starting = new List<SlotAssignment>(11);
+        for (var i = 0; i < 11; i++)
+        {
+            if (!byId.TryGetValue(snap.LineupOrder[i], out var player)) return null;
+            var (across, depth) = spots[i];
+            var position = PitchZones.PositionAt(across, depth);
+            // game: depth 0 = own goal; pitch view: Y 0 = opponent's goal
+            var slot = new FormationSlot(position, Math.Clamp(across / 1000.0, 0.08, 0.92), Math.Clamp(1 - depth / 1000.0, 0.07, 0.93));
+            starting.Add(new SlotAssignment(slot, player, _evaluator.Rate(player, position), PlayerTypeEstimator.Estimate(player)));
+        }
+
+        var bench = snap.Bench
+            .Where(byId.ContainsKey)
+            .Select(id => byId[id])
+            .Select(p => new BenchPick(p, p.MainPosition, _evaluator.Rate(p, p.MainPosition), Loc.T("Bench_InGame"), PlayerTypeEstimator.Estimate(p)))
+            .ToList();
+        var counts = Enum.GetValues<PlayerType>().ToDictionary(t => t, t => starting.Count(a => a.Type == t));
+        var formation = new Formation(PitchZones.FormationName(spots.Skip(1)), starting.Select(a => a.Slot).ToList());
+        return new LineupProposal(formation, starting, bench, starting.Sum(a => a.Rating.Value), counts, []);
     }
 
     private void UpdateComparison(LineupProposal proposal)

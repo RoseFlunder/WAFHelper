@@ -10,7 +10,7 @@
         x:Class="WafHelper.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Width="1560" Height="940" MinWidth="1100" MinHeight="700"
+        Width="1680" Height="960" MinWidth="1200" MinHeight="700"
         Topmost="{Binding AlwaysOnTop}"
         Title="{l:Tr Ui_AppTitle}">
 
@@ -96,7 +96,7 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <Button Content="{l:Tr Ui_Reload}" Command="{Binding ReloadCommand}" />
+        <Button Content="{l:Tr Ui_Reload}" Command="{Binding ReloadCommand}" ToolTip.Tip="{l:Tr Ui_ReloadTip}" />
         <ToggleSwitch IsChecked="{Binding AutoRefresh}" OnContent="{l:Tr Ui_AutoRefresh}" OffContent="{l:Tr Ui_AutoRefresh}" />
         <ToggleSwitch IsChecked="{Binding LiveMode}" OnContent="{l:Tr Ui_Live}" OffContent="{l:Tr Ui_Live}" ToolTip.Tip="{l:Tr Ui_LiveTip}" />
         <ToggleSwitch IsChecked="{Binding AlwaysOnTop}" OnContent="{l:Tr Ui_AlwaysOnTop}" OffContent="{l:Tr Ui_AlwaysOnTop}" />
@@ -117,7 +117,7 @@
       <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="muted" VerticalAlignment="Center" />
     </Grid>
 
-    <Grid ColumnDefinitions="470,12,*,12,430">
+    <Grid ColumnDefinitions="450,12,*,12,400">
 
       <!-- ===================================================== squad -->
       <Border Classes="card">
@@ -165,9 +165,9 @@
         </DockPanel>
       </Border>
 
-      <!-- ===================================================== pitch -->
-      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,150">
-        <Grid Grid.ColumnSpan="2" ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+      <!-- ===================================================== pitches: recommendation | current (in game) -->
+      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
           <TextBlock Classes="h2" Margin="0,0,12,0" VerticalAlignment="Center" Text="{l:Tr Ui_Formation}" />
           <ComboBox Grid.Column="1" ItemsSource="{Binding Formations}" SelectedItem="{Binding SelectedFormation}" MinWidth="260">
             <ComboBox.ItemTemplate>
@@ -178,86 +178,110 @@
           </ComboBox>
         </Grid>
 
-        <Viewbox Grid.Row="1" Stretch="Uniform" VerticalAlignment="Top">
-          <Grid Width="560" Height="800">
-            <c:PitchBackground />
-            <ItemsControl ItemsSource="{Binding PitchSlots}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <c:PitchPanel />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:PitchSlotViewModel">
-                  <Button Classes="chip" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tooltip}">
-                    <Border Width="118" CornerRadius="10" Background="#E6101820" BorderBrush="{Binding TypeBrush}" BorderThickness="0,0,0,4" Padding="8,6">
-                      <StackPanel Spacing="2">
-                        <Grid ColumnDefinitions="*,Auto">
-                          <TextBlock Text="{Binding Position}" Foreground="{Binding PositionBrush}" FontWeight="Bold" FontSize="13" />
-                          <TextBlock Grid.Column="1" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="13" />
-                        </Grid>
-                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="White" />
-                        <Grid ColumnDefinitions="Auto,*">
-                          <TextBlock Text="{Binding Value}" FontSize="13" Foreground="White" Margin="0,0,8,0" />
-                          <ProgressBar Grid.Column="1" Classes="bar" Height="5" MinHeight="5" MinWidth="0" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" />
-                        </Grid>
-                      </StackPanel>
-                    </Border>
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </Grid>
-        </Viewbox>
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Pitches}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PitchViewModel">
+              <Border Classes="card" Margin="0,0,8,0" Padding="8" BorderBrush="{Binding Accent}" BorderThickness="0,3,0,0">
+                <Grid RowDefinitions="Auto,*,Auto">
+                  <StackPanel Margin="2,0,0,6">
+                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{Binding Accent}" />
+                    <TextBlock Text="{Binding Subtitle}" Classes="muted" />
+                  </StackPanel>
 
-        <!-- bench -->
-        <Border Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Classes="card" Margin="10,0,0,0" Padding="8">
-          <StackPanel>
-            <TextBlock Classes="h2" Margin="0,0,0,6" Text="{l:Tr Ui_Bench}" />
-            <ItemsControl ItemsSource="{Binding Bench}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:BenchItemViewModel">
-                  <Button Classes="chip" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tooltip}" Margin="0,0,0,6" HorizontalAlignment="Stretch">
-                    <Border Width="132" CornerRadius="8" Background="#26FFFFFF" BorderBrush="{Binding TypeBrush}" BorderThickness="0,0,0,3" Padding="7,4">
-                      <StackPanel>
-                        <Grid ColumnDefinitions="Auto,*,Auto">
-                          <TextBlock Text="{Binding Slot}" FontSize="11" Opacity="0.7" Margin="0,0,6,0" />
-                          <TextBlock Grid.Column="1" Text="{Binding Position}" FontSize="11" FontWeight="Bold" />
-                          <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="11" />
-                        </Grid>
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="{Binding Reason}" FontSize="10" Opacity="0.65" TextTrimming="CharacterEllipsis" />
-                      </StackPanel>
-                    </Border>
-                  </Button>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
-        </Border>
+                  <Viewbox Grid.Row="1" Stretch="Uniform" VerticalAlignment="Top">
+                    <Grid Width="430" Height="620">
+                      <c:PitchBackground />
+                      <ItemsControl ItemsSource="{Binding Slots}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <c:PitchPanel />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:PitchSlotViewModel">
+                            <Button Classes="chip" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tooltip}">
+                              <Border CornerRadius="12" BorderBrush="{Binding DiffBrush}" BorderThickness="3">
+                                <Border Width="98" CornerRadius="9" Background="#E6101820" BorderBrush="{Binding TypeBrush}" BorderThickness="0,0,0,4" Padding="6,4">
+                                  <StackPanel Spacing="1">
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                      <TextBlock Text="{Binding Position}" Foreground="{Binding PositionBrush}" FontWeight="Bold" FontSize="14" />
+                                      <TextBlock Grid.Column="1" Text="{Binding DiffMark}" Foreground="{Binding DiffBrush}" FontWeight="Bold" FontSize="14" Margin="0,0,4,0" />
+                                      <TextBlock Grid.Column="2" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="14" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="White" />
+                                    <Grid ColumnDefinitions="Auto,*">
+                                      <TextBlock Text="{Binding Value}" FontSize="14" Foreground="White" Margin="0,0,8,0" />
+                                      <ProgressBar Grid.Column="1" Classes="bar" Height="5" MinHeight="5" MinWidth="0" VerticalAlignment="Center" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" />
+                                    </Grid>
+                                  </StackPanel>
+                                </Border>
+                              </Border>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </Grid>
+                  </Viewbox>
 
-        <!-- notes -->
+                  <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                    <TextBlock Text="{l:Tr Ui_Bench}" FontWeight="SemiBold" Margin="2,0,0,4" />
+                    <ItemsControl ItemsSource="{Binding Bench}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BenchItemViewModel">
+                          <Button Classes="chip" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tooltip}" Margin="0,0,4,4">
+                            <Border Width="104" CornerRadius="7" Background="#26FFFFFF" BorderBrush="{Binding TypeBrush}" BorderThickness="0,0,0,3" Padding="6,3">
+                              <StackPanel>
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                  <TextBlock Text="{Binding Slot}" FontSize="10" Opacity="0.7" Margin="0,0,4,0" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Position}" FontSize="10" FontWeight="Bold" />
+                                  <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="10" />
+                                </Grid>
+                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                            </Border>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- comparison + notes -->
         <StackPanel Grid.Row="2">
-        <Border Classes="card" Margin="0,10,0,0" Padding="10,8" IsVisible="{Binding HasCompare}">
-          <StackPanel Spacing="2">
-            <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Compare}" />
-            <TextBlock Text="{Binding CompareSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding CompareIn}" Foreground="#30A46C" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding CompareOut}" Foreground="#E5484D" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
-          </StackPanel>
-        </Border>
-        <Border Classes="card" Margin="0,10,0,0" Padding="10,8" IsVisible="{Binding HasNotes}">
-          <StackPanel>
-            <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Notes}" />
-            <ItemsControl ItemsSource="{Binding Notes}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="x:String">
-                  <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
-        </Border>
+          <Border Classes="card" Margin="0,10,8,0" Padding="10,8" IsVisible="{Binding HasCompare}">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Compare}" />
+              <TextBlock Text="{Binding CompareSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding CompareIn}" Foreground="#30A46C" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding CompareOut}" Foreground="#E5484D" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Classes="card" Margin="0,10,8,0" Padding="10,8" IsVisible="{Binding HasNotes}">
+            <StackPanel>
+              <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Notes}" />
+              <ItemsControl ItemsSource="{Binding Notes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
         </StackPanel>
       </Grid>
 

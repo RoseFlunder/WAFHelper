@@ -1,5 +1,9 @@
 ﻿using Avalonia;
 using System;
+using System.Runtime.Versioning;
+
+// We Are Football 2024 runs on Windows only; live reading uses Win32 APIs.
+[assembly: SupportedOSPlatform("windows")]
 
 namespace WafHelper.App;
 

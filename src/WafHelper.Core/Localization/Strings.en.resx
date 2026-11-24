@@ -137,4 +137,17 @@ Fitness {2} · form {3}</value></data>
   <data name="Status_NoSquad" xml:space="preserve"><value>Could not find the squad in the save game.</value></data>
   <data name="Status_Error" xml:space="preserve"><value>Error: {0}</value></data>
   <data name="Status_AutoReload" xml:space="preserve"><value>New save detected – loading …</value></data>
+  <data name="Ui_Live" xml:space="preserve"><value>Live from game</value></data>
+  <data name="Ui_LiveTip" xml:space="preserve"><value>Reads form, fitness and your lineup directly from the running game (read-only, every 3 s).</value></data>
+  <data name="Live_Off" xml:space="preserve"><value>○ Live off</value></data>
+  <data name="Live_NotRunning" xml:space="preserve"><value>○ Game not running</value></data>
+  <data name="Live_Connecting" xml:space="preserve"><value>◌ Connecting to the game …</value></data>
+  <data name="Live_Connected" xml:space="preserve"><value>● Live · {0:HH:mm:ss}</value></data>
+  <data name="Live_NoLineup" xml:space="preserve"><value>○ Lineup not found in the game</value></data>
+  <data name="Live_NeedSave" xml:space="preserve"><value>○ Load a save game first</value></data>
+  <data name="Ui_Compare" xml:space="preserve"><value>Compared with your lineup in the game</value></data>
+  <data name="Cmp_Match" xml:space="preserve"><value>{0} of 11 starters match the recommendation.</value></data>
+  <data name="Cmp_Same" xml:space="preserve"><value>Your starting eleven matches the recommendation. ✔</value></data>
+  <data name="Cmp_In" xml:space="preserve"><value>In</value></data>
+  <data name="Cmp_Out" xml:space="preserve"><value>Out</value></data>
 </root>

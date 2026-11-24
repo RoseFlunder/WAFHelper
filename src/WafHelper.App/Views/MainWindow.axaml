@@ -80,7 +80,10 @@
         <TextBlock Text="⚽" FontSize="26" VerticalAlignment="Center" />
         <StackPanel>
           <TextBlock Classes="h1" Text="{l:Tr Ui_AppTitle}" />
-          <TextBlock Classes="muted" Text="{Binding ClubTitle}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Classes="muted" Text="{Binding ClubTitle}" />
+            <TextBlock Text="{Binding LiveStatus}" Foreground="{Binding LiveBrush}" FontSize="12" FontWeight="SemiBold" />
+          </StackPanel>
         </StackPanel>
       </StackPanel>
 
@@ -95,6 +98,7 @@
         </ComboBox>
         <Button Content="{l:Tr Ui_Reload}" Command="{Binding ReloadCommand}" />
         <ToggleSwitch IsChecked="{Binding AutoRefresh}" OnContent="{l:Tr Ui_AutoRefresh}" OffContent="{l:Tr Ui_AutoRefresh}" />
+        <ToggleSwitch IsChecked="{Binding LiveMode}" OnContent="{l:Tr Ui_Live}" OffContent="{l:Tr Ui_Live}" ToolTip.Tip="{l:Tr Ui_LiveTip}" />
         <ToggleSwitch IsChecked="{Binding AlwaysOnTop}" OnContent="{l:Tr Ui_AlwaysOnTop}" OffContent="{l:Tr Ui_AlwaysOnTop}" />
         <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="110"
                   ToolTip.Tip="{l:Tr Ui_Language}">
@@ -233,7 +237,16 @@
         </Border>
 
         <!-- notes -->
-        <Border Grid.Row="2" Classes="card" Margin="0,10,0,0" Padding="10,8" IsVisible="{Binding HasNotes}">
+        <StackPanel Grid.Row="2">
+        <Border Classes="card" Margin="0,10,0,0" Padding="10,8" IsVisible="{Binding HasCompare}">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Compare}" />
+            <TextBlock Text="{Binding CompareSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding CompareIn}" Foreground="#30A46C" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding CompareOut}" Foreground="#E5484D" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="0,10,0,0" Padding="10,8" IsVisible="{Binding HasNotes}">
           <StackPanel>
             <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Notes}" />
             <ItemsControl ItemsSource="{Binding Notes}">
@@ -245,6 +258,7 @@
             </ItemsControl>
           </StackPanel>
         </Border>
+        </StackPanel>
       </Grid>
 
       <!-- ===================================================== analysis -->

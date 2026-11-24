@@ -90,3 +90,16 @@ Directly after the player block area: `[u64 count][count × (u64 len, UTF-8 byte
 * Live memory: the squad is a contiguous u32 list in UI order — 11 starters, then 8 bench, then the rest
   (found next to formation coordinates `227, 879, 626, …` that also appear in `<Manager>.lineup`).
 * **Open:** a robust, offset-free way to locate the current squad list in the save.
+
+## Live memory (running game)
+
+Implemented in `src/WafHelper.Core/Live/` (read-only: `PROCESS_QUERY_INFORMATION | PROCESS_VM_READ`).
+
+* Player records live on the heap (committed, private, read/write regions), 16-byte aligned, **not** in one array
+  (newer players are allocated separately). Bytes 0..352 are identical to the save record → same decoder,
+  names resolved with the save's name pools.
+* Record identification: `u64 id` (upper half 0) + same 8-byte name block, birth JD and height as in the save.
+* The lineup screen order is a contiguous `u32` list of player IDs: 11 starters, then the bench (9), then the rest
+  (two identical copies seen). Chosen by: overlap with the saved squad, first entry is a goalkeeper, length, copies.
+* `ReadProcessMemory` delivers ~340 MB/s per thread; scanning ~2.9 GB in parallel (16 threads) takes ~3 s.
+  Afterwards only the cached addresses are re-read (≈1 ms); a full rescan happens when they no longer validate.

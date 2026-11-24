@@ -9,6 +9,8 @@ public sealed class AppSettings
     public string Language { get; set; } = Loc.DefaultLanguage;
     public bool AutoRefresh { get; set; } = true;
     public bool AlwaysOnTop { get; set; }
+    /// <summary>Read form, fitness and lineup from the running game.</summary>
+    public bool LiveMode { get; set; } = true;
     /// <summary>Optional override; default is the game's save folder under "Saved Games".</summary>
     public string? SaveFolder { get; set; }
     /// <summary>Optional override; default is detected from Steam.</summary>

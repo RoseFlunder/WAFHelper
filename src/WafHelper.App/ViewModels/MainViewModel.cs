@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WafHelper.Core.Coach;
+using WafHelper.Core.Live;
 using WafHelper.Core.Localization;
 using WafHelper.Core.Model;
 using WafHelper.Core.Save;
@@ -28,6 +29,13 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private readonly HashSet<uint> _unavailable = [];
     private bool _suppressRecalc;
 
+    // live game reading
+    private readonly DispatcherTimer _liveTimer;
+    private LiveGameReader? _live;
+    private LiveSnapshot? _snapshot;
+    private string _liveSignature = "";
+    private bool _liveBusy;
+
     public MainViewModel() : this(AppSettings.Load()) { }
 
     public MainViewModel(AppSettings settings)
@@ -38,6 +46,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         _selectedLanguage = Languages.FirstOrDefault(l => l.Code == Loc.Language) ?? Languages[0];
         AutoRefresh = settings.AutoRefresh;
         AlwaysOnTop = settings.AlwaysOnTop;
+        LiveMode = settings.LiveMode;
+        LiveStatus = Loc.T(LiveMode ? "Live_NotRunning" : "Live_Off");
+
+        _liveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _liveTimer.Tick += async (_, _) => await PollLiveAsync();
+        _liveTimer.Start();
 
         _reloadDebounce = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
         _reloadDebounce.Tick += async (_, _) =>
@@ -101,6 +115,27 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     [ObservableProperty]
+    public partial bool LiveMode { get; set; }
+
+    partial void OnLiveModeChanged(bool value)
+    {
+        _settings.LiveMode = value;
+        _settings.Save();
+        if (!value) StopLive(Loc.T("Live_Off"));
+        else
+        {
+            LiveStatus = Loc.T("Live_Connecting");
+            _ = PollLiveAsync();
+        }
+    }
+
+    [ObservableProperty]
+    public partial string LiveStatus { get; set; } = "";
+
+    [ObservableProperty]
+    public partial IBrush LiveBrush { get; set; } = Palette.Neutral;
+
+    [ObservableProperty]
     public partial string Status { get; set; } = "";
 
     [ObservableProperty]
@@ -129,6 +164,13 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     public partial bool HasNotes { get; set; }
+
+    // ---------------------------------------------------------------- comparison with the game's lineup
+    [ObservableProperty] public partial bool HasCompare { get; set; }
+    [ObservableProperty] public partial string CompareSummary { get; set; } = "";
+    [ObservableProperty] public partial string CompareIn { get; set; } = "";
+    [ObservableProperty] public partial string CompareOut { get; set; } = "";
+    [ObservableProperty] public partial bool HasCompareChanges { get; set; }
 
     // ---------------------------------------------------------------- tactic / training
     [ObservableProperty] public partial string Philosophy { get; set; } = "";
@@ -186,6 +228,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             var save = await Task.Run(() => SaveGameReader.Load(file.Path, cts.Token), cts.Token);
             if (cts.IsCancellationRequested) return;
             _save = save;
+            _liveSignature = "";
             ClubTitle = $"{save.ClubName} · {save.ManagerName}";
             RebuildAll();
             Status = save.Squad.Count == 0
@@ -212,13 +255,17 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         if (_save is null) return;
         var selectedId = SelectedPlayer?.Player.Id;
         Squad.Clear();
-        foreach (var p in _save.Squad.OrderBy(p => p.MainPosition).ThenByDescending(p => p.Level))
+        foreach (var p in CurrentSquad.OrderBy(p => p.MainPosition).ThenByDescending(p => p.Level))
             Squad.Add(new PlayerRowViewModel(p, _evaluator, OnAvailabilityChanged) { IsAvailable = !_unavailable.Contains(p.Id) });
         Recalculate();
         SelectedPlayer = null;
-        if (selectedId is { } id && _save.Players.TryGetValue(id, out var sel)) SelectPlayer(sel);
+        if (selectedId is { } id && CurrentSquad.FirstOrDefault(p => p.Id == id) is { } sel) SelectPlayer(sel);
         else HasSelectedPlayer = false;
     }
+
+    /// <summary>Live values from the running game when available, otherwise the save game.</summary>
+    private IReadOnlyList<Player> CurrentSquad =>
+        _snapshot is { Squad.Count: > 0 } snap ? snap.Squad : _save?.Squad ?? [];
 
     private void OnAvailabilityChanged()
     {
@@ -286,6 +333,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         TypeNotes.Clear();
         foreach (var n in tactic.TypeBalanceNotes) TypeNotes.Add(n);
 
+        UpdateComparison(proposal);
+
         TeamTraining.Clear();
         foreach (var f in TrainingAdvisor.TeamFocus(proposal))
             TeamTraining.Add(new TrainingLineViewModel(f.Skill.Text(), f.Reason, Palette.Ok));
@@ -304,6 +353,105 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         SelectedPlayer = new PlayerDetailViewModel(p, _evaluator, DateOnly.FromDateTime(DateTime.Today));
         HasSelectedPlayer = true;
         SelectedTab = 2;
+    }
+
+    private void UpdateComparison(LineupProposal proposal)
+    {
+        if (_snapshot is not { LineupOrder.Count: >= 11 } snap)
+        {
+            HasCompare = false;
+            return;
+        }
+        var names = CurrentSquad.ToDictionary(p => p.Id, p => p.LastName);
+        string Name(uint id) => names.TryGetValue(id, out var n) ? n : id.ToString();
+        var game = snap.StartingEleven.ToHashSet();
+        var recommended = proposal.StartingEleven.Select(a => a.Player.Id).ToList();
+        var inIds = recommended.Where(id => !game.Contains(id)).ToList();
+        var outIds = snap.StartingEleven.Where(id => !recommended.Contains(id)).ToList();
+        CompareSummary = inIds.Count == 0 ? Loc.T("Cmp_Same") : Loc.F("Cmp_Match", 11 - inIds.Count);
+        CompareIn = $"{Loc.T("Cmp_In")}: {string.Join(", ", inIds.Select(Name))}";
+        CompareOut = $"{Loc.T("Cmp_Out")}: {string.Join(", ", outIds.Select(Name))}";
+        HasCompareChanges = inIds.Count > 0;
+        HasCompare = true;
+    }
+
+    // ================================================================ live game reading
+    private async Task PollLiveAsync()
+    {
+        if (!LiveMode || _liveBusy || !OperatingSystem.IsWindows()) return;
+        if (_save is null)
+        {
+            SetLiveStatus("Live_NeedSave");
+            return;
+        }
+
+        if (_live is { HasExited: true })
+        {
+            StopLive(Loc.T("Live_NotRunning"));
+            return;
+        }
+        if (_live is null)
+        {
+            _live = LiveGameReader.TryAttach();
+            if (_live is null)
+            {
+                SetLiveStatus("Live_NotRunning");
+                return;
+            }
+            SetLiveStatus("Live_Connecting");
+        }
+
+        _liveBusy = true;
+        var reader = _live;
+        var save = _save;
+        try
+        {
+            var snap = await Task.Run(() => reader.Read(save));
+            if (!LiveMode || reader != _live) return;
+            if (snap.LineupOrder.Count == 0)
+            {
+                _snapshot = null;
+                SetLiveStatus("Live_NoLineup");
+                return;
+            }
+            _snapshot = snap;
+            LiveStatus = Loc.F("Live_Connected", snap.ReadAt);
+            LiveBrush = Palette.Good;
+            var signature = string.Join(';', snap.LineupOrder) + "|" +
+                            string.Join(';', snap.Squad.Select(p => $"{p.Id}:{p.Level}:{p.Form}:{p.Condition}:{p.Freshness}"));
+            if (signature != _liveSignature)
+            {
+                _liveSignature = signature;
+                RebuildAll();
+            }
+        }
+        catch (Exception ex)
+        {
+            StopLive(Loc.F("Status_Error", ex.Message));
+        }
+        finally
+        {
+            _liveBusy = false;
+        }
+    }
+
+    private void SetLiveStatus(string key)
+    {
+        LiveStatus = Loc.T(key);
+        LiveBrush = Palette.Neutral;
+    }
+
+    private void StopLive(string status)
+    {
+        _live?.Dispose();
+        _live = null;
+        var hadSnapshot = _snapshot is not null;
+        _snapshot = null;
+        _liveSignature = "";
+        LiveStatus = status;
+        LiveBrush = Palette.Neutral;
+        HasCompare = false;
+        if (hadSnapshot) RebuildAll();
     }
 
     // ================================================================ auto refresh
@@ -335,5 +483,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         _watcher?.Dispose();
         _loadCts?.Cancel();
+        _liveTimer.Stop();
+        _live?.Dispose();
     }
 }

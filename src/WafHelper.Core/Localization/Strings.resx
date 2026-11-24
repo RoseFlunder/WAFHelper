@@ -137,4 +137,17 @@ Fitness {2} · Form {3}</value></data>
   <data name="Status_NoSquad" xml:space="preserve"><value>Kader konnte im Spielstand nicht gefunden werden.</value></data>
   <data name="Status_Error" xml:space="preserve"><value>Fehler: {0}</value></data>
   <data name="Status_AutoReload" xml:space="preserve"><value>Neuer Spielstand erkannt – lade …</value></data>
+  <data name="Ui_Live" xml:space="preserve"><value>Live aus dem Spiel</value></data>
+  <data name="Ui_LiveTip" xml:space="preserve"><value>Liest Form, Fitness und deine Aufstellung direkt aus dem laufenden Spiel (nur lesend, alle 3 s).</value></data>
+  <data name="Live_Off" xml:space="preserve"><value>○ Live aus</value></data>
+  <data name="Live_NotRunning" xml:space="preserve"><value>○ Spiel läuft nicht</value></data>
+  <data name="Live_Connecting" xml:space="preserve"><value>◌ Verbinde mit dem Spiel …</value></data>
+  <data name="Live_Connected" xml:space="preserve"><value>● Live · {0:HH:mm:ss}</value></data>
+  <data name="Live_NoLineup" xml:space="preserve"><value>○ Aufstellung im Spiel nicht gefunden</value></data>
+  <data name="Live_NeedSave" xml:space="preserve"><value>○ Erst einen Spielstand laden</value></data>
+  <data name="Ui_Compare" xml:space="preserve"><value>Abgleich mit deiner Aufstellung im Spiel</value></data>
+  <data name="Cmp_Match" xml:space="preserve"><value>{0} von 11 Startern stimmen mit der Empfehlung überein.</value></data>
+  <data name="Cmp_Same" xml:space="preserve"><value>Deine Startelf entspricht der Empfehlung. ✔</value></data>
+  <data name="Cmp_In" xml:space="preserve"><value>Rein</value></data>
+  <data name="Cmp_Out" xml:space="preserve"><value>Raus</value></data>
 </root>

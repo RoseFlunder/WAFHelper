@@ -6,6 +6,7 @@ following the rules from *"WAF2024 – Der ultimative Guide"*. UI in German and 
 
 ## Features
 
+- **Live mode:** reads form, fitness and your current lineup straight from the running game (read-only, every 3 s) and compares your starting eleven with the recommendation.
 - Reads the newest save game automatically (`%USERPROFILE%\Saved Games\We Are Football\saves_waf2024`) and reloads when the game autosaves.
 - Squad overview: level (Stufe), estimated strength, form, fitness (Kondition × Frische), player type; untick players who are injured/suspended.
 - Lineup proposal for 8 formations (optimal assignment), respecting the guide's rule *"at least one Leader, Artist, Analyst and Team player on the pitch"*.
@@ -18,7 +19,7 @@ following the rules from *"WAF2024 – Der ultimative Guide"*. UI in German and 
 
 | Path | Content |
 |---|---|
-| `src/WafHelper.Core` | Save-game decoder (`Save/`), coach logic (`Coach/`), localisation (`Localization/`) |
+| `src/WafHelper.Core` | Save-game decoder (`Save/`), live memory reader (`Live/`), coach logic (`Coach/`), localisation (`Localization/`) |
 | `src/WafHelper.App` | Avalonia desktop app (MVVM, CommunityToolkit) |
 | `tests/WafHelper.Core.Tests` | xUnit tests against an anonymised real save game |
 | `research/` | Reverse-engineering notes ([SAVEFORMAT.md](research/SAVEFORMAT.md)) and the Python prototype |
@@ -46,4 +47,5 @@ Tests skip silently when the fixture is missing.
 
 - Strength formula fitted to in-game values: `Stärke ≈ Stufe − 0.42 + 0.163 × Σ(position weight × skill)` (mean error 0.06).
 - Player type is an estimate from the six character traits (16/19 matched the game's symbols).
-- The save game is only ever read, never modified.
+- The save game and the game process are only ever read, never modified.
+- Live tests (`LiveGameReaderTests`) run only while the game is running.

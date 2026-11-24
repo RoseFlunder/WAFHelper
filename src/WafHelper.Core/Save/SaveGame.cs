@@ -16,6 +16,14 @@ public sealed class SaveGame
     public required IReadOnlyDictionary<uint, Player> Players { get; init; }
     /// <summary>Current squad of the manager's club (empty if it could not be located).</summary>
     public required IReadOnlyList<Player> Squad { get; init; }
+    /// <summary>Name pools (first names, last names) the player records index into.</summary>
+    public required IReadOnlyList<string> FirstNames { get; init; }
+    public required IReadOnlyList<string> LastNames { get; init; }
+    /// <summary>Raw 8-byte name block (record bytes 8..15) per player — a stable fingerprint for finding records in RAM.</summary>
+    public required IReadOnlyDictionary<uint, ulong> NameBlocks { get; init; }
+
+    public byte[] RawNameBlock(uint id) =>
+        BitConverter.GetBytes(NameBlocks.TryGetValue(id, out var b) ? b : 0UL);
 
     /// <summary>Club name guessed from the badge file name ("oldenburg.png" → "Oldenburg").</summary>
     public string ClubName =>
@@ -41,11 +49,13 @@ public static class SaveGameReader
         ct.ThrowIfCancellationRequested();
 
         var players = new Dictionary<uint, Player>(count);
+        var nameBlocks = new Dictionary<uint, ulong>(count);
         for (var k = 0; k < count; k++)
         {
             var rec = data.AsSpan(blockStart + k * RecordLayout.SaveRecordSize, RecordLayout.SaveRecordSize);
             var p = RecordLayout.Decode(rec, first, last);
             players[p.Id] = p;
+            nameBlocks[p.Id] = BinaryPrimitives.ReadUInt64LittleEndian(rec[8..]);
         }
 
         var squadIds = SquadLocator.Find(data, players.Keys, (blockStart, blockEnd));
@@ -57,6 +67,9 @@ public static class SaveGameReader
             ClubBadge = ReadCString(header, 0x54, 0x40),
             Players = players,
             Squad = squadIds.Where(players.ContainsKey).Select(id => players[id]).ToList(),
+            FirstNames = first,
+            LastNames = last,
+            NameBlocks = nameBlocks,
         };
     }
 

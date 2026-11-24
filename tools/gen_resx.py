@@ -162,6 +162,21 @@ TABLE = [
     ("Status_NoSquad", "Kader konnte im Spielstand nicht gefunden werden.", "Could not find the squad in the save game."),
     ("Status_Error", "Fehler: {0}", "Error: {0}"),
     ("Status_AutoReload", "Neuer Spielstand erkannt – lade …", "New save detected – loading …"),
+    # ---- live game reading ----
+    ("Ui_Live", "Live aus dem Spiel", "Live from game"),
+    ("Ui_LiveTip", "Liest Form, Fitness und deine Aufstellung direkt aus dem laufenden Spiel (nur lesend, alle 3 s).",
+     "Reads form, fitness and your lineup directly from the running game (read-only, every 3 s)."),
+    ("Live_Off", "○ Live aus", "○ Live off"),
+    ("Live_NotRunning", "○ Spiel läuft nicht", "○ Game not running"),
+    ("Live_Connecting", "◌ Verbinde mit dem Spiel …", "◌ Connecting to the game …"),
+    ("Live_Connected", "● Live · {0:HH:mm:ss}", "● Live · {0:HH:mm:ss}"),
+    ("Live_NoLineup", "○ Aufstellung im Spiel nicht gefunden", "○ Lineup not found in the game"),
+    ("Live_NeedSave", "○ Erst einen Spielstand laden", "○ Load a save game first"),
+    ("Ui_Compare", "Abgleich mit deiner Aufstellung im Spiel", "Compared with your lineup in the game"),
+    ("Cmp_Match", "{0} von 11 Startern stimmen mit der Empfehlung überein.", "{0} of 11 starters match the recommendation."),
+    ("Cmp_Same", "Deine Startelf entspricht der Empfehlung. ✔", "Your starting eleven matches the recommendation. ✔"),
+    ("Cmp_In", "Rein", "In"),
+    ("Cmp_Out", "Raus", "Out"),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

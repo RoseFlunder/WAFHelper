@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WafHelper.App/WafHelper.App.csproj" />
+    <Project Path="src/WafHelper.Core/WafHelper.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WafHelper.Core.Tests/WafHelper.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,49 @@
+# WAF Co-Trainer
+
+A side-by-side assistant coach for **We Are Football 2024** (Windows, .NET 10, Avalonia 12).
+It reads your current save game and proposes the starting eleven, the bench, a playing style and training goals —
+following the rules from *"WAF2024 – Der ultimative Guide"*. UI in German and English.
+
+## Features
+
+- Reads the newest save game automatically (`%USERPROFILE%\Saved Games\We Are Football\saves_waf2024`) and reloads when the game autosaves.
+- Squad overview: level (Stufe), estimated strength, form, fitness (Kondition × Frische), player type; untick players who are injured/suspended.
+- Lineup proposal for 8 formations (optimal assignment), respecting the guide's rule *"at least one Leader, Artist, Analyst and Team player on the pitch"*.
+- Bench of 9: backup keeper, cover per line, alternatives per position.
+- Tactics: style profile of the eleven, pressing / effort / wing-play advice, player-type balance.
+- Training: team focus and per-player goals (weaknesses first, learning speed and age from the guide).
+- Game wording (positions, skills, traits, types) is read from the game's own translation files, so terms match the game exactly.
+
+## Projects
+
+| Path | Content |
+|---|---|
+| `src/WafHelper.Core` | Save-game decoder (`Save/`), coach logic (`Coach/`), localisation (`Localization/`) |
+| `src/WafHelper.App` | Avalonia desktop app (MVVM, CommunityToolkit) |
+| `tests/WafHelper.Core.Tests` | xUnit tests against an anonymised real save game |
+| `research/` | Reverse-engineering notes ([SAVEFORMAT.md](research/SAVEFORMAT.md)) and the Python prototype |
+| `tools/gen_resx.py` | Single source for all UI/advice texts → generates `Strings.resx` (de) and `Strings.en.resx` |
+
+## Build & run
+
+```powershell
+dotnet run --project src/WafHelper.App -c Release
+```
+
+```powershell
+dotnet test
+```
+
+The test fixture `tests/Fixtures/*.bin` is stored with **Git LFS** (`git lfs install` once per machine).
+Tests skip silently when the fixture is missing.
+
+## Localisation
+
+- UI and advice texts: edit `tools/gen_resx.py`, then run `python tools/gen_resx.py`.
+- Game terms: taken from `<game>\Editor\Translation\GameText_*.txt` at runtime (fallbacks built in).
+
+## Notes
+
+- Strength formula fitted to in-game values: `Stärke ≈ Stufe − 0.42 + 0.163 × Σ(position weight × skill)` (mean error 0.06).
+- Player type is an estimate from the six character traits (16/19 matched the game's symbols).
+- The save game is only ever read, never modified.

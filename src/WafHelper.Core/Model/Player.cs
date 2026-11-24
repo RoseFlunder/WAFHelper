@@ -1,0 +1,52 @@
+namespace WafHelper.Core.Model;
+
+/// <summary>A player as decoded from a save game or the running game.</summary>
+public sealed class Player
+{
+    public required uint Id { get; init; }
+    public required string FirstName { get; init; }
+    public required string LastName { get; init; }
+    public string Name => $"{FirstName} {LastName}";
+    public string ShortName => $"{LastName}, {FirstName}";
+
+    public DateOnly? BirthDate { get; init; }
+    public int HeightCm { get; init; }
+    public int Talent { get; init; }
+    public int Foot { get; init; }
+
+    public Position MainPosition { get; init; }
+    public IReadOnlyList<Position> SecondaryPositions { get; init; } = [];
+
+    /// <summary>Stufe 1..20.</summary>
+    public int Level { get; init; }
+    public int MaxLevel { get; init; }
+    /// <summary>Form 0..10.</summary>
+    public int Form { get; init; }
+    /// <summary>Kondition 0..100.</summary>
+    public int Condition { get; init; }
+    /// <summary>Frische 0..100.</summary>
+    public int Freshness { get; init; }
+    /// <summary>"Fit." as in the squad screen = Kondition × Frische.</summary>
+    public int Fitness => Condition * Freshness / 100;
+    public int LevelProgress { get; init; }
+
+    public int Experience { get; init; }
+    public int Hardness { get; init; }
+    public int FlexibilitySkill { get; init; }
+    public int FlexibilityWill { get; init; }
+
+    /// <summary>Six character traits 0..4 (see <see cref="Names.CharacterTraits"/>).</summary>
+    public IReadOnlyList<int> Character { get; init; } = new int[6];
+
+    /// <summary>Skill values −2..+2 (0 = neutral, not shown in game).</summary>
+    public IReadOnlyDictionary<Skill, int> Skills { get; init; } = new Dictionary<Skill, int>();
+
+    public int SkillValue(Skill s) => Skills.TryGetValue(s, out var v) ? v : 0;
+
+    public int? Age(DateOnly today) =>
+        BirthDate is { } b ? today.Year - b.Year - (today.DayOfYear < b.DayOfYear ? 1 : 0) : null;
+
+    public bool CanPlay(Position p) => p == MainPosition || SecondaryPositions.Contains(p);
+
+    public override string ToString() => $"{Name} ({MainPosition}, Stufe {Level})";
+}

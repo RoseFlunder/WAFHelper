@@ -1,0 +1,75 @@
+using Avalonia.Media;
+using CommunityToolkit.Mvvm.Input;
+using WafHelper.Core.Coach;
+using WafHelper.Core.Localization;
+using WafHelper.Core.Model;
+
+namespace WafHelper.App.ViewModels;
+
+/// <summary>Anything that can be placed on the pitch panel (relative coordinates 0..1).</summary>
+public interface IPitchItem
+{
+    double X { get; }
+    double Y { get; }
+}
+
+/// <summary>A player chip on the pitch.</summary>
+public sealed partial class PitchSlotViewModel(SlotAssignment a, Action<Player> select) : ViewModelBase, IPitchItem
+{
+    public double X => a.Slot.X;
+    public double Y => a.Slot.Y;
+    public Player Player => a.Player;
+    public string Position => a.Slot.Position.Text();
+    public string Name => a.Player.LastName;
+    public string Value => a.Rating.Value.ToString("0.0");
+    public int Fitness => a.Player.Fitness;
+    public IBrush FitnessBrush => Palette.ForFitness(a.Player.Fitness);
+    public int Form => a.Player.Form;
+    public string TypeGlyph => Palette.GlyphForType(a.Type);
+    public IBrush TypeBrush => Palette.ForType(a.Type);
+
+    /// <summary>White = main position, blue = secondary, red = foreign (like the game).</summary>
+    public IBrush PositionBrush => a.Rating.Fit switch
+    {
+        PositionFit.Haupt => Brushes.White,
+        PositionFit.Neben => Palette.Brush("#7FB2FF"),
+        _ => Palette.Bad,
+    };
+
+    public string Tooltip => Loc.F("Ui_ChipTip", a.Player.Name, a.Slot.Position.Text(), a.Rating.FitText, a.Rating.Value,
+        a.Rating.Explain(), a.Player.Form, a.Player.Condition, a.Player.Freshness, a.Type.Text());
+
+    [RelayCommand]
+    private void Select() => select(a.Player);
+}
+
+/// <summary>A bench player.</summary>
+public sealed partial class BenchItemViewModel(BenchPick b, int number, Action<Player> select) : ViewModelBase
+{
+    public string Slot => $"B{number}";
+    public Player Player => b.Player;
+    public string Position => b.CoversPosition.Text();
+    public string Name => b.Player.LastName;
+    public string Reason => b.Reason;
+    public string Value => b.Rating.Value.ToString("0.0");
+    public IBrush FitnessBrush => Palette.ForFitness(b.Player.Fitness);
+    public string TypeGlyph => Palette.GlyphForType(b.Type);
+    public IBrush TypeBrush => Palette.ForType(b.Type);
+    public string Tooltip => Loc.F("Ui_BenchTip", b.Player.Name, b.Reason, b.Player.Fitness, b.Player.Form);
+
+    [RelayCommand]
+    private void Select() => select(b.Player);
+}
+
+/// <summary>Entry of the formation selector.</summary>
+public sealed class FormationOptionViewModel(LineupProposal proposal, bool recommended)
+{
+    public LineupProposal Proposal { get; } = proposal;
+    public string Display => $"{Proposal.Formation.Name}   {Loc.T("Ui_Average")} {Proposal.AverageValue:0.00}{(recommended ? "   " + Loc.T("Ui_Recommended") : "")}";
+}
+
+/// <summary>A labelled bar (tactic dimensions, character traits, type balance).</summary>
+public sealed record BarViewModel(string Label, double Percent, string ValueText, IBrush Brush, string Tooltip = "");
+
+/// <summary>A training goal line.</summary>
+public sealed record TrainingLineViewModel(string Title, string Detail, IBrush Brush);

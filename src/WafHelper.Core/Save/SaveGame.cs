@@ -1,0 +1,175 @@
+using System.Buffers.Binary;
+using System.Text;
+using WafHelper.Core.Localization;
+using WafHelper.Core.Model;
+using ZstdSharp;
+
+namespace WafHelper.Core.Save;
+
+/// <summary>A decoded WAF2024 save game.</summary>
+public sealed class SaveGame
+{
+    public required string FilePath { get; init; }
+    public required DateTime SavedAt { get; init; }
+    public required string ManagerName { get; init; }
+    public required string ClubBadge { get; init; }
+    public required IReadOnlyDictionary<uint, Player> Players { get; init; }
+    /// <summary>Current squad of the manager's club (empty if it could not be located).</summary>
+    public required IReadOnlyList<Player> Squad { get; init; }
+
+    /// <summary>Club name guessed from the badge file name ("oldenburg.png" → "Oldenburg").</summary>
+    public string ClubName =>
+        Path.GetFileNameWithoutExtension(ClubBadge) is { Length: > 0 } s
+            ? char.ToUpperInvariant(s[0]) + s[1..]
+            : "?";
+}
+
+public static class SaveGameReader
+{
+    private static readonly byte[] ZstdMagic = [0x28, 0xB5, 0x2F, 0xFD];
+
+    public static SaveGame Load(string path, CancellationToken ct = default)
+    {
+        var raw = ReadShared(path);
+        var header = raw.AsSpan(0, Math.Min(raw.Length, 340));
+        var data = Decompress(raw);
+        ct.ThrowIfCancellationRequested();
+
+        var (blockStart, count) = FindPlayerBlock(data);
+        var blockEnd = blockStart + count * RecordLayout.SaveRecordSize;
+        var (first, last) = FindNamePools(data, blockEnd);
+        ct.ThrowIfCancellationRequested();
+
+        var players = new Dictionary<uint, Player>(count);
+        for (var k = 0; k < count; k++)
+        {
+            var rec = data.AsSpan(blockStart + k * RecordLayout.SaveRecordSize, RecordLayout.SaveRecordSize);
+            var p = RecordLayout.Decode(rec, first, last);
+            players[p.Id] = p;
+        }
+
+        var squadIds = SquadLocator.Find(data, players.Keys, (blockStart, blockEnd));
+        return new SaveGame
+        {
+            FilePath = path,
+            SavedAt = File.GetLastWriteTime(path),
+            ManagerName = ReadCString(header, 0x14, 0x40),
+            ClubBadge = ReadCString(header, 0x54, 0x40),
+            Players = players,
+            Squad = squadIds.Where(players.ContainsKey).Select(id => players[id]).ToList(),
+        };
+    }
+
+    /// <summary>The game may be writing the file while we read; open with shared access and retry.</summary>
+    private static byte[] ReadShared(string path)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                var buf = new byte[fs.Length];
+                fs.ReadExactly(buf);
+                return buf;
+            }
+            catch (IOException) when (attempt < 5)
+            {
+                Thread.Sleep(500);
+            }
+        }
+    }
+
+    public static byte[] Decompress(byte[] raw)
+    {
+        var z = raw.AsSpan().IndexOf(ZstdMagic);
+        if (z < 0) throw new InvalidDataException(Loc.T("Err_NoZstd"));
+        using var input = new MemoryStream(raw, z, raw.Length - z);
+        using var dec = new DecompressionStream(input);
+        using var output = new MemoryStream(raw.Length * 5);
+        dec.CopyTo(output);
+        return output.ToArray();
+    }
+
+    private static string ReadCString(ReadOnlySpan<byte> s, int offset, int max)
+    {
+        if (offset >= s.Length) return "";
+        var slice = s.Slice(offset, Math.Min(max, s.Length - offset));
+        var end = slice.IndexOf((byte)0);
+        return Encoding.UTF8.GetString(end < 0 ? slice : slice[..end]);
+    }
+
+    /// <summary>Find <c>[u64 count][count × 353-byte records]</c> by its signature.</summary>
+    public static (int Start, int Count) FindPlayerBlock(byte[] data)
+    {
+        var limit = Math.Min(data.Length - 8, 96 * 1024 * 1024);
+        var span = data.AsSpan();
+        for (var p = 0; p < limit; p++)
+        {
+            // cheap pre-check: high 5 bytes of the u64 count are zero
+            if (span[p + 3] != 0 || span[p + 4] != 0 || span[p + 5] != 0 || span[p + 6] != 0 || span[p + 7] != 0) continue;
+            var n = BinaryPrimitives.ReadUInt64LittleEndian(span[p..]);
+            if (n is < 10_000 or > 1_000_000) continue;
+            var start = p + 8;
+            if ((long)start + (long)n * RecordLayout.SaveRecordSize > data.Length) continue;
+            var ok = true;
+            for (var k = 0; k < 20 && ok; k++)
+                ok = RecordLayout.IsPlausibleBirthJulian(RecordLayout.ReadBirthJulian(span.Slice(start + k * RecordLayout.SaveRecordSize)));
+            if (ok) return (start, (int)n);
+        }
+        throw new InvalidDataException(Loc.T("Err_NoPlayers"));
+    }
+
+    /// <summary>The first-name pool is directly followed by the last-name pool; each is <c>[u64 count][count × (u64 len, utf8)]</c>.</summary>
+    public static (List<string> First, List<string> Last) FindNamePools(byte[] data, int searchFrom)
+    {
+        var span = data.AsSpan();
+        for (var p = searchFrom; p < data.Length - 16; p++)
+        {
+            if (span[p + 4] != 0 || span[p + 5] != 0 || span[p + 6] != 0 || span[p + 7] != 0) continue;
+            var n = BinaryPrimitives.ReadUInt64LittleEndian(span[p..]);
+            if (n is < 1000 or > 1_000_000) continue;
+            if (!LooksLikePool(span, p + 8, (int)Math.Min(n, 32))) continue;
+            var first = TryReadPool(span, p + 8, (int)n, out var end);
+            if (first is null) continue;
+            if (end + 8 > data.Length) continue;
+            var n2 = BinaryPrimitives.ReadUInt64LittleEndian(span[end..]);
+            if (n2 is < 1000 or > 1_000_000) continue;
+            var last = TryReadPool(span, end + 8, (int)n2, out _);
+            if (last is not null) return (first, last);
+        }
+        throw new InvalidDataException(Loc.T("Err_NoNames"));
+    }
+
+    /// <summary>Allocation-free check of the first entries: plausible lengths, printable bytes.</summary>
+    private static bool LooksLikePool(ReadOnlySpan<byte> span, int p, int entries)
+    {
+        for (var i = 0; i < entries; i++)
+        {
+            if (p + 8 > span.Length) return false;
+            var len = BinaryPrimitives.ReadUInt64LittleEndian(span[p..]);
+            if (len > 100 || p + 8 + (int)len > span.Length) return false;
+            foreach (var b in span.Slice(p + 8, (int)len)) if (b < 0x20) return false;
+            if (len == 0 && i > 0) return false; // only entry 0 ("kein Name") may be empty
+            p += 8 + (int)len;
+        }
+        return true;
+    }
+
+    private static List<string>? TryReadPool(ReadOnlySpan<byte> span, int p, int count, out int end)
+    {
+        var list = new List<string>(count);
+        end = p;
+        for (var i = 0; i < count; i++)
+        {
+            if (p + 8 > span.Length) return null;
+            var len = BinaryPrimitives.ReadUInt64LittleEndian(span[p..]);
+            if (len > 100 || p + 8 + (int)len > span.Length) return null;
+            var bytes = span.Slice(p + 8, (int)len);
+            foreach (var b in bytes) if (b < 0x20) return null;
+            list.Add(Encoding.UTF8.GetString(bytes));
+            p += 8 + (int)len;
+        }
+        end = p;
+        return list;
+    }
+}

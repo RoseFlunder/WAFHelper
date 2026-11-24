@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Err_NoZstd" xml:space="preserve"><value>Kein zstd-Block im Spielstand gefunden.</value></data>
+  <data name="Err_NoPlayers" xml:space="preserve"><value>Spielerdaten im Spielstand nicht gefunden.</value></data>
+  <data name="Err_NoNames" xml:space="preserve"><value>Namenslisten im Spielstand nicht gefunden.</value></data>
+  <data name="Fit_Haupt" xml:space="preserve"><value>Hauptposition</value></data>
+  <data name="Fit_Neben" xml:space="preserve"><value>Nebenposition</value></data>
+  <data name="Fit_Fremd" xml:space="preserve"><value>fremde Position</value></data>
+  <data name="Explain_Rating" xml:space="preserve"><value>Stufe + Fähigkeiten {0} · Form {1} · Fitness {2} · Position {3}</value></data>
+  <data name="Line_Tor" xml:space="preserve"><value>Tor</value></data>
+  <data name="Line_Abwehr" xml:space="preserve"><value>Abwehr</value></data>
+  <data name="Line_Mittelfeld" xml:space="preserve"><value>Mittelfeld</value></data>
+  <data name="Line_Angriff" xml:space="preserve"><value>Angriff</value></data>
+  <data name="Note_TooFew" xml:space="preserve"><value>Zu wenige verfügbare Spieler.</value></data>
+  <data name="Note_NoType" xml:space="preserve"><value>Kein {0} im Kader verfügbar – das kostet laut Guide deutlich Spielstärke.</value></data>
+  <data name="Note_TypeSwap" xml:space="preserve"><value>{0} spielt für {1}, damit ein {2} auf dem Platz steht (kostet {3:0.0} Stärke).</value></data>
+  <data name="Note_TypeTooExpensive" xml:space="preserve"><value>Ein {0} fehlt in der Startelf; der beste Kandidat ({1}) würde {2:0.0} Stärke kosten.</value></data>
+  <data name="Note_Foreign" xml:space="preserve"><value>{0} spielt auf fremder Position ({1}).</value></data>
+  <data name="Note_FitnessRed" xml:space="preserve"><value>{0} ist mit Fitness {1} im roten Bereich – Wechsel einplanen.</value></data>
+  <data name="Bench_Keeper" xml:space="preserve"><value>Ersatztorwart</value></data>
+  <data name="Bench_Cover" xml:space="preserve"><value>Absicherung {0}</value></data>
+  <data name="Bench_Alternative" xml:space="preserve"><value>Alternative für {0}</value></data>
+  <data name="Bench_TopForm" xml:space="preserve"><value>In Topform</value></data>
+  <data name="Bench_Joker" xml:space="preserve"><value>Joker</value></data>
+  <data name="Dim_Tempo" xml:space="preserve"><value>Tempo / Konter</value></data>
+  <data name="Dim_Tempo_Desc" xml:space="preserve"><value>Schnelle Spieler für Umschaltspiel und lange Bälle in die Tiefe.</value></data>
+  <data name="Dim_Possession" xml:space="preserve"><value>Ballbesitz</value></data>
+  <data name="Dim_Possession_Desc" xml:space="preserve"><value>Sicheres Kurzpassspiel und Kontrolle im Mittelfeld.</value></data>
+  <data name="Dim_Wings" xml:space="preserve"><value>Flügelspiel</value></data>
+  <data name="Dim_Wings_Desc" xml:space="preserve"><value>Flanken von außen und Kopfballstärke im Zentrum.</value></data>
+  <data name="Dim_Pressing" xml:space="preserve"><value>Pressing</value></data>
+  <data name="Dim_Pressing_Desc" xml:space="preserve"><value>Laufstarke, zweikampfstarke Spieler für frühes Anlaufen.</value></data>
+  <data name="Dim_Defence" xml:space="preserve"><value>Kompakte Defensive</value></data>
+  <data name="Dim_Defence_Desc" xml:space="preserve"><value>Gutes Stellungsspiel und Manndeckung hinten.</value></data>
+  <data name="Dim_Creative" xml:space="preserve"><value>Kreativität / Abschluss</value></data>
+  <data name="Dim_Creative_Desc" xml:space="preserve"><value>Ideen und Torgefahr in der Offensive.</value></data>
+  <data name="Phil_Tempo" xml:space="preserve"><value>Konterfußball</value></data>
+  <data name="Phil_Possession" xml:space="preserve"><value>Ballbesitzfußball</value></data>
+  <data name="Phil_Wings" xml:space="preserve"><value>Flügelspiel / Flanken</value></data>
+  <data name="Phil_Pressing" xml:space="preserve"><value>Pressing / Gegenpressing</value></data>
+  <data name="Phil_Defence" xml:space="preserve"><value>Defensiv &amp; kompakt</value></data>
+  <data name="Phil_Creative" xml:space="preserve"><value>Offensiv &amp; kreativ</value></data>
+  <data name="Phil_Reason" xml:space="preserve"><value>Stärkstes Profil der Startelf: {0} ({1:+0.00;-0.00}). {2}</value></data>
+  <data name="Press_Tired" xml:space="preserve"><value>Pressing eher niedrig halten – die Startelf hat im Schnitt nur {0:0} Frische.</value></data>
+  <data name="Press_High" xml:space="preserve"><value>Hohes Pressing möglich: Ausdauer und Zweikampfwerte passen.</value></data>
+  <data name="Press_Mid" xml:space="preserve"><value>Mittleres Pressing; für hohes Pressing fehlen Ausdauer/Ballgewinne.</value></data>
+  <data name="Effort_Low" xml:space="preserve"><value>Einsatz reduzieren – viele Spieler sind müde (Frische &lt; 70).</value></data>
+  <data name="Effort_Normal" xml:space="preserve"><value>Normaler Einsatz; nur in wichtigen Spielphasen erhöhen.</value></data>
+  <data name="Effort_High" xml:space="preserve"><value>Hoher Einsatz vertretbar, die Mannschaft ist frisch.</value></data>
+  <data name="Effort_Condition" xml:space="preserve"><value> Kondition im Schnitt {0:0}: Konditionstraining einplanen.</value></data>
+  <data name="Wing_Left" xml:space="preserve"><value>Angriffe bevorzugt über links.</value></data>
+  <data name="Wing_Right" xml:space="preserve"><value>Angriffe bevorzugt über rechts.</value></data>
+  <data name="Wing_Centre" xml:space="preserve"><value>Angriffe bevorzugt durch die Mitte.</value></data>
+  <data name="Wing_Even" xml:space="preserve"><value>Flügelspiel ausgeglichen – alle Regler gleichmäßig einstellen.</value></data>
+  <data name="Type_Missing" xml:space="preserve"><value>Kein {0} in der Startelf – laut Guide empfindlicher Nachteil.</value></data>
+  <data name="Type_TooManyLeaders" xml:space="preserve"><value>Viele Anführer: Gefahr von Streit, Teamspieler leiden darunter.</value></data>
+  <data name="Type_TooManyArtists" xml:space="preserve"><value>Viele Künstler: wenig Struktur, defensive Anfälligkeit steigt.</value></data>
+  <data name="Type_TooManyAnalysts" xml:space="preserve"><value>Viele Analytiker: taktisch stark, aber wenig Kreativität und Emotion.</value></data>
+  <data name="Type_Balanced" xml:space="preserve"><value>Spielertypen sind gut verteilt.</value></data>
+  <data name="Train_Weakness" xml:space="preserve"><value>Schwäche abbauen ({0}), zählt {1:0.##} auf {2}</value></data>
+  <data name="Train_Normal" xml:space="preserve"><value>zählt {0:0.##} auf {1}, Lerndauer {2}</value></data>
+  <data name="Learn_1" xml:space="preserve"><value>schnell</value></data>
+  <data name="Learn_2" xml:space="preserve"><value>mittel</value></data>
+  <data name="Learn_3" xml:space="preserve"><value>langsam</value></data>
+  <data name="Hint_Age" xml:space="preserve"><value>Ab {0} verliert der Spieler {1} – lieber Stellungsspiel/Übersicht statt Tempo trainieren.</value></data>
+  <data name="Hint_Young" xml:space="preserve"><value>Junger Spieler: {0}% Bonus auf Aufwertungen – Einsatzzeit und gute Form fördern.</value></data>
+  <data name="Hint_MaxLevel" xml:space="preserve"><value>Höchster Karrierewert {0} &gt; Stufe {1}: braucht nur ~30% der Punkte zur Rückkehr.</value></data>
+  <data name="Hint_FormCrisis" xml:space="preserve"><value>Formkrise: hartes Training, Kurzeinsätze und Förderung am Wochenstart helfen.</value></data>
+  <data name="Hint_Condition" xml:space="preserve"><value>Kondition {0}: Konditionstraining einplanen.</value></data>
+  <data name="Focus_Reason" xml:space="preserve"><value>Wichtig für {0}</value></data>
+  <data name="Ui_AppTitle" xml:space="preserve"><value>WAF Co-Trainer</value></data>
+  <data name="Ui_SaveGame" xml:space="preserve"><value>Spielstand</value></data>
+  <data name="Ui_Reload" xml:space="preserve"><value>Neu laden</value></data>
+  <data name="Ui_AutoRefresh" xml:space="preserve"><value>Automatisch aktualisieren</value></data>
+  <data name="Ui_AlwaysOnTop" xml:space="preserve"><value>Immer im Vordergrund</value></data>
+  <data name="Ui_Language" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Ui_Squad" xml:space="preserve"><value>Kader</value></data>
+  <data name="Ui_SquadHint" xml:space="preserve"><value>Haken entfernen = nicht verfügbar (verletzt, gesperrt, geschont)</value></data>
+  <data name="Ui_ColPos" xml:space="preserve"><value>Pos.</value></data>
+  <data name="Ui_ColName" xml:space="preserve"><value>Name</value></data>
+  <data name="Ui_ColLevel" xml:space="preserve"><value>Stufe</value></data>
+  <data name="Ui_ColStrength" xml:space="preserve"><value>Stä.</value></data>
+  <data name="Ui_ColForm" xml:space="preserve"><value>Fo.</value></data>
+  <data name="Ui_ColFit" xml:space="preserve"><value>Fit.</value></data>
+  <data name="Ui_ColType" xml:space="preserve"><value>Typ</value></data>
+  <data name="Ui_Formation" xml:space="preserve"><value>Grundordnung</value></data>
+  <data name="Ui_Recommended" xml:space="preserve"><value>★ Empfehlung</value></data>
+  <data name="Ui_Average" xml:space="preserve"><value>Ø</value></data>
+  <data name="Ui_StartingEleven" xml:space="preserve"><value>Startelf</value></data>
+  <data name="Ui_Bench" xml:space="preserve"><value>Bank</value></data>
+  <data name="Ui_Notes" xml:space="preserve"><value>Hinweise</value></data>
+  <data name="Ui_TabTactic" xml:space="preserve"><value>Taktik</value></data>
+  <data name="Ui_TabTraining" xml:space="preserve"><value>Training</value></data>
+  <data name="Ui_TabPlayer" xml:space="preserve"><value>Spieler</value></data>
+  <data name="Ui_Philosophy" xml:space="preserve"><value>Spielphilosophie</value></data>
+  <data name="Ui_Profile" xml:space="preserve"><value>Profil der Startelf</value></data>
+  <data name="Ui_Pressing" xml:space="preserve"><value>Pressing</value></data>
+  <data name="Ui_Effort" xml:space="preserve"><value>Einsatz</value></data>
+  <data name="Ui_WingPlay" xml:space="preserve"><value>Flügelspiel</value></data>
+  <data name="Ui_TypeBalance" xml:space="preserve"><value>Spielertypen auf dem Feld</value></data>
+  <data name="Ui_TypeEstimated" xml:space="preserve"><value>Spielertyp ist aus den Charakterwerten geschätzt.</value></data>
+  <data name="Ui_TeamFocus" xml:space="preserve"><value>Trainingsschwerpunkte der Mannschaft</value></data>
+  <data name="Ui_SelectPlayer" xml:space="preserve"><value>Spieler auf dem Feld, auf der Bank oder im Kader anklicken.</value></data>
+  <data name="Ui_Character" xml:space="preserve"><value>Charakter</value></data>
+  <data name="Ui_Skills" xml:space="preserve"><value>Fähigkeiten</value></data>
+  <data name="Ui_NoSkills" xml:space="preserve"><value>Keine besonderen Stärken oder Schwächen.</value></data>
+  <data name="Ui_BestPositions" xml:space="preserve"><value>Beste Positionen</value></data>
+  <data name="Ui_TrainingGoals" xml:space="preserve"><value>Trainingsziele</value></data>
+  <data name="Ui_Hints" xml:space="preserve"><value>Hinweise</value></data>
+  <data name="Ui_Stat_Form" xml:space="preserve"><value>Form</value></data>
+  <data name="Ui_Stat_Condition" xml:space="preserve"><value>Kondition</value></data>
+  <data name="Ui_Stat_Freshness" xml:space="preserve"><value>Frische</value></data>
+  <data name="Ui_Stat_Fitness" xml:space="preserve"><value>Fitness</value></data>
+  <data name="Ui_Stat_Progress" xml:space="preserve"><value>Fortschritt</value></data>
+  <data name="Ui_Stat_ProgressTip" xml:space="preserve"><value>Punkte zur nächsten Stufe (Grenzwert hängt von der Stufe ab)</value></data>
+  <data name="Ui_LevelText" xml:space="preserve"><value>Stufe {0}</value></data>
+  <data name="Ui_LevelMax" xml:space="preserve"><value> (Höchstwert {0})</value></data>
+  <data name="Ui_StrengthText" xml:space="preserve"><value>Stärke ≈ {0:0.0}</value></data>
+  <data name="Ui_TypeText" xml:space="preserve"><value>{0} {1} (geschätzt)</value></data>
+  <data name="Ui_Years" xml:space="preserve"><value>{0} Jahre</value></data>
+  <data name="Ui_CountsOn" xml:space="preserve"><value>Zählt auf {0}: {1:0.##}</value></data>
+  <data name="Ui_ChipTip" xml:space="preserve"><value>{0} auf {1} ({2})
+Wert {3:0.0}: {4}
+Form {5} · Kondition {6} · Frische {7} · Typ {8}</value></data>
+  <data name="Ui_RowTip" xml:space="preserve"><value>{0}
+Stufe {1} · Form {2} · Kondition {3} · Frische {4}
+Typ (geschätzt): {5}</value></data>
+  <data name="Ui_BenchTip" xml:space="preserve"><value>{0} · {1}
+Fitness {2} · Form {3}</value></data>
+  <data name="Status_Loading" xml:space="preserve"><value>Lade {0} …</value></data>
+  <data name="Status_Loaded" xml:space="preserve"><value>{0} · {1} · {2} Spieler im Kader · Stand {3:dd.MM. HH:mm} · geladen in {4:0.0} s</value></data>
+  <data name="Status_NoSaves" xml:space="preserve"><value>Keine Spielstände gefunden in {0}</value></data>
+  <data name="Status_NoSquad" xml:space="preserve"><value>Kader konnte im Spielstand nicht gefunden werden.</value></data>
+  <data name="Status_Error" xml:space="preserve"><value>Fehler: {0}</value></data>
+  <data name="Status_AutoReload" xml:space="preserve"><value>Neuer Spielstand erkannt – lade …</value></data>
+</root>

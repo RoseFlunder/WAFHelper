@@ -1,0 +1,146 @@
+using System.Text.RegularExpressions;
+using WafHelper.Core.Model;
+
+namespace WafHelper.Core.Localization;
+
+/// <summary>
+/// Game wording (positions, skills, character traits, player types) taken from the game's own translation files
+/// (<c>&lt;game&gt;\Editor\Translation\GameText_de-de.txt</c> / <c>GameText_en-uk.txt</c>), so the app uses exactly
+/// the terms shown in the game. Built-in fallbacks are used when the game folder is not found.
+/// </summary>
+public static partial class GameTerms
+{
+    public const string SteamAppFolder = "WeAreFootball2024";
+
+    private static Dictionary<string, string> _texts = new();
+    private static string _language = "de";
+
+    /// <summary>Install folder of the game; detected from Steam's library folders when not set.</summary>
+    public static string? GameFolder { get; set; } = DetectGameFolder();
+
+    public static bool LoadedFromGame { get; private set; }
+
+    public static void Load(string language)
+    {
+        _language = language;
+        _texts = new Dictionary<string, string>();
+        LoadedFromGame = false;
+        if (GameFolder is null) return;
+        var file = Path.Combine(GameFolder, "Editor", "Translation", language == "en" ? "GameText_en-uk.txt" : "GameText_de-de.txt");
+        if (!File.Exists(file)) return;
+        foreach (var line in File.ReadLines(file))
+        {
+            var space = line.IndexOf(' ');
+            if (space <= 0 || !line.StartsWith("ID_", StringComparison.Ordinal)) continue;
+            var key = line[..space];
+            if (key.StartsWith("ID_POS_KURZ_") || key.StartsWith("ID_ATTRIBUT_") || key.StartsWith("ID_GLOSSAR_WORT_"))
+                _texts[key] = StripGenderMarkup(line[(space + 1)..].Trim());
+        }
+        LoadedFromGame = _texts.Count > 0;
+    }
+
+    /// <summary>"{FF#Anführer|Anführerin}" → "Anführer".</summary>
+    private static string StripGenderMarkup(string s) => GenderMarkup().Replace(s, m => m.Groups[1].Value);
+
+    [GeneratedRegex(@"\{FF#([^|}]*)\|[^}]*\}")]
+    private static partial Regex GenderMarkup();
+
+    private static string Get(string key, string de, string en) =>
+        _texts.TryGetValue(key, out var v) && v.Length > 0 ? v : _language == "en" ? en : de;
+
+    public static string Position(Position p) => p == Model.Position.None
+        ? "-"
+        : Get($"ID_POS_KURZ_{(int)p}", FallbackPositionsDe[(int)p], FallbackPositionsEn[(int)p]);
+
+    public static string Skill(Skill s)
+    {
+        var (key, de, en) = SkillKeys[s];
+        return Get("ID_ATTRIBUT_" + key, de, en);
+    }
+
+    public static string Type(PlayerType t) => t switch
+    {
+        PlayerType.Anfuehrer => Get("ID_GLOSSAR_WORT_ANFUEHRER", "Anführer", "Leader"),
+        PlayerType.Kuenstler => Get("ID_GLOSSAR_WORT_KUENSTLER", "Künstler", "Artist"),
+        PlayerType.Analytiker => Get("ID_GLOSSAR_WORT_ANALYTIKER", "Analytiker", "Analyst"),
+        _ => Get("ID_GLOSSAR_WORT_TEAMSPIELER", "Teamspieler", "Team player"),
+    };
+
+    /// <summary>Character trait 0..5 (order as stored in the save).</summary>
+    public static string Trait(int index) => index switch
+    {
+        0 => Get("ID_GLOSSAR_WORT_AUFGESCHLOSSENHEIT", "Aufgeschlossenheit", "Openness"),
+        1 => Get("ID_GLOSSAR_WORT_PERFEKTIONISMUS", "Perfektionismus", "Perfectionism"),
+        2 => Get("ID_GLOSSAR_WORT_GESELLIGKEIT", "Geselligkeit", "Extraversion"),
+        3 => Get("ID_GLOSSAR_WORT_VERTRAEGLICHKEIT", "Verträglichkeit", "Agreeableness"),
+        4 => Get("ID_GLOSSAR_WORT_SELBSTSICHERHEIT", "Selbstsicherheit", "Confidence"),
+        _ => Get("ID_GLOSSAR_WORT_VERHANDLUNGEN", "Verhandlungen", "Negotiations"),
+    };
+
+    private static readonly string[] FallbackPositionsDe = ["-", "TW", "LAV", "RAV", "IV", "LI", "DM", "LM", "RM", "ZM", "OM", "LAS", "RAS", "HS", "ST"];
+    private static readonly string[] FallbackPositionsEn = ["-", "GK", "LWB", "RWB", "CD", "SW", "DM", "LM", "RM", "CM", "AM", "LA", "RA", "DF", "ST"];
+
+    private static readonly Dictionary<Skill, (string Key, string De, string En)> SkillKeys = new()
+    {
+        [Model.Skill.Abstoesse] = ("ABSTOESSE", "Abstöße", "Goal kicks"),
+        [Model.Skill.Abwuerfe] = ("ABWUERFE", "Abwürfe", "Throw-outs"),
+        [Model.Skill.AktivesMitspielen] = ("AKTIVES_MITSPIELEN", "Aktives Mitspielen", "Active participation"),
+        [Model.Skill.Antritt] = ("ANTRITT", "Antritt", "Acceleration"),
+        [Model.Skill.Aufbauspiel] = ("AUFBAUSPIEL", "Aufbauspiel", "Build-up play"),
+        [Model.Skill.Ausdauer] = ("AUSDAUER", "Ausdauer", "Stamina"),
+        [Model.Skill.Ballbehauptung] = ("BALLBEHAUPTUNG", "Robustheit", "Robustness"),
+        [Model.Skill.Ballgewinne] = ("BALLGEWINNE", "Ballgewinne", "Ball wins"),
+        [Model.Skill.Dribbling] = ("DRIBBLING", "Dribbling", "Dribbling"),
+        [Model.Skill.Ecken] = ("ECKEN", "Ecken", "Corners"),
+        [Model.Skill.AlleinGegenTorwart] = ("EINS_GEGEN_EINS_F", "Allein gegen Torwart", "Solo run"),
+        [Model.Skill.EinsGegenEins] = ("EINS_GEGEN_EINS_T", "Eins gegen eins", "One on one"),
+        [Model.Skill.Einwuerfe] = ("EINWUERFE", "Einwürfe", "Throw-ins"),
+        [Model.Skill.ElfmeterTorwart] = ("ELFMETER_T", "Elfmeter (TW)", "Penalty kicks (GK)"),
+        [Model.Skill.Elfmeter] = ("ELFMETER_F", "Elfmeter", "Penalty kicks"),
+        [Model.Skill.Fangsicherheit] = ("FANGSICHERHEIT", "Fangsicherheit", "Catching"),
+        [Model.Skill.Fausten] = ("FAUSTEN", "Fausten", "Punching"),
+        [Model.Skill.Flanken] = ("FLANKEN", "Flanken", "Crosses"),
+        [Model.Skill.FreistoesseTorwart] = ("FREISTOESSE_T", "Freistöße (TW)", "Free kicks (GK)"),
+        [Model.Skill.Freistoesse] = ("FREISTOESSE_F", "Freistöße", "Free kicks"),
+        [Model.Skill.Herauslaufen] = ("HERAUSLAUFEN", "Herauslaufen", "Rushing out"),
+        [Model.Skill.Kopfball] = ("KOPFBALL", "Kopfball", "Headers"),
+        [Model.Skill.Kreativitaet] = ("KREATIVITAET", "Kreativität", "Creativity"),
+        [Model.Skill.KurzePaesse] = ("KURZE_PAESSE", "Kurze Pässe", "Short passes"),
+        [Model.Skill.LangePaesse] = ("LANGE_PAESSE", "Lange Pässe", "Long passes"),
+        [Model.Skill.Manndeckung] = ("MANNDECKUNG", "Manndeckung", "Marking"),
+        [Model.Skill.Paraden] = ("PARADEN", "Paraden", "Saves"),
+        [Model.Skill.Reflexe] = ("REFLEXE", "Reflexe", "Reflexes"),
+        [Model.Skill.Schnelligkeit] = ("SCHNELLIGKEIT", "Schnelligkeit", "Pace"),
+        [Model.Skill.Schusskraft] = ("SCHUSSKRAFT", "Schusskraft", "Shot power"),
+        [Model.Skill.Schusstechnik] = ("SCHUSSTECHNIK", "Schusstechnik", "Shooting technique"),
+        [Model.Skill.Stellungsspiel] = ("STELLUNGSSPIEL", "Stellungsspiel", "Anticipation"),
+        [Model.Skill.Technik] = ("TECHNIK", "Technik", "Technique"),
+        [Model.Skill.Torriecher] = ("TORRIECHER", "Torriecher", "Goalscoring instinct"),
+        [Model.Skill.Uebersicht] = ("UEBERSICHT", "Übersicht", "Overview"),
+        [Model.Skill.Volleys] = ("VOLLEYS", "Volleys", "Volleys"),
+        [Model.Skill.Zweikampf] = ("ZWEIKAMPF", "Zweikampf", "Tackling"),
+    };
+
+    /// <summary>Looks for the game in all Steam library folders.</summary>
+    public static string? DetectGameFolder()
+    {
+        var candidates = new List<string>();
+        foreach (var steam in new[]
+                 {
+                     Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+                     Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                 })
+        {
+            var vdf = Path.Combine(steam, "Steam", "steamapps", "libraryfolders.vdf");
+            if (!File.Exists(vdf)) continue;
+            foreach (Match m in VdfPath().Matches(File.ReadAllText(vdf)))
+                candidates.Add(m.Groups[1].Value.Replace(@"\\", @"\"));
+        }
+        return candidates
+            .Select(lib => Path.Combine(lib, "steamapps", "common", SteamAppFolder))
+            .FirstOrDefault(Directory.Exists);
+    }
+
+    [GeneratedRegex("\"path\"\\s+\"([^\"]+)\"")]
+    private static partial Regex VdfPath();
+}

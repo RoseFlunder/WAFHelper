@@ -1,0 +1,51 @@
+using WafHelper.Core.Localization;
+
+namespace WafHelper.Core.Model;
+
+/// <summary>Positions as used by the game (Editor.Defines+ePlayerPosition).</summary>
+public enum Position : byte
+{
+    None = 0, TW = 1, LAV = 2, RAV = 3, IV = 4, LI = 5, DM = 6, LM = 7,
+    RM = 8, ZM = 9, OM = 10, LA = 11, RA = 12, HS = 13, ST = 14,
+}
+
+/// <summary>Skills as used by the game (Editor.Spieler+ePlayerSkills).</summary>
+public enum Skill : byte
+{
+    Abstoesse = 1, Abwuerfe = 2, AktivesMitspielen = 3, Antritt = 4, Aufbauspiel = 5,
+    Ausdauer = 6, Ballbehauptung = 7, Ballgewinne = 8, Dribbling = 9, Ecken = 10,
+    AlleinGegenTorwart = 11, EinsGegenEins = 12, Einwuerfe = 13, ElfmeterTorwart = 14,
+    Elfmeter = 15, Fangsicherheit = 16, Fausten = 17, Flanken = 18, FreistoesseTorwart = 19,
+    Freistoesse = 20, Herauslaufen = 21, Kopfball = 22, Kreativitaet = 23, KurzePaesse = 24,
+    LangePaesse = 25, Manndeckung = 26, Paraden = 27, Reflexe = 28, Schnelligkeit = 29,
+    Schusskraft = 30, Schusstechnik = 31, Stellungsspiel = 32, Technik = 33, Torriecher = 34,
+    Uebersicht = 35, Volleys = 36, Zweikampf = 37,
+}
+
+public enum PlayerType { Anfuehrer, Kuenstler, Analytiker, Teamspieler }
+
+public enum Line { Tor, Abwehr, Mittelfeld, Angriff }
+
+/// <summary>Display texts in the current language (game wording where the game has a term).</summary>
+public static class Names
+{
+    public static string Text(this Skill s) => GameTerms.Skill(s);
+    public static string Text(this Position p) => GameTerms.Position(p);
+    public static string Text(this PlayerType t) => GameTerms.Type(t);
+    public static string Text(this Line l) => Loc.T($"Line_{l}");
+
+    public static string Positions(this IEnumerable<Position> ps) => string.Join(", ", ps.Select(p => p.Text()));
+
+    public static Line LineOf(this Position p) => p switch
+    {
+        Position.TW => Line.Tor,
+        Position.LAV or Position.RAV or Position.IV or Position.LI => Line.Abwehr,
+        Position.DM or Position.LM or Position.RM or Position.ZM or Position.OM => Line.Mittelfeld,
+        _ => Line.Angriff,
+    };
+
+    public static string SkillLevel(int v) => v switch
+    {
+        -2 => "−−", -1 => "−", 1 => "+", 2 => "++", _ => "",
+    };
+}

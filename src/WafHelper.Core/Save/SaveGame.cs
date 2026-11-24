@@ -16,6 +16,9 @@ public sealed class SaveGame
     public required IReadOnlyDictionary<uint, Player> Players { get; init; }
     /// <summary>Current squad of the manager's club (empty if it could not be located).</summary>
     public required IReadOnlyList<Player> Squad { get; init; }
+    /// <summary>In-game date at save time (estimated, see <see cref="GameDateEstimator"/>).</summary>
+    public DateOnly? GameDate { get; init; }
+
     /// <summary>Name pools (first names, last names) the player records index into.</summary>
     public required IReadOnlyList<string> FirstNames { get; init; }
     public required IReadOnlyList<string> LastNames { get; init; }
@@ -59,6 +62,10 @@ public static class SaveGameReader
         }
 
         var squadIds = SquadLocator.Find(data, players.Keys, (blockStart, blockEnd));
+        var dates = new GameDateEstimator();
+        for (var align = 0; align < 4; align++)
+            dates.AddWords(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(
+                data.AsSpan(align, (data.Length - align) / 4 * 4)));
         return new SaveGame
         {
             FilePath = path,
@@ -67,6 +74,7 @@ public static class SaveGameReader
             ClubBadge = ReadCString(header, 0x54, 0x40),
             Players = players,
             Squad = squadIds.Where(players.ContainsKey).Select(id => players[id]).ToList(),
+            GameDate = dates.EstimateDate(),
             FirstNames = first,
             LastNames = last,
             NameBlocks = nameBlocks,

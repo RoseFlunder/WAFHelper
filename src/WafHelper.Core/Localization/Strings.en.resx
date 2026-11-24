@@ -155,6 +155,9 @@ Fitness {2} · form {3}</value></data>
   <data name="Pitch_Current" xml:space="preserve"><value>Current (in game)</value></data>
   <data name="Pitch_Subtitle" xml:space="preserve"><value>{0} · avg {1:0.00}</value></data>
   <data name="Bench_InGame" xml:space="preserve"><value>Bench in game</value></data>
+  <data name="Inj_Badge" xml:space="preserve"><value>injured · {0} d</value></data>
+  <data name="Inj_Tip" xml:space="preserve"><value>Injured / not available until {0:dd/MM/yyyy} – {1} day(s) left.</value></data>
+  <data name="Ui_GameDate" xml:space="preserve"><value>📅 {0:ddd, dd/MM/yyyy}</value></data>
   <data name="Diff_In" xml:space="preserve"><value>Recommended to come into the starting eleven.</value></data>
   <data name="Diff_Out" xml:space="preserve"><value>Not in the recommended starting eleven.</value></data>
 </root>

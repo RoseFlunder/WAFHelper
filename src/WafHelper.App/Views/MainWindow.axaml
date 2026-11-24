@@ -82,6 +82,7 @@
           <TextBlock Classes="h1" Text="{l:Tr Ui_AppTitle}" />
           <StackPanel Orientation="Horizontal" Spacing="12">
             <TextBlock Classes="muted" Text="{Binding ClubTitle}" />
+            <TextBlock Text="{Binding GameDateText}" FontSize="12" Opacity="0.85" />
             <TextBlock Text="{Binding LiveStatus}" Foreground="{Binding LiveBrush}" FontSize="12" FontWeight="SemiBold" />
           </StackPanel>
         </StackPanel>
@@ -138,14 +139,19 @@
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:PlayerRowViewModel">
                 <Grid ColumnDefinitions="26,40,36,*,58,26,50,34" ToolTip.Tip="{Binding Tooltip}" Background="Transparent">
-                  <CheckBox IsChecked="{Binding IsAvailable}" MinWidth="0" Padding="0" VerticalAlignment="Center" />
+                  <CheckBox IsChecked="{Binding IsAvailable}" IsEnabled="{Binding CanToggle}" MinWidth="0" Padding="0" VerticalAlignment="Center" />
                   <Border Grid.Column="1" Background="{Binding RoleBrush}" CornerRadius="4" Padding="3,1" HorizontalAlignment="Left" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Role}" FontSize="11" FontWeight="SemiBold" />
                   </Border>
                   <TextBlock Grid.Column="2" Text="{Binding Position}" VerticalAlignment="Center" FontWeight="SemiBold" />
                   <StackPanel Grid.Column="3" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding SecondaryPositions}" FontSize="11" Opacity="0.6" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Border Background="#E5484D" CornerRadius="4" Padding="4,0" IsVisible="{Binding IsInjured}">
+                        <TextBlock Text="{Binding InjuryBadge}" FontSize="10" FontWeight="SemiBold" Foreground="White" />
+                      </Border>
+                      <TextBlock Text="{Binding SecondaryPositions}" FontSize="11" Opacity="0.6" />
+                    </StackPanel>
                   </StackPanel>
                   <StackPanel Grid.Column="4" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Stars}" Foreground="{Binding StarBrush}" FontSize="11" />

@@ -183,6 +183,10 @@ TABLE = [
     ("Pitch_Current", "Aktuell im Spiel", "Current (in game)"),
     ("Pitch_Subtitle", "{0} · Ø {1:0.00}", "{0} · avg {1:0.00}"),
     ("Bench_InGame", "Bank im Spiel", "Bench in game"),
+    ("Inj_Badge", "verletzt · {0} T.", "injured · {0} d"),
+    ("Inj_Tip", "Verletzt bzw. nicht einsatzbereit bis {0:dd.MM.yyyy} – noch {1} Tag(e).",
+     "Injured / not available until {0:dd/MM/yyyy} – {1} day(s) left."),
+    ("Ui_GameDate", "📅 {0:ddd, dd.MM.yyyy}", "📅 {0:ddd, dd/MM/yyyy}"),
     ("Diff_In", "Laut Empfehlung neu in die Startelf.", "Recommended to come into the starting eleven."),
     ("Diff_Out", "Laut Empfehlung nicht in der Startelf.", "Not in the recommended starting eleven."),
 ]

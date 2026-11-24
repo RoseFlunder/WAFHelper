@@ -30,6 +30,15 @@ public sealed class Player
     public int Fitness => Condition * Freshness / 100;
     public int LevelProgress { get; init; }
 
+    /// <summary>Unavailable (injured, rebuild training, diagnosis) up to and including this date; past dates = fit.</summary>
+    public DateOnly? InjuredUntil { get; init; }
+
+    public bool IsInjured(DateOnly today) => InjuredUntil is { } u && u >= today;
+
+    /// <summary>Days as the game shows them ("noch 1 Tag" on the last day).</summary>
+    public int InjuryDaysLeft(DateOnly today) =>
+        InjuredUntil is { } u && u >= today ? Math.Max(1, u.DayNumber - today.DayNumber) : 0;
+
     public int Experience { get; init; }
     public int Hardness { get; init; }
     public int FlexibilitySkill { get; init; }

@@ -55,7 +55,9 @@ public sealed class PlayerDetailViewModel
             .Select((g, i) => new TrainingLineViewModel($"{i + 1}. {g.Skill.Text()} {Names.SkillLevel(g.Current)} → {Names.SkillLevel(g.Target)}",
                 g.Reason, g.Current < 0 ? Palette.Bad : Palette.Good))
             .ToList();
-        Hints = plan.Hints;
+        Hints = p.IsInjured(today)
+            ? [Loc.F("Inj_Tip", p.InjuredUntil, p.InjuryDaysLeft(today)), .. plan.Hints]
+            : plan.Hints;
     }
 
     public Player Player { get; }

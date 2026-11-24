@@ -11,9 +11,10 @@ public partial class PlayerRowViewModel : ViewModelBase
 {
     private readonly Action _availabilityChanged;
 
-    public PlayerRowViewModel(Player player, PlayerEvaluator evaluator, Action availabilityChanged)
+    public PlayerRowViewModel(Player player, PlayerEvaluator evaluator, Action availabilityChanged, DateOnly? gameDate = null)
     {
         Player = player;
+        InjuryDays = gameDate is { } today ? player.InjuryDaysLeft(today) : 0;
         _availabilityChanged = availabilityChanged;
         Type = PlayerTypeEstimator.Estimate(player);
         Strength = evaluator.EstimatedStrength(player);
@@ -38,7 +39,15 @@ public partial class PlayerRowViewModel : ViewModelBase
     public string TypeGlyph => Palette.GlyphForType(Type);
     public IBrush TypeBrush => Palette.ForType(Type);
     public string TypeName => Type.Text();
-    public string Tooltip => Loc.F("Ui_RowTip", Player.Name, Player.Level, Player.Form, Player.Condition, Player.Freshness, Type.Text());
+    public string Tooltip => Loc.F("Ui_RowTip", Player.Name, Player.Level, Player.Form, Player.Condition, Player.Freshness, Type.Text())
+        + (IsInjured ? "\n" + Loc.F("Inj_Tip", Player.InjuredUntil, InjuryDays) : "");
+
+    /// <summary>Days until the player is available again (0 = fit), as the game counts them.</summary>
+    public int InjuryDays { get; }
+    public bool IsInjured => InjuryDays > 0;
+    /// <summary>Injured players cannot be ticked as available.</summary>
+    public bool CanToggle => !IsInjured;
+    public string InjuryBadge => IsInjured ? Loc.F("Inj_Badge", InjuryDays) : "";
 
     [ObservableProperty]
     public partial bool IsAvailable { get; set; } = true;

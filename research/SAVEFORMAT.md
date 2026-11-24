@@ -41,6 +41,8 @@ records live in RAM with a 416-byte stride; the first ~345 bytes are byte-identi
 | *derived* Fit. (squad list) | — | `Kondition × Frische / 100`, exact for all 19 |
 | **Fortschritt** (level progress) | `118` u16 | 263 for Bluhm (profile "263 / 550"); threshold not stored here |
 | Team strength rank | `160+3:5` | 1 = strongest in own team |
+| **Injured until** | `96` u32 JD | unavailable (injured / rebuild training / diagnosis) up to and including this date; past = fit. ✅ 5 players vs in-game injury list (1, 2, 4, 9, 30 days) — game shows `max(1, until − today)` |
+| Injury type | `108` u8 (?) | same value for two "Jochbeinbruch" cases, but no simple mapping to `ID_VERLETZUNG_n` yet |
 | Swag factor | `33+1:4` | 100 % vs DB |
 | Talent | `34+6:4` | 100 % vs DB |
 | Foot | `35+2:4` | 100 % vs DB |
@@ -103,3 +105,11 @@ Implemented in `src/WafHelper.Core/Live/` (read-only: `PROCESS_QUERY_INFORMATION
   (two identical copies seen). Chosen by: overlap with the saved squad, first entry is a goalkeeper, length, copies.
 * `ReadProcessMemory` delivers ~340 MB/s per thread; scanning ~2.9 GB in parallel (16 threads) takes ~3 s.
   Afterwards only the cached addresses are re-read (≈1 ms); a full rescan happens when they no longer validate.
+
+## Current game date
+
+Not stored in an obvious place (the save header date at `0x14` is *not* today — e.g. 05.07.2027 while the game
+was at 06.09.2027). Estimated instead (`GameDateEstimator`): count how often each Julian day occurs as a u32.
+Past days are dense (matches, training, news, statistics), future days sparse (fixtures, injury ends).
+Today = the day with the sharpest drop, using 7-day **medians** to ignore single-day spikes (career start,
+contract end dates on 30.06.). Live: median ~11 000/day before 06.09.2027, ~400/day after.

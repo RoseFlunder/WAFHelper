@@ -78,6 +78,7 @@ public static class RecordLayout
             Condition = rec[41],
             Freshness = Math.Clamp(100 - rec[50], 0, 100),
             LevelProgress = BinaryPrimitives.ReadUInt16LittleEndian(rec[118..]),
+            InjuredUntil = JulianToDate(BinaryPrimitives.ReadUInt32LittleEndian(rec[96..])),
             Character = [B(rec, 80, 0, 3), B(rec, 80, 3, 3), B(rec, 80, 6, 3), B(rec, 81, 1, 3), B(rec, 81, 4, 3), B(rec, 81, 7, 3)],
             FlexibilitySkill = B(rec, 92, 3, 3),
             FlexibilityWill = B(rec, 92, 6, 3),

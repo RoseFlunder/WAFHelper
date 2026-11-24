@@ -144,6 +144,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string ClubTitle { get; set; } = "";
 
+    [ObservableProperty]
+    public partial string GameDateText { get; set; } = "";
+
+    /// <summary>Current in-game date: live from the game, otherwise estimated from the save.</summary>
+    private DateOnly? GameDate => _snapshot?.GameDate ?? _save?.GameDate;
+
     // ---------------------------------------------------------------- squad
     public ObservableCollection<PlayerRowViewModel> Squad { get; } = [];
 
@@ -259,8 +265,17 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         if (_save is null) return;
         var selectedId = SelectedPlayer?.Player.Id;
         Squad.Clear();
+        var today = GameDate;
+        GameDateText = today is { } d ? Loc.F("Ui_GameDate", d) : "";
+        _suppressAvailability = true;
         foreach (var p in CurrentSquad.OrderBy(p => p.MainPosition).ThenByDescending(p => p.Level))
-            Squad.Add(new PlayerRowViewModel(p, _evaluator, OnAvailabilityChanged) { IsAvailable = !_unavailable.Contains(p.Id) });
+        {
+            var row = new PlayerRowViewModel(p, _evaluator, OnAvailabilityChanged, today);
+            // injured players are never available; others keep the user's manual choice
+            row.IsAvailable = !row.IsInjured && !_unavailable.Contains(p.Id);
+            Squad.Add(row);
+        }
+        _suppressAvailability = false;
         Recalculate();
         SelectedPlayer = null;
         if (selectedId is { } id && CurrentSquad.FirstOrDefault(p => p.Id == id) is { } sel) SelectPlayer(sel);
@@ -271,10 +286,14 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private IReadOnlyList<Player> CurrentSquad =>
         _snapshot is { Squad.Count: > 0 } snap ? snap.Squad : _save?.Squad ?? [];
 
+    private bool _suppressAvailability;
+
     private void OnAvailabilityChanged()
     {
+        if (_suppressAvailability) return;
+        // remember only manual choices; injuries are re-applied from the game data
         _unavailable.Clear();
-        foreach (var r in Squad.Where(r => !r.IsAvailable)) _unavailable.Add(r.Player.Id);
+        foreach (var r in Squad.Where(r => !r.IsAvailable && !r.IsInjured)) _unavailable.Add(r.Player.Id);
         Recalculate();
     }
 
@@ -460,7 +479,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             _snapshot = snap;
             LiveStatus = Loc.F("Live_Connected", snap.ReadAt);
             LiveBrush = Palette.Good;
-            var signature = string.Join(';', snap.LineupOrder) + "|" +
+            var signature = $"{snap.GameDate}|" + string.Join(';', snap.LineupOrder) + "|" +
                             string.Join(';', snap.Squad.Select(p => $"{p.Id}:{p.Level}:{p.Form}:{p.Condition}:{p.Freshness}"));
             if (signature != _liveSignature)
             {

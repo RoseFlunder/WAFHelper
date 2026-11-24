@@ -18,7 +18,9 @@ public sealed record LiveSnapshot(
     /// Pitch position of each starter as placed in the game (same order as the eleven):
     /// Across 0 = left touchline … 1000 = right, Depth 0 = own goal line … 1000 = opponent's. Null if unreadable.
     /// </summary>
-    IReadOnlyList<(int Across, int Depth)>? StarterPositions = null)
+    IReadOnlyList<(int Across, int Depth)>? StarterPositions = null,
+    /// <summary>Current in-game date (estimated from the heap, refreshed about once a minute).</summary>
+    DateOnly? GameDate = null)
 {
     public IReadOnlyList<uint> StartingEleven => LineupOrder.Take(11).ToList();
     public IReadOnlyList<uint> Bench => LineupOrder.Skip(11).Take(9).ToList();
@@ -49,6 +51,10 @@ public sealed class LiveGameReader : IDisposable
     private readonly Dictionary<uint, ulong> _recordAddress = new();
     private ulong _elevenAddress;
     private ulong _benchAddress;
+    private DateOnly? _gameDate;
+    private DateTime _gameDateAt;
+    /// <summary>The game date moves on while playing; a full scan re-estimates it.</summary>
+    public TimeSpan GameDateRefresh { get; set; } = TimeSpan.FromMinutes(1);
 
     private LiveGameReader(ProcessMemory memory) => _memory = memory;
 
@@ -71,7 +77,7 @@ public sealed class LiveGameReader : IDisposable
         var full = false;
 
         var lineup = RereadLineup(save);
-        if (lineup is null || !RecordsStillValid(lineup, save))
+        if (lineup is null || !RecordsStillValid(lineup, save) || DateTime.UtcNow - _gameDateAt > GameDateRefresh)
         {
             full = true;
             lineup = FullScan(save);
@@ -87,7 +93,7 @@ public sealed class LiveGameReader : IDisposable
             if (_memory.Read(addr, rec) != rec.Length) continue;
             squad.Add(RecordLayout.Decode(rec, save.FirstNames, save.LastNames));
         }
-        return new LiveSnapshot(squad, lineup, DateTime.Now, sw.Elapsed, full, ReadStarterPositions());
+        return new LiveSnapshot(squad, lineup, DateTime.Now, sw.Elapsed, full, ReadStarterPositions(), _gameDate);
     }
 
     /// <summary>The 11 starter IDs are directly followed by 11 (across, depth) u32 pairs in the range 0..1000.</summary>
@@ -192,6 +198,7 @@ public sealed class LiveGameReader : IDisposable
 
         var lists = new List<(ulong Address, uint[] Ids)>();
         var recordCandidates = new Dictionary<uint, List<ulong>>();
+        var dates = new GameDateEstimator();
 
         var ids = new IdTable(save);
         var sync = new object();
@@ -200,7 +207,8 @@ public sealed class LiveGameReader : IDisposable
             new ParallelOptions { MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, 16) },
             () => (Buffer: ArrayPool<byte>.Shared.Rent(Chunk + Overlap),
                    Lists: new List<(ulong, uint[])>(),
-                   Records: new Dictionary<uint, List<ulong>>()),
+                   Records: new Dictionary<uint, List<ulong>>(),
+                   Dates: new GameDateEstimator()),
             (region, _, local) =>
             {
                 for (ulong offset = 0; offset < region.Size; offset += Chunk)
@@ -210,6 +218,7 @@ public sealed class LiveGameReader : IDisposable
                     if (n < 8) continue;
                     var scanEnd = (int)Math.Min((ulong)n, (ulong)Chunk); // the overlap is only look-ahead
                     Scan(local.Buffer.AsSpan(0, n), scanEnd, region.Base + offset, ids, save, local.Lists, local.Records);
+                    local.Dates.AddWords(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(local.Buffer.AsSpan(0, scanEnd & ~3)));
                 }
                 return local;
             },
@@ -219,6 +228,7 @@ public sealed class LiveGameReader : IDisposable
                 lock (sync)
                 {
                     lists.AddRange(local.Lists);
+                    dates.Merge(local.Dates);
                     foreach (var (id, addrs) in local.Records)
                     {
                         if (!recordCandidates.TryGetValue(id, out var all)) recordCandidates[id] = all = [];
@@ -226,6 +236,9 @@ public sealed class LiveGameReader : IDisposable
                     }
                 }
             });
+
+        _gameDate = dates.EstimateDate() ?? _gameDate;
+        _gameDateAt = DateTime.UtcNow;
 
         // the live lineup: a run of exactly 11 (goalkeeper first) followed closely by the bench run
         var byAddress = lists.OrderBy(l => l.Address).ToList();

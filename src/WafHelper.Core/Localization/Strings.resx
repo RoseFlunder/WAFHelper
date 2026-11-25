@@ -176,6 +176,44 @@ Fitness {2} · Form {3}</value></data>
   <data name="Ui_Today" xml:space="preserve"><value>heute</value></data>
   <data name="Ui_Tomorrow" xml:space="preserve"><value>morgen</value></data>
   <data name="Ui_InDays" xml:space="preserve"><value>in {0} Tagen</value></data>
+  <data name="Ui_TabOpponent" xml:space="preserve"><value>Gegner</value></data>
+  <data name="Opp_None" xml:space="preserve"><value>Kein anstehendes Spiel im Spielstand gefunden.</value></data>
+  <data name="Opp_Sub" xml:space="preserve"><value>{0:ddd, dd.MM.yyyy} · {1} · {2}. Spieltag</value></data>
+  <data name="Opp_Home" xml:space="preserve"><value>Heimspiel</value></data>
+  <data name="Opp_Away" xml:space="preserve"><value>Auswärtsspiel</value></data>
+  <data name="Opp_Lineup" xml:space="preserve"><value>Erwartete Aufstellung · {0} · Ø {1:0.0}</value></data>
+  <data name="Opp_LineupHint" xml:space="preserve"><value>So wie das Spiel sie für das nächste Spiel anzeigt (Stand des Spielstands). Klick öffnet das Spielerprofil.</value></data>
+  <data name="Opp_NoSheet" xml:space="preserve"><value>Für diesen Gegner wurden keine Mannschaftsdaten gefunden.</value></data>
+  <data name="Opp_Compare" xml:space="preserve"><value>Kräftevergleich</value></data>
+  <data name="Opp_CompareHint" xml:space="preserve"><value>Ø Spieltagswert, jeweils deine empfohlene Elf : erwartete Elf des Gegners (z. B. dein Angriff gegen ihre Abwehr).</value></data>
+  <data name="Opp_Cmp_Total" xml:space="preserve"><value>Gesamt</value></data>
+  <data name="Opp_Cmp_Attack" xml:space="preserve"><value>Angriff : Abwehr</value></data>
+  <data name="Opp_Cmp_Midfield" xml:space="preserve"><value>Mittelfeld</value></data>
+  <data name="Opp_Cmp_Defence" xml:space="preserve"><value>Abwehr : Angriff</value></data>
+  <data name="Opp_Cmp_Keeper" xml:space="preserve"><value>Torwart</value></data>
+  <data name="Opp_DuelTip" xml:space="preserve"><value>Du: Ø {0:0.00} · Gegner: Ø {1:0.00}</value></data>
+  <data name="Opp_Profile" xml:space="preserve"><value>Taktisches Profil</value></data>
+  <data name="Opp_Philosophy" xml:space="preserve"><value>{0} (Trainingsstand {1}/100)</value></data>
+  <data name="Opp_Notes" xml:space="preserve"><value>Hinweise</value></data>
+  <data name="Tac_Pressing" xml:space="preserve"><value>Pressing</value></data>
+  <data name="Tac_CounterPressing" xml:space="preserve"><value>Gegenpressing</value></data>
+  <data name="Tac_Counter" xml:space="preserve"><value>Konter</value></data>
+  <data name="Tac_Crosses" xml:space="preserve"><value>Hohe Flanken</value></data>
+  <data name="Tac_LowCrosses" xml:space="preserve"><value>Flache Hereingaben</value></data>
+  <data name="Tac_Centre" xml:space="preserve"><value>Angriffe durch die Mitte</value></data>
+  <data name="Tac_Wide" xml:space="preserve"><value>Angriffe über Außen</value></data>
+  <data name="Tac_Offside" xml:space="preserve"><value>Abseitsfalle</value></data>
+  <data name="Tac_LongShots" xml:space="preserve"><value>Distanzschüsse</value></data>
+  <data name="Tac_Dribbling" xml:space="preserve"><value>Dribblings</value></data>
+  <data name="Tac_FreeKicks" xml:space="preserve"><value>Freistöße</value></data>
+  <data name="Opp_NoteWeaker" xml:space="preserve"><value>Deine Elf ist stärker (Ø {0:0.0} zu {1:0.0}) – das Spiel machen, Ballbesitz suchen.</value></data>
+  <data name="Opp_NoteStronger" xml:space="preserve"><value>Der Gegner ist stärker (Ø {0:0.0} zu {1:0.0}) – kompakt stehen, auf Konter setzen.</value></data>
+  <data name="Opp_NoteAdvantage" xml:space="preserve"><value>Vorteil bei „{0}“ ({1:+0.0}) – hier ansetzen.</value></data>
+  <data name="Opp_NoteDisadvantage" xml:space="preserve"><value>Nachteil bei „{0}“ ({1:+0.0;-0.0}) – absichern.</value></data>
+  <data name="Opp_NotePress" xml:space="preserve"><value>Der Gegner presst stark (Pressing {0}, Gegenpressing {1}) – schnelle Ballzirkulation, Bälle hinter die Kette.</value></data>
+  <data name="Opp_NoteCounter" xml:space="preserve"><value>Konterstark ({0}) – Absicherung hinter dem Ball, nicht zu weit aufrücken.</value></data>
+  <data name="Opp_NoteCrosses" xml:space="preserve"><value>Gefährliche Hereingaben ({0}) – Außenverteidiger eng an die Flügelspieler.</value></data>
+  <data name="Opp_NoteOffside" xml:space="preserve"><value>Spielt Abseitsfalle ({0}) – Läufe in die Tiefe, aber auf das Timing achten.</value></data>
   <data name="Diff_In" xml:space="preserve"><value>Laut Empfehlung neu in die Startelf.</value></data>
   <data name="Diff_Out" xml:space="preserve"><value>Laut Empfehlung nicht in der Startelf.</value></data>
 </root>

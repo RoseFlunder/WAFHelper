@@ -159,3 +159,22 @@ was at 06.09.2027). Estimated instead (`GameDateEstimator`): count how often eac
   `D+48` match number, `D+52` matchday (0-based). Implemented in `FixtureReader`. Played matches are removed.
 * Verified against the in-game schedule (3. Liga 2027/28, matchday 5 on 18.09.2027): all 10 pairings, e.g.
   `(0x01000004, 22)` = Preussen Dortmund 2 – Oldenburg; Oldenburg's full schedule until 13.05.2028 decodes.
+
+### Team records (lineup, squad, tactical profile)
+* Every team (first and second teams) has a record starting with `[team ref][0][team ref][?][FFFFFFFF][stadium]`.
+  First-team records are the 11 781-byte "club records" above; second teams live in a separate area
+  (fixture ≈ 0x6D9xxxx). Offsets from the record start:
+
+  | Offset | Content |
+  |---|---|
+  | +20 | stadium |
+  | +28 | 11 starter IDs = the lineup the game shows for the next match ("Stamm11"), slot order |
+  | +72 | 11 × (across, depth) u32, same coordinates as the live lineup (see `PitchZones`) |
+  | +172 | bench IDs (up to 11, then 0) |
+  | +330 | active philosophy (byte, 0–8 = `ID_SPIELPHILOSOPHIE_n`) |
+  | +332 | 17 bytes: Konter, Pressing, Gegenpressing, flache Hereingaben, hohe Flanken, Freistöße, Ecken kurz, Ecken Strafraum, Ecken Rückraum, Distanzschüsse, Dribblings, Schwalben, Angriffe Mitte, Angriffe außen, Überzahl, Unterzahl, Abseitsfalle |
+  | +349 | 9 bytes: training level of each philosophy |
+  | +380 | squad IDs (until 0), followed by more lists of the same players |
+* Verified against the in-game expected lineup and tactical profile of Preussen Dortmund 2 and the own
+  training state (Pressing 52, Gegenpressing 98, Freistöße 68, Abseitsfalle 37 …). Implemented in `TeamSheet`.
+* `PitchZones`: central players at depth ≥ 680 are HS (game shows depth 700 as HS, 665 as OM).

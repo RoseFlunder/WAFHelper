@@ -33,7 +33,8 @@ public static partial class GameTerms
             var space = line.IndexOf(' ');
             if (space <= 0 || !line.StartsWith("ID_", StringComparison.Ordinal)) continue;
             var key = line[..space];
-            if (key.StartsWith("ID_POS_KURZ_") || key.StartsWith("ID_ATTRIBUT_") || key.StartsWith("ID_GLOSSAR_WORT_"))
+            if (key.StartsWith("ID_POS_KURZ_") || key.StartsWith("ID_ATTRIBUT_") || key.StartsWith("ID_GLOSSAR_WORT_") ||
+                (key.StartsWith("ID_SPIELPHILOSOPHIE_") && key.Length == "ID_SPIELPHILOSOPHIE_0".Length))
                 _texts[key] = StripGenderMarkup(line[(space + 1)..].Trim());
         }
         LoadedFromGame = _texts.Count > 0;
@@ -65,6 +66,25 @@ public static partial class GameTerms
         PlayerType.Analytiker => Get("ID_GLOSSAR_WORT_ANALYTIKER", "Analytiker", "Analyst"),
         _ => Get("ID_GLOSSAR_WORT_TEAMSPIELER", "Teamspieler", "Team player"),
     };
+
+    private static readonly string[] PhilosophiesDe =
+    [
+        "Bus vor dem Tor parken", "Spiel zerstören und direkte Pässe", "Defensiv mit langen Bällen",
+        "Abgesichertes, ruhiges Aufbauspiel", "Ballbesitzfußball", "Kontrollierte Offensive",
+        "Angriffsfußball mit kurzen Pässen", "Direkter Angriffsfußball", "Volle Attacke",
+    ];
+
+    private static readonly string[] PhilosophiesEn =
+    [
+        "Total defending", "Destroy their game and then direct passes", "Defensive with long balls",
+        "Secured, safe and structured play", "Ball possession football", "Controlled offensive",
+        "Offensive football with short passes", "Direct offensive football", "All-out attack",
+    ];
+
+    /// <summary>Game philosophy 0..8 (order as in the game and the team record).</summary>
+    public static string Philosophy(int index) => index is >= 0 and < 9
+        ? Get($"ID_SPIELPHILOSOPHIE_{index}", PhilosophiesDe[index], PhilosophiesEn[index])
+        : "?";
 
     /// <summary>Character trait 0..5 (order as stored in the save).</summary>
     public static string Trait(int index) => index switch

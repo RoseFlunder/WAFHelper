@@ -47,9 +47,11 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~Spielplan im Spielstand gefunden~~ – 60-Byte-Spieldatensätze (Datum, Heim, Gast, Stadion, Spieltag); Teamreferenz = Vereins-ID + Mannschaftsnummer im obersten Byte. Geprüft am 5. Spieltag 3. Liga (18.09.2027: Preussen Dortmund 2 – Oldenburg).
 - [x] ~~Vereinsnamen zuordnen~~ – Namensliste im Spielstand; 8 Vereins-IDs ohne Namen (Füllvereine in 8er-Ligen: Belarus, Wales, Australien ×2, Neuseeland, Kolumbien, Venezuela, Jamaika). Geprüft mit den Spielplänen von 1./2./3. Liga und Regionalliga West/Nord.
 - [x] ~~Nächsten Gegner anzeigen~~ – Kopfzeile: „⚽ Sa, 18.09. · Preussen Dortmund 2 (A) · 5. Spieltag · in 12 Tagen“, Tooltip mit den nächsten 6 Spielen.
-- [ ] Gegnerkader dekodieren (Kader-Lokalisierung für beliebige Vereine verallgemeinern), Stärke je Mannschaftsteil vergleichen.
-- [ ] Taktik-Empfehlung **gegnerabhängig** machen (z. B. Flügel des Gegners schwach → Angriffe darüber; stärkerer Gegner → kompakt/Konter).
-- [ ] Ansicht „Gegenüberstellung“: eigene Elf vs. gegnerische Elf.
+- [x] ~~Gegnerkader dekodieren~~ – Mannschaftsdatensatz: erwartete Aufstellung (wie im Spiel), Bank, Kader, taktisches Profil (Philosophie + 17 Werte). Geprüft an Preussen Dortmund 2 und am eigenen Trainingszustand.
+- [x] ~~Ansicht „Gegner“~~ – Tab mit erwarteter Elf (Klick → Spielerprofil), Kräftevergleich (Angriff : Abwehr, Mittelfeld, Abwehr : Angriff, Torwart), Hinweisen und taktischem Profil.
+- [ ] Taktik-Empfehlung im Tab „Taktik“ **gegnerabhängig** machen (Philosophie/Pressing/Flügelspiel aus dem Kräftevergleich und dem Profil des Gegners ableiten).
+- [ ] Spieltagswert mit den Stärkewerten der Aufstellungsansicht im Spiel abgleichen (Preussen Dortmund 2: Loch auf RAV im Spiel 6,0, bei uns 4,5 – Strafe für fremde Position wohl zu hoch; Skorupski 6,7 vs. 6,2).
+- [ ] Eigenen Trainingszustand (Pressing, Gegenpressing, Flanken …) in die Taktik-Empfehlung einbeziehen.
 
 ## M4 · Taktik & Training ausbauen
 

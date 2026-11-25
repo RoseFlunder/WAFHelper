@@ -150,6 +150,10 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string NextMatchText { get; set; } = "";
 
+    /// <summary>Next opponent: expected lineup, strength comparison, tactical profile.</summary>
+    [ObservableProperty]
+    public partial OpponentViewModel Opponent { get; set; } = OpponentViewModel.Empty;
+
     [ObservableProperty]
     public partial string NextMatchTip { get; set; } = "";
 
@@ -335,8 +339,13 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         for (var i = 0; i < proposals.Count; i++)
             Formations.Add(new FormationOptionViewModel(proposals[i], i == 0));
         SelectedFormation = Formations.FirstOrDefault(f => f.Proposal.Formation.Name == keepFormation) ?? Formations.FirstOrDefault();
-        if (SelectedFormation is null) ClearLineup();
+        if (SelectedFormation is null) { ClearLineup(); UpdateOpponent(null); }
     }
+
+    private void UpdateOpponent(LineupProposal? own) =>
+        Opponent = _save is not null && GameDate is { } today
+            ? new OpponentViewModel(_save, today, _evaluator, own, SelectPlayer)
+            : OpponentViewModel.Empty;
 
     private void ClearLineup()
     {
@@ -391,6 +400,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         foreach (var n in tactic.TypeBalanceNotes) TypeNotes.Add(n);
 
         UpdateComparison(proposal);
+        UpdateOpponent(proposal);
 
         TeamTraining.Clear();
         foreach (var f in TrainingAdvisor.TeamFocus(proposal))

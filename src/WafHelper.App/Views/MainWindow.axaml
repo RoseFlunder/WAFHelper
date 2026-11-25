@@ -51,12 +51,26 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
+    <Style Selector="Button.flat">
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
   </Window.Styles>
 
   <Window.Resources>
     <!-- generic labelled bar -->
     <DataTemplate x:Key="BarTemplate" x:DataType="vm:BarViewModel">
       <Grid ColumnDefinitions="150,*,56" Margin="0,3" ToolTip.Tip="{Binding Tooltip}">
+        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <ProgressBar Grid.Column="1" Classes="bar" Value="{Binding Percent}" Foreground="{Binding Brush}" />
+        <TextBlock Grid.Column="2" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
+      </Grid>
+    </DataTemplate>
+    <!-- own : opponent bar with a wider value column -->
+    <DataTemplate x:Key="DuelTemplate" x:DataType="vm:BarViewModel">
+      <Grid ColumnDefinitions="128,*,72" Margin="0,3" ToolTip.Tip="{Binding Tooltip}">
         <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         <ProgressBar Grid.Column="1" Classes="bar" Value="{Binding Percent}" Foreground="{Binding Brush}" />
         <TextBlock Grid.Column="2" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
@@ -384,6 +398,56 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
+                </StackPanel>
+              </Panel>
+            </ScrollViewer>
+          </TabItem>
+
+          <TabItem Header="{l:Tr Ui_TabOpponent}">
+            <ScrollViewer>
+              <Panel Margin="6">
+                <TextBlock Classes="muted" Text="{l:Tr Opp_None}" IsVisible="{Binding !Opponent.HasOpponent}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding Opponent.HasOpponent}" Spacing="2">
+                  <TextBlock Classes="h1" Text="{Binding Opponent.Title}" />
+                  <TextBlock Classes="muted" Text="{Binding Opponent.Subtitle}" />
+
+                  <TextBlock Classes="h2" Text="{Binding Opponent.LineupHeader}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Opp_LineupHint}" TextWrapping="Wrap" FontSize="12" />
+                  <ItemsControl ItemsSource="{Binding Opponent.Lineup}" Margin="0,4,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:OpponentPlayerViewModel">
+                        <Button Classes="flat" Command="{Binding SelectCommand}" HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch" ToolTip.Tip="{Binding Detail}">
+                          <Grid ColumnDefinitions="44,*,22,40" Margin="0,2">
+                            <TextBlock Text="{Binding PositionText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="2" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="{Binding ValueText}" Foreground="{Binding ValueBrush}" FontWeight="SemiBold"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <TextBlock Classes="h2" Text="{l:Tr Opp_Compare}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Opp_CompareHint}" TextWrapping="Wrap" FontSize="12" />
+                  <ItemsControl ItemsSource="{Binding Opponent.Comparison}" ItemTemplate="{StaticResource DuelTemplate}" />
+
+                  <TextBlock Classes="h2" Text="{l:Tr Opp_Notes}" />
+                  <ItemsControl ItemsSource="{Binding Opponent.Notes}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <StackPanel IsVisible="{Binding Opponent.HasTactics}" Spacing="2">
+                    <TextBlock Classes="h2" Text="{l:Tr Opp_Profile}" />
+                    <TextBlock Text="{Binding Opponent.PhilosophyText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Opponent.Tactics}" ItemTemplate="{StaticResource BarTemplate}" />
+                  </StackPanel>
                 </StackPanel>
               </Panel>
             </ScrollViewer>

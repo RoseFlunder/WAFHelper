@@ -176,6 +176,44 @@ Fitness {2} · form {3}</value></data>
   <data name="Ui_Today" xml:space="preserve"><value>today</value></data>
   <data name="Ui_Tomorrow" xml:space="preserve"><value>tomorrow</value></data>
   <data name="Ui_InDays" xml:space="preserve"><value>in {0} days</value></data>
+  <data name="Ui_TabOpponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="Opp_None" xml:space="preserve"><value>No upcoming match found in the save.</value></data>
+  <data name="Opp_Sub" xml:space="preserve"><value>{0:ddd, dd/MM/yyyy} · {1} · matchday {2}</value></data>
+  <data name="Opp_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Opp_Away" xml:space="preserve"><value>Away</value></data>
+  <data name="Opp_Lineup" xml:space="preserve"><value>Expected lineup · {0} · avg {1:0.0}</value></data>
+  <data name="Opp_LineupHint" xml:space="preserve"><value>As the game shows it for the next match (as of the save). Click to open the player profile.</value></data>
+  <data name="Opp_NoSheet" xml:space="preserve"><value>No team data found for this opponent.</value></data>
+  <data name="Opp_Compare" xml:space="preserve"><value>Strength comparison</value></data>
+  <data name="Opp_CompareHint" xml:space="preserve"><value>Avg match-day value, your recommended XI : the opponent's expected XI (e.g. your attack against their defence).</value></data>
+  <data name="Opp_Cmp_Total" xml:space="preserve"><value>Overall</value></data>
+  <data name="Opp_Cmp_Attack" xml:space="preserve"><value>Attack : defence</value></data>
+  <data name="Opp_Cmp_Midfield" xml:space="preserve"><value>Midfield</value></data>
+  <data name="Opp_Cmp_Defence" xml:space="preserve"><value>Defence : attack</value></data>
+  <data name="Opp_Cmp_Keeper" xml:space="preserve"><value>Goalkeeper</value></data>
+  <data name="Opp_DuelTip" xml:space="preserve"><value>You: avg {0:0.00} · opponent: avg {1:0.00}</value></data>
+  <data name="Opp_Profile" xml:space="preserve"><value>Tactical profile</value></data>
+  <data name="Opp_Philosophy" xml:space="preserve"><value>{0} (training {1}/100)</value></data>
+  <data name="Opp_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Tac_Pressing" xml:space="preserve"><value>Pressing</value></data>
+  <data name="Tac_CounterPressing" xml:space="preserve"><value>Counter-pressing</value></data>
+  <data name="Tac_Counter" xml:space="preserve"><value>Counter-attacks</value></data>
+  <data name="Tac_Crosses" xml:space="preserve"><value>High crosses</value></data>
+  <data name="Tac_LowCrosses" xml:space="preserve"><value>Low crosses</value></data>
+  <data name="Tac_Centre" xml:space="preserve"><value>Attacks through the centre</value></data>
+  <data name="Tac_Wide" xml:space="preserve"><value>Attacks down the wings</value></data>
+  <data name="Tac_Offside" xml:space="preserve"><value>Offside trap</value></data>
+  <data name="Tac_LongShots" xml:space="preserve"><value>Long shots</value></data>
+  <data name="Tac_Dribbling" xml:space="preserve"><value>Dribbling</value></data>
+  <data name="Tac_FreeKicks" xml:space="preserve"><value>Free kicks</value></data>
+  <data name="Opp_NoteWeaker" xml:space="preserve"><value>Your XI is stronger (avg {0:0.0} vs {1:0.0}) – take the initiative, keep the ball.</value></data>
+  <data name="Opp_NoteStronger" xml:space="preserve"><value>The opponent is stronger (avg {0:0.0} vs {1:0.0}) – stay compact, play on the counter.</value></data>
+  <data name="Opp_NoteAdvantage" xml:space="preserve"><value>Advantage in "{0}" ({1:+0.0}) – exploit it.</value></data>
+  <data name="Opp_NoteDisadvantage" xml:space="preserve"><value>Disadvantage in "{0}" ({1:+0.0;-0.0}) – cover it.</value></data>
+  <data name="Opp_NotePress" xml:space="preserve"><value>Heavy pressing (pressing {0}, counter-pressing {1}) – move the ball quickly, play in behind.</value></data>
+  <data name="Opp_NoteCounter" xml:space="preserve"><value>Strong on the counter ({0}) – keep cover behind the ball.</value></data>
+  <data name="Opp_NoteCrosses" xml:space="preserve"><value>Dangerous crosses ({0}) – full-backs tight on the wingers.</value></data>
+  <data name="Opp_NoteOffside" xml:space="preserve"><value>Uses the offside trap ({0}) – runs in behind, mind the timing.</value></data>
   <data name="Diff_In" xml:space="preserve"><value>Recommended to come into the starting eleven.</value></data>
   <data name="Diff_Out" xml:space="preserve"><value>Not in the recommended starting eleven.</value></data>
 </root>

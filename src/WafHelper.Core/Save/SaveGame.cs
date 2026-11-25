@@ -26,6 +26,9 @@ public sealed class SaveGame
     /// <summary>Upcoming matches of the manager's first team, from the save date on.</summary>
     public IReadOnlyList<Fixture> Fixtures { get; init; } = [];
 
+    /// <summary>Team sheets (expected lineup, squad, tactical profile) of the own team and the next opponents.</summary>
+    public IReadOnlyDictionary<uint, TeamSheet> TeamSheets { get; init; } = new Dictionary<uint, TeamSheet>();
+
     /// <summary>Next match on or after <paramref name="today"/>.</summary>
     public Fixture? NextMatch(DateOnly today) => Fixtures.FirstOrDefault(f => f.Date >= today);
 
@@ -84,6 +87,12 @@ public static class SaveGameReader
         var fixtures = ownTeam == 0 || gameDate is not { } gd
             ? []
             : FixtureReader.ForTeam(data, ownTeam, gd.AddDays(-60), gd.AddDays(400));
+        var sheets = new Dictionary<uint, TeamSheet>();
+        if (ownTeam != 0)
+        {
+            foreach (var team in fixtures.Take(3).Select(f => f.Opponent(ownTeam)).Prepend(ownTeam).Distinct())
+                if (TeamSheet.Read(data, team, players.ContainsKey) is { } sheet) sheets[team] = sheet;
+        }
         return new SaveGame
         {
             FilePath = path,
@@ -96,6 +105,7 @@ public static class SaveGameReader
             Clubs = clubs,
             OwnTeam = ownTeam,
             Fixtures = fixtures,
+            TeamSheets = sheets,
             FirstNames = first,
             LastNames = last,
             NameBlocks = nameBlocks,

@@ -82,6 +82,8 @@ public sealed class LineupPlanner(PlayerEvaluator evaluator)
         {
             if (a.Rating.Fit == PositionFit.Fremd)
                 notes.Add(Loc.F("Note_Foreign", a.Player.ShortName, a.Slot.Position.Text()));
+            if (a.Player.Satisfaction <= Satisfaction.Unzufrieden)
+                notes.Add(Loc.F("Note_Unhappy", a.Player.ShortName, a.Player.Satisfaction.Text(), a.Player.Satisfaction.StrengthEffect()));
             if (a.Player.Fitness < 65)
                 notes.Add(Loc.F("Note_FitnessRed", a.Player.ShortName, a.Player.Fitness));
         }

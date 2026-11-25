@@ -126,19 +126,20 @@
           <StackPanel DockPanel.Dock="Top">
             <TextBlock Classes="h2" Margin="0,0,0,2" Text="{l:Tr Ui_Squad}" />
             <TextBlock Classes="muted" Text="{l:Tr Ui_SquadHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-            <Grid ColumnDefinitions="26,40,36,*,58,26,50,34" Margin="12,0,12,4" Opacity="0.75">
+            <Grid ColumnDefinitions="26,40,36,*,58,26,50,30,30" Margin="12,0,12,4" Opacity="0.75">
               <TextBlock Grid.Column="2" Text="{l:Tr Ui_ColPos}" FontSize="12" />
               <TextBlock Grid.Column="3" Text="{l:Tr Ui_ColName}" FontSize="12" />
               <TextBlock Grid.Column="4" Text="{l:Tr Ui_ColLevel}" FontSize="12" />
               <TextBlock Grid.Column="5" Text="{l:Tr Ui_ColForm}" FontSize="12" />
               <TextBlock Grid.Column="6" Text="{l:Tr Ui_ColFit}" FontSize="12" />
-              <TextBlock Grid.Column="7" Text="{l:Tr Ui_ColType}" FontSize="12" />
+              <TextBlock Grid.Column="7" Text="{l:Tr Ui_ColSat}" FontSize="12" />
+              <TextBlock Grid.Column="8" Text="{l:Tr Ui_ColType}" FontSize="12" />
             </Grid>
           </StackPanel>
           <ListBox ItemsSource="{Binding Squad}" SelectedItem="{Binding SelectedRow}" Background="Transparent">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:PlayerRowViewModel">
-                <Grid ColumnDefinitions="26,40,36,*,58,26,50,34" ToolTip.Tip="{Binding Tooltip}" Background="Transparent">
+                <Grid ColumnDefinitions="26,40,36,*,58,26,50,30,30" ToolTip.Tip="{Binding Tooltip}" Background="Transparent">
                   <CheckBox IsChecked="{Binding IsAvailable}" IsEnabled="{Binding CanToggle}" MinWidth="0" Padding="0" VerticalAlignment="Center" />
                   <Border Grid.Column="1" Background="{Binding RoleBrush}" CornerRadius="4" Padding="3,1" HorizontalAlignment="Left" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Role}" FontSize="11" FontWeight="SemiBold" />
@@ -162,7 +163,9 @@
                     <TextBlock Text="{Binding Fitness}" FontSize="12" />
                     <ProgressBar Classes="bar" Height="4" MinHeight="4" MinWidth="0" Width="40" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" HorizontalAlignment="Left" />
                   </StackPanel>
-                  <TextBlock Grid.Column="7" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="16" VerticalAlignment="Center"
+                  <TextBlock Grid.Column="7" Text="{Binding SatisfactionGlyph}" FontSize="15" VerticalAlignment="Center"
+                             ToolTip.Tip="{Binding SatisfactionTip}" />
+                  <TextBlock Grid.Column="8" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="16" VerticalAlignment="Center"
                              ToolTip.Tip="{Binding TypeName}" />
                 </Grid>
               </DataTemplate>

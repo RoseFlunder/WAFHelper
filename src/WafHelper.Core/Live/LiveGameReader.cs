@@ -19,8 +19,10 @@ public sealed record LiveSnapshot(
     /// Across 0 = left touchline … 1000 = right, Depth 0 = own goal line … 1000 = opponent's. Null if unreadable.
     /// </summary>
     IReadOnlyList<(int Across, int Depth)>? StarterPositions = null,
-    /// <summary>Current in-game date (estimated from the heap, refreshed about once a minute).</summary>
-    DateOnly? GameDate = null)
+    /// <summary>Current in-game date: read from the game's global variable, or estimated as a fallback.</summary>
+    DateOnly? GameDate = null,
+    /// <summary>True when <see cref="GameDate"/> was read directly (not estimated).</summary>
+    bool GameDateExact = false)
 {
     public IReadOnlyList<uint> StartingEleven => LineupOrder.Take(11).ToList();
     public IReadOnlyList<uint> Bench => LineupOrder.Skip(11).Take(9).ToList();
@@ -46,14 +48,21 @@ public sealed class LiveGameReader : IDisposable
     private const int MinRun = 9, MaxSquad = 40, StartingEleven = 11;
     /// <summary>Bench run starts this many bytes after the end of the starting eleven at most.</summary>
     private const ulong MaxBenchGap = 0x400;
+    /// <summary>
+    /// Global "today" (u32 Julian day) inside waf2024.exe's data section. Found by recording every location holding
+    /// 09.09.2027 and advancing two days: of 129 locations that moved by exactly 2 days, this was the only one in the
+    /// module (the rest are heap copies). Version-specific: validated before use, otherwise the estimate is used.
+    /// </summary>
+    public const ulong GameDateModuleOffset = 0x16FB124;
 
     private readonly ProcessMemory _memory;
     private readonly Dictionary<uint, ulong> _recordAddress = new();
     private ulong _elevenAddress;
     private ulong _benchAddress;
-    private DateOnly? _gameDate;
+    private DateOnly? _gameDate;      // estimated during the last full scan
     private DateTime _gameDateAt;
-    /// <summary>The game date moves on while playing; a full scan re-estimates it.</summary>
+    private ulong? _moduleBase;
+    /// <summary>Only needed when the date cannot be read directly: a full scan re-estimates it this often.</summary>
     public TimeSpan GameDateRefresh { get; set; } = TimeSpan.FromMinutes(1);
 
     private LiveGameReader(ProcessMemory memory) => _memory = memory;
@@ -76,8 +85,10 @@ public sealed class LiveGameReader : IDisposable
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var full = false;
 
+        var exactDate = ReadGameDate();
         var lineup = RereadLineup(save);
-        if (lineup is null || !RecordsStillValid(lineup, save) || DateTime.UtcNow - _gameDateAt > GameDateRefresh)
+        var estimateStale = exactDate is null && DateTime.UtcNow - _gameDateAt > GameDateRefresh;
+        if (lineup is null || !RecordsStillValid(lineup, save) || estimateStale)
         {
             full = true;
             lineup = FullScan(save);
@@ -93,7 +104,26 @@ public sealed class LiveGameReader : IDisposable
             if (_memory.Read(addr, rec) != rec.Length) continue;
             squad.Add(RecordLayout.Decode(rec, save.FirstNames, save.LastNames));
         }
-        return new LiveSnapshot(squad, lineup, DateTime.Now, sw.Elapsed, full, ReadStarterPositions(), _gameDate);
+        return new LiveSnapshot(squad, lineup, DateTime.Now, sw.Elapsed, full, ReadStarterPositions(),
+            exactDate ?? _gameDate, exactDate is not null);
+    }
+
+    /// <summary>
+    /// Reads the game's global current date. Returns null when the module is not found or the value is not a
+    /// plausible date close to the heap estimate (e.g. after a game update moved the variable).
+    /// </summary>
+    public DateOnly? ReadGameDate()
+    {
+        _moduleBase ??= _memory.MainModule()?.Base;
+        if (_moduleBase is not { } module) return null;
+        var buf = new byte[4];
+        if (_memory.Read(module + GameDateModuleOffset, buf) != 4) return null;
+        var jd = BinaryPrimitives.ReadUInt32LittleEndian(buf);
+        if (jd is < 2_440_000 or > 2_475_000) return null;
+        var date = RecordLayout.JulianToDate(jd);
+        // sanity check against the estimate once one exists (the variable must not be something else)
+        if (_gameDate is { } estimated && Math.Abs(estimated.DayNumber - date!.Value.DayNumber) > 45) return null;
+        return date;
     }
 
     /// <summary>The 11 starter IDs are directly followed by 11 (across, depth) u32 pairs in the range 0..1000.</summary>

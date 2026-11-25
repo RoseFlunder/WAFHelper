@@ -10,7 +10,16 @@
   <data name="Fit_Haupt" xml:space="preserve"><value>main position</value></data>
   <data name="Fit_Neben" xml:space="preserve"><value>secondary position</value></data>
   <data name="Fit_Fremd" xml:space="preserve"><value>foreign position</value></data>
-  <data name="Explain_Rating" xml:space="preserve"><value>Level + skills {0} · form {1} · fitness {2} · position {3}</value></data>
+  <data name="Explain_Rating" xml:space="preserve"><value>Level + skills {0} · form {1} · fitness {2} · position {3} · satisfaction {4}</value></data>
+  <data name="Sat_WillWeg" xml:space="preserve"><value>wants to leave</value></data>
+  <data name="Sat_Unzufrieden" xml:space="preserve"><value>unhappy</value></data>
+  <data name="Sat_Zufrieden" xml:space="preserve"><value>content</value></data>
+  <data name="Sat_SehrZufrieden" xml:space="preserve"><value>very satisfied</value></data>
+  <data name="Sat_Gluecklich" xml:space="preserve"><value>happy</value></data>
+  <data name="Sat_Tip" xml:space="preserve"><value>Satisfaction: {0} ({1:+0.0;-0.0;±0} strength in matches)</value></data>
+  <data name="Note_Unhappy" xml:space="preserve"><value>{0} is {1} ({2:+0.0;-0.0} strength) – a talk, playing time or a new contract can help.</value></data>
+  <data name="Ui_ColSat" xml:space="preserve"><value>Sat.</value></data>
+  <data name="Ui_Stat_Satisfaction" xml:space="preserve"><value>Satisfaction</value></data>
   <data name="Line_Tor" xml:space="preserve"><value>Goal</value></data>
   <data name="Line_Abwehr" xml:space="preserve"><value>Defence</value></data>
   <data name="Line_Mittelfeld" xml:space="preserve"><value>Midfield</value></data>
@@ -158,6 +167,7 @@ Fitness {2} · form {3}</value></data>
   <data name="Inj_Badge" xml:space="preserve"><value>injured · {0} d</value></data>
   <data name="Inj_Tip" xml:space="preserve"><value>Injured / not available until {0:dd/MM/yyyy} – {1} day(s) left.</value></data>
   <data name="Ui_GameDate" xml:space="preserve"><value>📅 {0:ddd, dd/MM/yyyy}</value></data>
+  <data name="Ui_GameDateEstimated" xml:space="preserve"><value>📅 ≈ {0:ddd, dd/MM/yyyy}</value></data>
   <data name="Diff_In" xml:space="preserve"><value>Recommended to come into the starting eleven.</value></data>
   <data name="Diff_Out" xml:space="preserve"><value>Not in the recommended starting eleven.</value></data>
 </root>

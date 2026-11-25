@@ -10,7 +10,16 @@
   <data name="Fit_Haupt" xml:space="preserve"><value>Hauptposition</value></data>
   <data name="Fit_Neben" xml:space="preserve"><value>Nebenposition</value></data>
   <data name="Fit_Fremd" xml:space="preserve"><value>fremde Position</value></data>
-  <data name="Explain_Rating" xml:space="preserve"><value>Stufe + Fähigkeiten {0} · Form {1} · Fitness {2} · Position {3}</value></data>
+  <data name="Explain_Rating" xml:space="preserve"><value>Stufe + Fähigkeiten {0} · Form {1} · Fitness {2} · Position {3} · Zufriedenheit {4}</value></data>
+  <data name="Sat_WillWeg" xml:space="preserve"><value>will weg</value></data>
+  <data name="Sat_Unzufrieden" xml:space="preserve"><value>unzufrieden</value></data>
+  <data name="Sat_Zufrieden" xml:space="preserve"><value>zufrieden</value></data>
+  <data name="Sat_SehrZufrieden" xml:space="preserve"><value>sehr zufrieden</value></data>
+  <data name="Sat_Gluecklich" xml:space="preserve"><value>glücklich</value></data>
+  <data name="Sat_Tip" xml:space="preserve"><value>Zufriedenheit: {0} ({1:+0.0;-0.0;±0} Stärke im Spiel)</value></data>
+  <data name="Note_Unhappy" xml:space="preserve"><value>{0} ist {1} ({2:+0.0;-0.0} Stärke) – Gespräch, Einsatzzeit oder Vertrag können helfen.</value></data>
+  <data name="Ui_ColSat" xml:space="preserve"><value>Zuf.</value></data>
+  <data name="Ui_Stat_Satisfaction" xml:space="preserve"><value>Zufriedenheit</value></data>
   <data name="Line_Tor" xml:space="preserve"><value>Tor</value></data>
   <data name="Line_Abwehr" xml:space="preserve"><value>Abwehr</value></data>
   <data name="Line_Mittelfeld" xml:space="preserve"><value>Mittelfeld</value></data>
@@ -158,6 +167,7 @@ Fitness {2} · Form {3}</value></data>
   <data name="Inj_Badge" xml:space="preserve"><value>verletzt · {0} T.</value></data>
   <data name="Inj_Tip" xml:space="preserve"><value>Verletzt bzw. nicht einsatzbereit bis {0:dd.MM.yyyy} – noch {1} Tag(e).</value></data>
   <data name="Ui_GameDate" xml:space="preserve"><value>📅 {0:ddd, dd.MM.yyyy}</value></data>
+  <data name="Ui_GameDateEstimated" xml:space="preserve"><value>📅 ≈ {0:ddd, dd.MM.yyyy}</value></data>
   <data name="Diff_In" xml:space="preserve"><value>Laut Empfehlung neu in die Startelf.</value></data>
   <data name="Diff_Out" xml:space="preserve"><value>Laut Empfehlung nicht in der Startelf.</value></data>
 </root>

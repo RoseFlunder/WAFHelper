@@ -28,6 +28,9 @@ public sealed class PlayerDetailViewModel
             new BarViewModel(Loc.T("Ui_Stat_Condition"), p.Condition, p.Condition.ToString(), Palette.ForFitness(p.Condition)),
             new BarViewModel(Loc.T("Ui_Stat_Freshness"), p.Freshness, p.Freshness.ToString(), Palette.ForFitness(p.Freshness)),
             new BarViewModel(Loc.T("Ui_Stat_Fitness"), p.Fitness, p.Fitness.ToString(), Palette.ForFitness(p.Fitness)),
+            new BarViewModel(Loc.T("Ui_Stat_Satisfaction"), Math.Max(4, p.SatisfactionScore * 100.0 / 24),
+                $"{Palette.GlyphForSatisfaction(p.Satisfaction)} {p.Satisfaction.StrengthEffect():+0.0;-0.0;±0}",
+                Palette.ForSatisfaction(p.Satisfaction), Loc.F("Sat_Tip", p.Satisfaction.Text(), p.Satisfaction.StrengthEffect())),
             new BarViewModel(Loc.T("Ui_Stat_Progress"), Math.Min(100, p.LevelProgress / 6.0), p.LevelProgress.ToString(), Palette.Analytiker,
                 Loc.T("Ui_Stat_ProgressTip")),
         ];

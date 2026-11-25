@@ -39,7 +39,10 @@ public partial class PlayerRowViewModel : ViewModelBase
     public string TypeGlyph => Palette.GlyphForType(Type);
     public IBrush TypeBrush => Palette.ForType(Type);
     public string TypeName => Type.Text();
+    public string SatisfactionGlyph => Palette.GlyphForSatisfaction(Player.Satisfaction);
+    public string SatisfactionTip => Loc.F("Sat_Tip", Player.Satisfaction.Text(), Player.Satisfaction.StrengthEffect());
     public string Tooltip => Loc.F("Ui_RowTip", Player.Name, Player.Level, Player.Form, Player.Condition, Player.Freshness, Type.Text())
+        + "\n" + SatisfactionTip
         + (IsInjured ? "\n" + Loc.F("Inj_Tip", Player.InjuredUntil, InjuryDays) : "");
 
     /// <summary>Days until the player is available again (0 = fit), as the game counts them.</summary>

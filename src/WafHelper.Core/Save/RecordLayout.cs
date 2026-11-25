@@ -81,6 +81,9 @@ public static class RecordLayout
             Freshness = Math.Clamp(100 - rec[50], 0, 100),
             LevelProgress = BinaryPrimitives.ReadUInt16LittleEndian(rec[118..]),
             InjuredUntil = JulianToDate(BinaryPrimitives.ReadUInt32LittleEndian(rec[96..])),
+            // byte 256: bits 0–2 fine step (0..4), bits 3–5 level (0 will weg … 4 glücklich)
+            Satisfaction = (Satisfaction)Math.Clamp(B(rec, 256, 3, 3), 0, 4),
+            SatisfactionScore = Math.Clamp(B(rec, 256, 3, 3), 0, 4) * 5 + Math.Min(B(rec, 256, 0, 3), 4),
             Character = [B(rec, 80, 0, 3), B(rec, 80, 3, 3), B(rec, 80, 6, 3), B(rec, 81, 1, 3), B(rec, 81, 4, 3), B(rec, 81, 7, 3)],
             FlexibilitySkill = B(rec, 92, 3, 3),
             FlexibilityWill = B(rec, 92, 6, 3),

@@ -61,6 +61,37 @@ public sealed partial class ProcessMemory : IDisposable
         }
     }
 
+    /// <summary>All committed read/write regions, including the game module's own data (<c>Image</c>).</summary>
+    public IEnumerable<(ulong Base, ulong Size, bool IsImage)> WritableRegions()
+    {
+        const uint memImage = 0x1000000;
+        ulong address = 0;
+        while (VirtualQueryEx(_handle, (nint)address, out var mbi, (nuint)Marshal.SizeOf<MemoryBasicInformation>()) != 0)
+        {
+            var size = (ulong)mbi.RegionSize;
+            var protect = mbi.Protect & 0xFF;
+            if (mbi.State == MemCommit && (mbi.Protect & PageGuard) == 0 && protect is PageReadWrite or 0x08 /* WRITECOPY */)
+                yield return ((ulong)mbi.BaseAddress, size, mbi.Type == memImage);
+            var next = (ulong)mbi.BaseAddress + size;
+            if (next <= address) break;
+            address = next;
+        }
+    }
+
+    /// <summary>Base address and size of the game's main module (waf2024.exe), for module-relative addresses.</summary>
+    public (ulong Base, ulong Size)? MainModule()
+    {
+        try
+        {
+            var m = Process.GetProcessById(ProcessId).MainModule;
+            return m is null ? null : ((ulong)m.BaseAddress, (ulong)m.ModuleMemorySize);
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or ArgumentException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Reads into <paramref name="buffer"/>; returns the number of bytes read (0 on failure).</summary>
     public int Read(ulong address, Span<byte> buffer)
     {

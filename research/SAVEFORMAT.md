@@ -43,6 +43,7 @@ records live in RAM with a 416-byte stride; the first ~345 bytes are byte-identi
 | Team strength rank | `160+3:5` | 1 = strongest in own team |
 | **Injured until** | `96` u32 JD | unavailable (injured / rebuild training / diagnosis) up to and including this date; past = fit. ✅ 5 players vs in-game injury list (1, 2, 4, 9, 30 days) — game shows `max(1, until − today)` |
 | Injury type | `108` u8 (?) | same value for two "Jochbeinbruch" cases, but no simple mapping to `ID_VERLETZUNG_n` yet |
+| **Satisfaction** | `256+0:6` | bits 3–5 = level 0 will weg · 1 unzufrieden · 2 zufrieden · 3 sehr zufrieden · 4 glücklich; bits 0–2 = step 0..4 within the level (profile bar). ✅ 7 players vs. smileys (2nd-team list + Bluhm), all 84 785 players in range. Strength effect (guide): +0.2 / +0.1 / 0 / −1 / −2, not contained in the displayed "Stä." |
 | Swag factor | `33+1:4` | 100 % vs DB |
 | Talent | `34+6:4` | 100 % vs DB |
 | Foot | `35+2:4` | 100 % vs DB |
@@ -65,7 +66,7 @@ Not stored in the player record: shirt number, appearances/goals (season stats),
 (computed: level ± skills/position, + satisfaction bonus). Skill 14 (`SKILL_GK_PENALTYTAKING`) shows up on some
 field players — enum/slot mapping for 14/15 still to double-check against the in-game icons.
 
-**Still unknown:** satisfaction (Zufriedenheit), injury status, contract, training goals, player type
+**Still unknown:** Biss (hunger), injury status/type, suspensions, contract, training goals, player type
 (Anführer/Künstler/…, derived in-game from character + skills), shirt number.
 
 ### Enums (from `Editor.exe`)
@@ -107,6 +108,14 @@ Implemented in `src/WafHelper.Core/Live/` (read-only: `PROCESS_QUERY_INFORMATION
   Afterwards only the cached addresses are re-read (≈1 ms); a full rescan happens when they no longer validate.
 
 ## Current game date
+
+**Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (module data, survives restarts
+as long as the executable is unchanged). Found by recording all 589 locations holding 09.09.2027 and advancing two
+days in-game: 129 moved by exactly +2, one of them in the module — the rest are heap copies. The app validates the
+value (plausible date, ≤ 45 days from the heap estimate) and falls back to the estimate otherwise. To re-locate it
+after a game update use `tests/WafHelper.Core.Tests/GameDateProbe.cs` (`WAF_PROBE=snapshot` / `compare`).
+
+**Save game / fallback:** estimated as follows.
 
 Not stored in an obvious place (the save header date at `0x14` is *not* today — e.g. 05.07.2027 while the game
 was at 06.09.2027). Estimated instead (`GameDateEstimator`): count how often each Julian day occurs as a u32.

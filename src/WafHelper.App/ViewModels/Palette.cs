@@ -51,6 +51,23 @@ public static class Palette
 
     public static IBrush ForSkill(int v) => v > 0 ? Good : v < 0 ? Bad : Neutral;
 
+    /// <summary>Smileys like the game's "Zuf." column.</summary>
+    public static string GlyphForSatisfaction(Satisfaction s) => s switch
+    {
+        Satisfaction.Gluecklich => "😃",
+        Satisfaction.SehrZufrieden => "🙂",
+        Satisfaction.Zufrieden => "😐",
+        Satisfaction.Unzufrieden => "😟",
+        _ => "😠",
+    };
+
+    public static IBrush ForSatisfaction(Satisfaction s) => s switch
+    {
+        Satisfaction.Gluecklich or Satisfaction.SehrZufrieden => Good,
+        Satisfaction.Zufrieden => Ok,
+        _ => Bad,
+    };
+
     /// <summary>Stars as the game shows them: 1–5 bronze, 6–10 silver, 11–15 gold, 16–20 colourful.</summary>
     public static (string Stars, IBrush Brush) Stars(int level)
     {

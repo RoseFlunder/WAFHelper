@@ -1,14 +1,31 @@
 # WAF Co-Trainer – nächste Meilensteine
 
-Stand: 24.11.2026 · letzter Commit `e3ffc98` (Verletzungen + Spieldatum)
+Stand: 25.11.2026 · letzter Commit `52b056f` · **nicht committet:** Spieldatum direkt gelesen, Zufriedenheit, neue Stärke-Formel
+
+Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ---
 
-## M0 · Offene Prüfungen aus der letzten Session (kurz, zuerst)
+## ✅ Erledigt seit dem letzten Stand
 
-- [ ] **Live-Update ohne Neustart prüfen**: im Spiel einen Starter tauschen → rechtes Feld „Aktuell im Spiel“ und Abgleich-Karte müssen sich innerhalb von ~3 s ändern.
-- [ ] **Datumswechsel im Live-Modus prüfen**: einen Tag weiterspielen → Kopfzeile springt auf den nächsten Tag, Brunner ist danach wieder verfügbar (Haken automatisch gesetzt).
-- [ ] Verhalten bei **Spielneustart / anderem Spielstand im Spiel** testen (Live-Verbindung baut sich neu auf, kein veralteter Kader).
+- Verletzungen aus den Spielerdaten („verletzt bis“), Kader hakt Verletzte automatisch ab – geprüft gegen die Verletztenliste im Spiel (06.09. und 09.09.2027).
+- Datumswechsel geprüft: nach 3 simulierten Tagen sind Brunner und Eyüboğlu wieder verfügbar, Krasser/Klatt/Dehn mit 6/27/1 Tagen wie im Spiel.
+- **Spieldatum direkt gelesen** (`waf2024.exe + 0x16FB124`), Schätzung nur noch als Rückfall („≈“). *(noch committen)*
+
+## ▶ Als Nächstes (Empfehlung)
+
+1. **Offene Änderungen committen** (Spieldatum direkt).
+2. **M0 abschließen** – zwei kurze Tests im Spiel (je 1 Minute).
+3. ~~**M2 · Zufriedenheit**~~ – erledigt (25.11.2026). Rest von M2: Biss, Spielertyp direkt lesen, Positionslernen.
+4. **M3 · Gegneranalyse** – danach der größte Mehrwert für jeden Spieltag.
+
+---
+
+## M0 · Offene Prüfungen (kurz)
+
+- [x] ~~Live-Update ohne Neustart~~ – bestätigt (25.11.2026): Wechsel in der Startelf erscheint nach kurzer Verzögerung in der App.
+- [x] ~~Datumswechsel im Live-Modus~~ – geprüft (siehe oben); Anzeige in der laufenden App beim nächsten Spieltag einmal mit ansehen.
+- [ ] **Spielneustart / anderer Spielstand im Spiel**: Live-Verbindung baut sich neu auf, kein veralteter Kader; Spieldatum wird nach Neustart weiter direkt gelesen (Adresse relativ zum Modul).
 
 ## M1 · Verfügbarkeit vollständig machen
 
@@ -19,14 +36,15 @@ Stand: 24.11.2026 · letzter Commit `e3ffc98` (Verletzungen + Spieldatum)
 
 ## M2 · Stärke genauer berechnen
 
-- [ ] **Zufriedenheit / Motivation** dekodieren (Profil „Motivation“: Bonus +0,1/+0,2, Malus −1/−2 bei Unzufriedenheit) und in die Bewertung einrechnen.
-- [ ] Danach die **Stärke-Formel neu kalibrieren** (aktuell Ø-Fehler 0,06; Zufriedenheit steckt pauschal im Offset).
+- [x] ~~Zufriedenheit dekodieren und einrechnen~~ – Byte 256 (Stufe 0–4 + Feinwert), geprüft an 7 Spielern; +0,2/+0,1/0/−1/−2 fließt in den Spieltagswert, Smiley-Spalte „Zuf.“ im Kader, Hinweis bei unzufriedenen Startern.
+- [x] ~~Stärke-Formel neu kalibriert~~ – 25 Spieler (inkl. 2. Mannschaft): `0,93 × Stufe + 0,07 + 0,134 × Fähigkeiten`, Ø-Fehler 0,03 (vorher 0,08).
+- [ ] **Biss** (Gierig … Satt) dekodieren – wirkt laut Guide nur unter Druck (Rückstand); als Hinweis/Joker-Kriterium nutzen.
 - [ ] **Spielertyp** direkt aus den Daten lesen statt schätzen (aktuell 16/19 Treffer) – oder Schätzung um Fähigkeiten erweitern.
 - [ ] **Positionslernen** (Fortschritt auf neuer Position, z. B. „RAS, HS“ bei Schröter) berücksichtigen.
 
 ## M3 · Gegneranalyse
 
-- [ ] **Nächsten Gegner** ermitteln (Spielplan aus Save/RAM).
+- [ ] **Nächsten Gegner** ermitteln (Spielplan aus Save/RAM; Spieldatum ist jetzt exakt bekannt).
 - [ ] Gegnerkader dekodieren (Kader-Lokalisierung für beliebige Vereine verallgemeinern), Stärke je Mannschaftsteil vergleichen.
 - [ ] Taktik-Empfehlung **gegnerabhängig** machen (z. B. Flügel des Gegners schwach → Angriffe darüber; stärkerer Gegner → kompakt/Konter).
 - [ ] Ansicht „Gegenüberstellung“: eigene Elf vs. gegnerische Elf.
@@ -48,7 +66,7 @@ Stand: 24.11.2026 · letzter Commit `e3ffc98` (Verletzungen + Spieldatum)
 ## M6 · Komfort & Auslieferung
 
 - [ ] Eigenes **App-Icon** statt Avalonia-Logo.
-- [ ] **Release-Build als Single-File-EXE** (`dotnet publish`), kurze Installationsanleitung.
+- [ ] **Release als Single-File-EXE** (`dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true`) + kurze Anleitung im README.
 - [ ] **Einstellungsdialog**: Spielordner, Spielstandordner, Sprache, Aktualisierungsintervall.
 - [ ] Ladezeit im Debug-Build (~7 s) prüfen; Release liegt bei ~1,4 s.
 - [ ] Optional: Empfehlung als **`.lineup`-Datei** exportieren, die das Spiel laden kann (Format von `<Manager>.lineup` dekodieren). Achtung: Das wäre der erste Schreibzugriff in den Spielordner – vorher bewusst entscheiden.
@@ -67,4 +85,5 @@ Stand: 24.11.2026 · letzter Commit `e3ffc98` (Verletzungen + Spieldatum)
 - Spielertyp ist geschätzt (6 Charakterwerte, 16/19 korrekt).
 - Spieler, die nach dem letzten Speichern verpflichtet wurden, haben im Live-Modus evtl. keinen Namen.
 - Formationsname „Aktuell im Spiel“ wird aus Zonen gezählt (z. B. 4-1-3-1-1) und kann vom Namen im Spiel abweichen.
+- Die Datumsadresse `waf2024.exe + 0x16FB124` gilt für die aktuelle Spielversion; nach einem Update ggf. mit `GameDateProbe` neu finden.
 - Details zum Dateiformat: [research/SAVEFORMAT.md](research/SAVEFORMAT.md)

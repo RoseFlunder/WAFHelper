@@ -39,6 +39,12 @@ public sealed class Player
     public int InjuryDaysLeft(DateOnly today) =>
         InjuredUntil is { } u && u >= today ? Math.Max(1, u.DayNumber - today.DayNumber) : 0;
 
+    /// <summary>Satisfaction level (smiley in the game) – affects match strength directly.</summary>
+    public Satisfaction Satisfaction { get; init; } = Satisfaction.Zufrieden;
+
+    /// <summary>Fine satisfaction value 0..24 (level × 5 + step 0..4) – the bar in the player profile.</summary>
+    public int SatisfactionScore { get; init; } = 12;
+
     public int Experience { get; init; }
     public int Hardness { get; init; }
     public int FlexibilitySkill { get; init; }

@@ -266,7 +266,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         var selectedId = SelectedPlayer?.Player.Id;
         Squad.Clear();
         var today = GameDate;
-        GameDateText = today is { } d ? Loc.F("Ui_GameDate", d) : "";
+        var exact = _snapshot is { GameDateExact: true };
+        GameDateText = today is { } d ? Loc.F(exact ? "Ui_GameDate" : "Ui_GameDateEstimated", d) : "";
         _suppressAvailability = true;
         foreach (var p in CurrentSquad.OrderBy(p => p.MainPosition).ThenByDescending(p => p.Level))
         {

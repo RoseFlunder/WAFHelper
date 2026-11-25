@@ -26,6 +26,9 @@ public enum PlayerType { Anfuehrer, Kuenstler, Analytiker, Teamspieler }
 
 public enum Line { Tor, Abwehr, Mittelfeld, Angriff }
 
+/// <summary>Satisfaction levels as stored by the game (record byte 256, bits 3–5).</summary>
+public enum Satisfaction { WillWeg = 0, Unzufrieden = 1, Zufrieden = 2, SehrZufrieden = 3, Gluecklich = 4 }
+
 /// <summary>Display texts in the current language (game wording where the game has a term).</summary>
 public static class Names
 {
@@ -35,6 +38,18 @@ public static class Names
     public static string Text(this Line l) => Loc.T($"Line_{l}");
 
     public static string Positions(this IEnumerable<Position> ps) => string.Join(", ", ps.Select(p => p.Text()));
+
+    public static string Text(this Satisfaction s) => Loc.T($"Sat_{s}");
+
+    /// <summary>Guide (Spielerwerte): +0.2 happy, +0.1 very satisfied, −1 unhappy, −2 wants to leave.</summary>
+    public static double StrengthEffect(this Satisfaction s) => s switch
+    {
+        Satisfaction.Gluecklich => 0.2,
+        Satisfaction.SehrZufrieden => 0.1,
+        Satisfaction.Unzufrieden => -1.0,
+        Satisfaction.WillWeg => -2.0,
+        _ => 0.0,
+    };
 
     public static Line LineOf(this Position p) => p switch
     {

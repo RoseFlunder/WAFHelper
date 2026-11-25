@@ -39,8 +39,9 @@ public class LiveGameReaderTests(ITestOutputHelper output)
             output.WriteLine($"Slot {i + 1,2}: {pl.LastName,-16} quer {across,4} tief {depth,4} -> {WafHelper.Core.Coach.PitchZones.PositionAt(across, depth)}");
         }
         Assert.InRange(first.StarterPositions![0].Depth, 0, 80); // goalkeeper on the goal line
-        output.WriteLine($"Spieldatum (geschätzt): {first.GameDate:ddd dd.MM.yyyy}");
+        output.WriteLine($"Spieldatum: {first.GameDate:ddd dd.MM.yyyy} (direkt gelesen: {first.GameDateExact})");
         Assert.NotNull(first.GameDate);
+        Assert.True(first.GameDateExact, "global date variable waf2024.exe+0x16FB124 not readable – game updated?");
         foreach (var p in first.Squad.Where(p => p.IsInjured(first.GameDate!.Value)))
             output.WriteLine($"verletzt: {p.ShortName} bis {p.InjuredUntil:dd.MM.yyyy}, noch {p.InjuryDaysLeft(first.GameDate!.Value)} Tag(e)");
         Assert.True(first.FullScan);

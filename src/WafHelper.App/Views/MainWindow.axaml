@@ -85,6 +85,9 @@
             <TextBlock Text="{Binding GameDateText}" FontSize="12" Opacity="0.85" />
             <TextBlock Text="{Binding LiveStatus}" Foreground="{Binding LiveBrush}" FontSize="12" FontWeight="SemiBold" />
           </StackPanel>
+          <TextBlock Text="{Binding NextMatchText}" FontSize="12" FontWeight="SemiBold" Margin="0,2,0,0"
+                     IsVisible="{Binding NextMatchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                     ToolTip.Tip="{Binding NextMatchTip}" />
         </StackPanel>
       </StackPanel>
 

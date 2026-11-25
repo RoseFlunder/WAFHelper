@@ -127,3 +127,35 @@ was at 06.09.2027). Estimated instead (`GameDateEstimator`): count how often eac
   end in busy days again; single-day spikes (career start, contract ends on 30.06.) don't affect the percentile.
 * Verified live on 06.09.2027 and — after simulating three days without a matchday — on 09.09.2027
   (injury days 6 / 27 / 1 exactly as in the game's injury list). Both histograms are unit tests.
+
+## Clubs, teams and fixtures (M3, work in progress)
+
+### Club IDs and team references
+* Clubs have their own save IDs, **not** the editor DB IDs (`sampledatabase.sqlite` uses different numbers).
+* A team reference is a u32: low 24 bits = club ID, high byte = team number (0 = first team, 1 = second team, …).
+  Example: `0x00000016` = Oldenburg (club 22), `0x01000004` = Preussen Dortmund **2** (club 4, team 1).
+* Club records: one record per club ID 1…1771, stride **11 781 bytes**, contiguous (fixture: club 23 header at
+  0x5795883). Header pattern `[id][0][id][?][FFFFFFFF][stadium]…`; the record also holds the squad ID lists
+  (that's what `SquadLocator` finds for the own club = record 22).
+
+### Club names
+* Name pool at the very start of the raw data: `[u64 byte size = 0x12570][strings, NUL-terminated, 4-byte aligned]`.
+  Sections: 0…1758 club names, 1759…1762 `ownteam1…4`, then country names, short names, 3-letter codes
+  (from 2415), `DUM1…4`, then **second-team names from index 3359** (same order: `pool[3359 + k]` = `pool[k] + " 2"`).
+* `pool index = club ID − 1 − gaps below ID`: 1 771 club records but only 1 763 named entries → **8 IDs have no
+  name**: 375 (Belarus), 982 (Wales), 1057 + 1058 (Australia), 1137 (New Zealand), 1161 (Colombia),
+  1169 (Venezuela), 1273 (Jamaica) — filler clubs in 8-team leagues whose name list is one or two short.
+  Found by checking every league's names against the country of its opponents; within such a league the gap is
+  assumed at the end (exact position only matters for that exotic league). Verified against the in-game
+  schedules: 1. Liga, 2. Liga (München Giesing 148, Elversberg 579), 3. Liga, Regionalliga West (Ahlen 691,
+  Bocholt 776, Hohkeppel 1766, T. Dortmund 1767) and Nord (Ottensen 699, Bremer TSG 1352). `ownteam1…4` = IDs 1768…1771.
+* Implemented in `ClubDirectory` (gaps applied only if the pool has exactly 1 759 club names, i.e. the same database).
+* The running game holds `[u32 date][u32 club ID][name]` rows (e.g. league table/schedule UI) → reliable
+  ID→name pairs in live mode.
+
+### Fixtures
+* Match records, 60 bytes, in one block (fixture ≈ 0xCA5E000…0xCBA8000), sorted by date. Offsets relative to the
+  date field `D`: `D+4` home team ref, `D+8` away team ref, `D+12` home team ref again, `D+16` stadium,
+  `D+48` match number, `D+52` matchday (0-based). Implemented in `FixtureReader`. Played matches are removed.
+* Verified against the in-game schedule (3. Liga 2027/28, matchday 5 on 18.09.2027): all 10 pairings, e.g.
+  `(0x01000004, 22)` = Preussen Dortmund 2 – Oldenburg; Oldenburg's full schedule until 13.05.2028 decodes.

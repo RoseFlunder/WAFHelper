@@ -19,6 +19,16 @@ public sealed class SaveGame
     /// <summary>In-game date at save time (estimated, see <see cref="GameDateEstimator"/>).</summary>
     public DateOnly? GameDate { get; init; }
 
+    /// <summary>Club and team names (save string pool).</summary>
+    public ClubDirectory Clubs { get; init; } = ClubDirectory.Empty;
+    /// <summary>Team reference of the manager's first team (club ID, team number 0), 0 if unknown.</summary>
+    public uint OwnTeam { get; init; }
+    /// <summary>Upcoming matches of the manager's first team, from the save date on.</summary>
+    public IReadOnlyList<Fixture> Fixtures { get; init; } = [];
+
+    /// <summary>Next match on or after <paramref name="today"/>.</summary>
+    public Fixture? NextMatch(DateOnly today) => Fixtures.FirstOrDefault(f => f.Date >= today);
+
     /// <summary>Name pools (first names, last names) the player records index into.</summary>
     public required IReadOnlyList<string> FirstNames { get; init; }
     public required IReadOnlyList<string> LastNames { get; init; }
@@ -30,7 +40,8 @@ public sealed class SaveGame
 
     /// <summary>Club name guessed from the badge file name ("oldenburg.png" → "Oldenburg").</summary>
     public string ClubName =>
-        Path.GetFileNameWithoutExtension(ClubBadge) is { Length: > 0 } s
+        OwnTeam != 0 ? Clubs.TeamName(OwnTeam)
+        : Path.GetFileNameWithoutExtension(ClubBadge) is { Length: > 0 } s
             ? char.ToUpperInvariant(s[0]) + s[1..]
             : "?";
 }
@@ -66,6 +77,13 @@ public static class SaveGameReader
         for (var align = 0; align < 4; align++)
             dates.AddWords(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(
                 data.AsSpan(align, (data.Length - align) / 4 * 4)));
+        var gameDate = dates.EstimateDate();
+        var clubs = ClubDirectory.Read(data);
+        var ownClub = clubs.FindClub(BadgeToName(ReadCString(header, 0x54, 0x40)));
+        var ownTeam = (uint)ownClub;
+        var fixtures = ownTeam == 0 || gameDate is not { } gd
+            ? []
+            : FixtureReader.ForTeam(data, ownTeam, gd.AddDays(-60), gd.AddDays(400));
         return new SaveGame
         {
             FilePath = path,
@@ -74,7 +92,10 @@ public static class SaveGameReader
             ClubBadge = ReadCString(header, 0x54, 0x40),
             Players = players,
             Squad = squadIds.Where(players.ContainsKey).Select(id => players[id]).ToList(),
-            GameDate = dates.EstimateDate(),
+            GameDate = gameDate,
+            Clubs = clubs,
+            OwnTeam = ownTeam,
+            Fixtures = fixtures,
             FirstNames = first,
             LastNames = last,
             NameBlocks = nameBlocks,
@@ -110,6 +131,10 @@ public static class SaveGameReader
         dec.CopyTo(output);
         return output.ToArray();
     }
+
+    /// <summary>"oldenburg.png" → "oldenburg" (matched case-insensitively against the club names).</summary>
+    private static string BadgeToName(string badge) =>
+        Path.GetFileNameWithoutExtension(badge).Replace('_', ' ');
 
     private static string ReadCString(ReadOnlySpan<byte> s, int offset, int max)
     {

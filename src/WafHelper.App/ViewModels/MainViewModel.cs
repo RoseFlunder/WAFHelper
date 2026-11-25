@@ -147,6 +147,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string GameDateText { get; set; } = "";
 
+    [ObservableProperty]
+    public partial string NextMatchText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string NextMatchTip { get; set; } = "";
+
     /// <summary>Current in-game date: live from the game, otherwise estimated from the save.</summary>
     private DateOnly? GameDate => _snapshot?.GameDate ?? _save?.GameDate;
 
@@ -258,6 +264,26 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>Next match from the save's schedule ("⚽ Sa, 18.09. · Preussen Dortmund 2 (A) · 5. Spieltag · in 12 Tagen").</summary>
+    private void UpdateNextMatch(DateOnly? today)
+    {
+        NextMatchText = NextMatchTip = "";
+        if (_save is not { OwnTeam: not 0 } save || today is not { } d) return;
+        var upcoming = save.Fixtures.Where(f => f.Date >= d).Take(6).ToList();
+        if (upcoming.Count == 0) return;
+        string Line(Fixture f) => Loc.F("Ui_NextMatch", f.Date, save.Clubs.TeamName(f.Opponent(save.OwnTeam)),
+            Loc.T(f.IsHome(save.OwnTeam) ? "Ui_Home" : "Ui_Away"), f.Matchday, DaysText(f.Date.DayNumber - d.DayNumber));
+        NextMatchText = Line(upcoming[0]);
+        NextMatchTip = Loc.F("Ui_NextMatchTip", string.Join('\n', upcoming.Select(Line)));
+    }
+
+    private static string DaysText(int days) => days switch
+    {
+        0 => Loc.T("Ui_Today"),
+        1 => Loc.T("Ui_Tomorrow"),
+        _ => Loc.F("Ui_InDays", days),
+    };
+
     // ================================================================ building the view
     /// <summary>Rebuilds every text and list (after loading or switching the language).</summary>
     private void RebuildAll()
@@ -268,6 +294,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         var today = GameDate;
         var exact = _snapshot is { GameDateExact: true };
         GameDateText = today is { } d ? Loc.F(exact ? "Ui_GameDate" : "Ui_GameDateEstimated", d) : "";
+        UpdateNextMatch(today);
         _suppressAvailability = true;
         foreach (var p in CurrentSquad.OrderBy(p => p.MainPosition).ThenByDescending(p => p.Level))
         {

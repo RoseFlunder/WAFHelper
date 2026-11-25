@@ -198,6 +198,13 @@ TABLE = [
      "Injured / not available until {0:dd/MM/yyyy} – {1} day(s) left."),
     ("Ui_GameDate", "📅 {0:ddd, dd.MM.yyyy}", "📅 {0:ddd, dd/MM/yyyy}"),
     ("Ui_GameDateEstimated", "📅 ≈ {0:ddd, dd.MM.yyyy}", "📅 ≈ {0:ddd, dd/MM/yyyy}"),
+    ("Ui_NextMatch", "⚽ {0:ddd, dd.MM.} · {1} ({2}) · {3}. Spieltag · {4}", "⚽ {0:ddd, dd/MM} · {1} ({2}) · matchday {3} · {4}"),
+    ("Ui_NextMatchTip", "Nächste Spiele:\n{0}", "Upcoming matches:\n{0}"),
+    ("Ui_Home", "H", "H"),
+    ("Ui_Away", "A", "A"),
+    ("Ui_Today", "heute", "today"),
+    ("Ui_Tomorrow", "morgen", "tomorrow"),
+    ("Ui_InDays", "in {0} Tagen", "in {0} days"),
     ("Diff_In", "Laut Empfehlung neu in die Startelf.", "Recommended to come into the starting eleven."),
     ("Diff_Out", "Laut Empfehlung nicht in der Startelf.", "Not in the recommended starting eleven."),
 ]

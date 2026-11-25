@@ -1,6 +1,6 @@
 # WAF Co-Trainer – nächste Meilensteine
 
-Stand: 25.11.2026 · letzter Commit `52b056f` · **nicht committet:** Spieldatum direkt gelesen, Zufriedenheit, neue Stärke-Formel
+Stand: 25.11.2026 · letzter Commit `881a2d0`
 
 Starten: `dotnet run --project src/WafHelper.App -c Release`
 
@@ -14,8 +14,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Offene Änderungen committen** (Spieldatum direkt).
-2. **M0 abschließen** – zwei kurze Tests im Spiel (je 1 Minute).
+1. ~~Offene Änderungen committen~~ – `881a2d0`.
+2. ~~**M0 abschließen**~~ – erledigt (25.11.2026).
 3. ~~**M2 · Zufriedenheit**~~ – erledigt (25.11.2026). Rest von M2: Biss, Spielertyp direkt lesen, Positionslernen.
 4. **M3 · Gegneranalyse** – danach der größte Mehrwert für jeden Spieltag.
 
@@ -25,7 +25,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 - [x] ~~Live-Update ohne Neustart~~ – bestätigt (25.11.2026): Wechsel in der Startelf erscheint nach kurzer Verzögerung in der App.
 - [x] ~~Datumswechsel im Live-Modus~~ – geprüft (siehe oben); Anzeige in der laufenden App beim nächsten Spieltag einmal mit ansehen.
-- [ ] **Spielneustart / anderer Spielstand im Spiel**: Live-Verbindung baut sich neu auf, kein veralteter Kader; Spieldatum wird nach Neustart weiter direkt gelesen (Adresse relativ zum Modul).
+- [x] ~~Spielneustart / anderer Spielstand im Spiel~~ – bestätigt (25.11.2026): Spiel beenden zeigt „Spiel läuft nicht“, nach Neustart und Laden verbindet sich die App neu, Aufstellungswechsel erscheinen wieder, Datum exakt.
 
 ## M1 · Verfügbarkeit vollständig machen
 
@@ -44,7 +44,9 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## M3 · Gegneranalyse
 
-- [ ] **Nächsten Gegner** ermitteln (Spielplan aus Save/RAM; Spieldatum ist jetzt exakt bekannt).
+- [x] ~~Spielplan im Spielstand gefunden~~ – 60-Byte-Spieldatensätze (Datum, Heim, Gast, Stadion, Spieltag); Teamreferenz = Vereins-ID + Mannschaftsnummer im obersten Byte. Geprüft am 5. Spieltag 3. Liga (18.09.2027: Preussen Dortmund 2 – Oldenburg).
+- [x] ~~Vereinsnamen zuordnen~~ – Namensliste im Spielstand; 8 Vereins-IDs ohne Namen (Füllvereine in 8er-Ligen: Belarus, Wales, Australien ×2, Neuseeland, Kolumbien, Venezuela, Jamaika). Geprüft mit den Spielplänen von 1./2./3. Liga und Regionalliga West/Nord.
+- [x] ~~Nächsten Gegner anzeigen~~ – Kopfzeile: „⚽ Sa, 18.09. · Preussen Dortmund 2 (A) · 5. Spieltag · in 12 Tagen“, Tooltip mit den nächsten 6 Spielen.
 - [ ] Gegnerkader dekodieren (Kader-Lokalisierung für beliebige Vereine verallgemeinern), Stärke je Mannschaftsteil vergleichen.
 - [ ] Taktik-Empfehlung **gegnerabhängig** machen (z. B. Flügel des Gegners schwach → Angriffe darüber; stärkerer Gegner → kompakt/Konter).
 - [ ] Ansicht „Gegenüberstellung“: eigene Elf vs. gegnerische Elf.

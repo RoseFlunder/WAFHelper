@@ -168,6 +168,14 @@ Fitness {2} · Form {3}</value></data>
   <data name="Inj_Tip" xml:space="preserve"><value>Verletzt bzw. nicht einsatzbereit bis {0:dd.MM.yyyy} – noch {1} Tag(e).</value></data>
   <data name="Ui_GameDate" xml:space="preserve"><value>📅 {0:ddd, dd.MM.yyyy}</value></data>
   <data name="Ui_GameDateEstimated" xml:space="preserve"><value>📅 ≈ {0:ddd, dd.MM.yyyy}</value></data>
+  <data name="Ui_NextMatch" xml:space="preserve"><value>⚽ {0:ddd, dd.MM.} · {1} ({2}) · {3}. Spieltag · {4}</value></data>
+  <data name="Ui_NextMatchTip" xml:space="preserve"><value>Nächste Spiele:
+{0}</value></data>
+  <data name="Ui_Home" xml:space="preserve"><value>H</value></data>
+  <data name="Ui_Away" xml:space="preserve"><value>A</value></data>
+  <data name="Ui_Today" xml:space="preserve"><value>heute</value></data>
+  <data name="Ui_Tomorrow" xml:space="preserve"><value>morgen</value></data>
+  <data name="Ui_InDays" xml:space="preserve"><value>in {0} Tagen</value></data>
   <data name="Diff_In" xml:space="preserve"><value>Laut Empfehlung neu in die Startelf.</value></data>
   <data name="Diff_Out" xml:space="preserve"><value>Laut Empfehlung nicht in der Startelf.</value></data>
 </root>

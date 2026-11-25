@@ -36,6 +36,8 @@ public static class RecordLayout
 
     public static bool IsPlausibleBirthJulian(uint jd) => jd is > 2_400_000 and < 2_470_000;
 
+    public static uint ToJulian(DateOnly date) => (uint)(date.DayNumber + JulianDayOfDateOnlyMin);
+
     public static DateOnly? JulianToDate(uint jd) =>
         jd >= JulianDayOfDateOnlyMin && jd < JulianDayOfDateOnlyMin + 3_652_059
             ? DateOnly.FromDayNumber((int)(jd - JulianDayOfDateOnlyMin))

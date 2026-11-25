@@ -110,6 +110,11 @@ Implemented in `src/WafHelper.Core/Live/` (read-only: `PROCESS_QUERY_INFORMATION
 
 Not stored in an obvious place (the save header date at `0x14` is *not* today — e.g. 05.07.2027 while the game
 was at 06.09.2027). Estimated instead (`GameDateEstimator`): count how often each Julian day occurs as a u32.
-Past days are dense (matches, training, news, statistics), future days sparse (fixtures, injury ends).
-Today = the day with the sharpest drop, using 7-day **medians** to ignore single-day spikes (career start,
-contract end dates on 30.06.). Live: median ~11 000/day before 06.09.2027, ~400/day after.
+
+* Past days are dense: weekdays ≥ ~1 100 hits, matchdays 10 000–35 000 (matches, training, news, statistics).
+* Today and the future are sparse: ~200–800 hits (fixtures, injury ends; future matchdays ~2 000).
+* Today = the **last busy→quiet transition**: a day below 60 % of the weekday floor (25th percentile of the
+  previous 28 days), preceded by a busy day and followed by a quiet week. Earlier quiet stretches (summer break)
+  end in busy days again; single-day spikes (career start, contract ends on 30.06.) don't affect the percentile.
+* Verified live on 06.09.2027 and — after simulating three days without a matchday — on 09.09.2027
+  (injury days 6 / 27 / 1 exactly as in the game's injury list). Both histograms are unit tests.

@@ -1,4 +1,9 @@
-# WAF2024 savegame format (reverse-engineered)
+# We Are Football savegame format (reverse-engineered)
+
+Everything below was decoded from **We Are Football 2024** (save format version 316). Values that differ between
+releases (process/folder names, the module offset of the game date, the club-name gaps of the start database) live
+in `src/WafHelper.Core/Games/GameEdition.cs`; the data formats are shared. When a newer release (e.g. 2027)
+changes a format, branch on `SaveGame.Edition` / `SaveGame.FormatVersion` in the affected reader.
 
 Status: research notes, verified against `Oldenburg2.bin` (season 2027) and the editor DB.
 Decoder prototype: [waf_save.py](waf_save.py).
@@ -14,7 +19,10 @@ Decoder prototype: [waf_save.py](waf_save.py).
 
 ## Container
 
-* Bytes `0..339`: uncompressed header (u32 version-ish, manager name at 0x14 (UTF-8, zero padded), club badge file at 0x54, ...).
+* Bytes `0..339`: uncompressed header:
+  * `0x00` u32 format version (316 in current 2024 saves, 305 in saves from April 2024), `0x04` u32 build (32141 / 30857),
+  * `0x10` u32 **in-game date at save time** (Julian day; autosaves advance by exactly one week),
+  * `0x14` manager name (UTF-8, zero padded), `0x54` club badge file, ...
 * Byte `340..EOF`: **one zstd frame** → ~320 MB raw data.
 * All values little endian. Dates are **Julian day numbers** (u32), `date = fromordinal(jd - 1721425)`.
 
@@ -109,16 +117,14 @@ Implemented in `src/WafHelper.Core/Live/` (read-only: `PROCESS_QUERY_INFORMATION
 
 ## Current game date
 
-**Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (module data, survives restarts
+**Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts
 as long as the executable is unchanged). Found by recording all 589 locations holding 09.09.2027 and advancing two
 days in-game: 129 moved by exactly +2, one of them in the module — the rest are heap copies. The app validates the
 value (plausible date, ≤ 45 days from the heap estimate) and falls back to the estimate otherwise. To re-locate it
 after a game update use `tests/WafHelper.Core.Tests/GameDateProbe.cs` (`WAF_PROBE=snapshot` / `compare`).
 
-**Save game / fallback:** estimated as follows.
-
-Not stored in an obvious place (the save header date at `0x14` is *not* today — e.g. 05.07.2027 while the game
-was at 06.09.2027). Estimated instead (`GameDateEstimator`): count how often each Julian day occurs as a u32.
+**Save game:** header u32 at `0x10` (see Container). Only if that is missing/implausible it is estimated
+(`GameDateEstimator`, also used for the live fallback): count how often each Julian day occurs as a u32.
 
 * Past days are dense: weekdays ≥ ~1 100 hits, matchdays 10 000–35 000 (matches, training, news, statistics).
 * Today and the future are sparse: ~200–800 hits (fixtures, injury ends; future matchdays ~2 000).

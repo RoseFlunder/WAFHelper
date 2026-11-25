@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Runtime.Versioning;
+using WafHelper.Core.Games;
 using WafHelper.Core.Model;
 using WafHelper.Core.Save;
 
@@ -29,7 +30,7 @@ public sealed record LiveSnapshot(
 }
 
 /// <summary>
-/// Reads the manager's squad live from the running <c>waf2024.exe</c>.
+/// Reads the manager's squad live from the running game (process name per <see cref="GameEdition"/>).
 /// <para>
 /// The game keeps the same bit-packed player records in RAM as in the save (first 353 bytes identical), so the
 /// save's decoder and name pools are reused. The live matchday lineup is a structure holding exactly 11 u32
@@ -42,18 +43,12 @@ public sealed record LiveSnapshot(
 [SupportedOSPlatform("windows")]
 public sealed class LiveGameReader : IDisposable
 {
-    public const string ProcessName = "waf2024";
     private const int Chunk = 16 * 1024 * 1024;
     private const int Overlap = RecordLayout.SaveRecordSize + 64;
     private const int MinRun = 9, MaxSquad = 40, StartingEleven = 11;
     /// <summary>Bench run starts this many bytes after the end of the starting eleven at most.</summary>
     private const ulong MaxBenchGap = 0x400;
-    /// <summary>
-    /// Global "today" (u32 Julian day) inside waf2024.exe's data section. Found by recording every location holding
-    /// 09.09.2027 and advancing two days: of 129 locations that moved by exactly 2 days, this was the only one in the
-    /// module (the rest are heap copies). Version-specific: validated before use, otherwise the estimate is used.
-    /// </summary>
-    public const ulong GameDateModuleOffset = 0x16FB124;
+
 
     private readonly ProcessMemory _memory;
     private readonly Dictionary<uint, ulong> _recordAddress = new();
@@ -65,7 +60,14 @@ public sealed class LiveGameReader : IDisposable
     /// <summary>Only needed when the date cannot be read directly: a full scan re-estimates it this often.</summary>
     public TimeSpan GameDateRefresh { get; set; } = TimeSpan.FromMinutes(1);
 
-    private LiveGameReader(ProcessMemory memory) => _memory = memory;
+    private LiveGameReader(ProcessMemory memory, GameEdition edition)
+    {
+        _memory = memory;
+        Edition = edition;
+    }
+
+    /// <summary>Release of the attached game process.</summary>
+    public GameEdition Edition { get; }
 
     public int ProcessId => _memory.ProcessId;
     public bool HasExited => _memory.HasExited;
@@ -77,7 +79,17 @@ public sealed class LiveGameReader : IDisposable
         _elevenAddress = _benchAddress = 0;
     }
 
-    public static LiveGameReader? TryAttach() => ProcessMemory.Open(ProcessName) is { } m ? new LiveGameReader(m) : null;
+    /// <summary>Attaches to a running game, trying <paramref name="preferred"/> first, then every known release.</summary>
+    public static LiveGameReader? TryAttach(GameEdition? preferred = null)
+    {
+        foreach (var edition in GameEditions.All.Prepend(preferred).OfType<GameEdition>().Distinct())
+            if (ProcessMemory.Open(edition.ProcessName) is { } m) return new LiveGameReader(m, edition);
+        return null;
+    }
+
+    /// <summary>True when the game process of any known release is running.</summary>
+    public static bool IsAnyGameRunning() =>
+        GameEditions.All.Any(e => System.Diagnostics.Process.GetProcessesByName(e.ProcessName).Length > 0);
 
     /// <summary>Reads the squad. <paramref name="save"/> supplies the name pools and the IDs known at save time.</summary>
     public LiveSnapshot Read(SaveGame save)
@@ -109,15 +121,19 @@ public sealed class LiveGameReader : IDisposable
     }
 
     /// <summary>
-    /// Reads the game's global current date. Returns null when the module is not found or the value is not a
-    /// plausible date close to the heap estimate (e.g. after a game update moved the variable).
+    /// Reads the game's global current date at <see cref="GameEdition.GameDateModuleOffset"/> (found by recording
+    /// every location holding 09.09.2027 and advancing two days: of 129 locations that moved by exactly 2 days,
+    /// only one was in the module, the rest are heap copies). Returns null when the edition has no offset, the
+    /// module is not found or the value is not a plausible date close to the heap estimate (e.g. after a game
+    /// update moved the variable; find the new one with <c>GameDateProbe</c>).
     /// </summary>
     public DateOnly? ReadGameDate()
     {
+        if (Edition.GameDateModuleOffset is not { } offset) return null;
         _moduleBase ??= _memory.MainModule()?.Base;
         if (_moduleBase is not { } module) return null;
         var buf = new byte[4];
-        if (_memory.Read(module + GameDateModuleOffset, buf) != 4) return null;
+        if (_memory.Read(module + offset, buf) != 4) return null;
         var jd = BinaryPrimitives.ReadUInt32LittleEndian(buf);
         if (jd is < 2_440_000 or > 2_475_000) return null;
         var date = RecordLayout.JulianToDate(jd);

@@ -5,18 +5,18 @@ using Xunit.Abstractions;
 
 namespace WafHelper.Core.Tests;
 
-/// <summary>Runs only while We Are Football 2024 is running (uses the newest real save, not the fixture).</summary>
+/// <summary>Runs only while the game is running (uses the newest real save, not the fixture).</summary>
 public class LiveGameReaderTests(ITestOutputHelper output)
 {
     [Fact]
     public void Reads_squad_and_lineup_from_running_game()
     {
-        if (!OperatingSystem.IsWindows() || Process.GetProcessesByName(LiveGameReader.ProcessName).Length == 0) return;
+        if (!OperatingSystem.IsWindows() || !LiveGameReader.IsAnyGameRunning()) return;
         var newest = SaveGameLocator.List().FirstOrDefault();
         if (newest is null) return;
 
         var save = SaveGameReader.Load(newest.Path);
-        using var reader = LiveGameReader.TryAttach();
+        using var reader = LiveGameReader.TryAttach(save.Edition);
         Assert.NotNull(reader);
 
         var first = reader.Read(save);

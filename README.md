@@ -8,6 +8,7 @@ following the rules from *"WAF2024 – Der ultimative Guide"*. UI in German and 
 
 - **Live mode:** reads form, fitness and your current lineup straight from the running game (read-only, every 3 s) and compares your starting eleven with the recommendation.
 - Reads the newest save game automatically (`%USERPROFILE%\Saved Games\We Are Football\saves_waf2024`) and reloads when the game autosaves.
+- Prepared for later releases (e.g. We Are Football 2027): release-specific values are bundled in `GameEdition` (`src/WafHelper.Core/Games`); adding a release means adding one entry there and, where a data format changed, a branch in the affected reader.
 - Squad overview: level (Stufe), estimated strength, form, fitness (Kondition × Frische), player type; untick players who are injured/suspended.
 - Lineup proposal for 8 formations (optimal assignment), respecting the guide's rule *"at least one Leader, Artist, Analyst and Team player on the pitch"*.
 - Bench of 9: backup keeper, cover per line, alternatives per position.

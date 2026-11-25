@@ -75,6 +75,11 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] Ladezeit im Debug-Build (~7 s) prüfen; Release liegt bei ~1,4 s.
 - [ ] Optional: Empfehlung als **`.lineup`-Datei** exportieren, die das Spiel laden kann (Format von `<Manager>.lineup` dekodieren). Achtung: Das wäre der erste Schreibzugriff in den Spielordner – vorher bewusst entscheiden.
 
+## M8 · Weitere Spielversionen (z. B. We Are Football 2027)
+
+- [x] ~~Versionsspezifisches gebündelt~~ – `GameEdition` (Prozess, Steam-/Spielstandordner, Datumsadresse, Namenslücken der Start-DB); Erkennung über Spielstandordner bzw. laufenden Prozess; Live-Modus verweigert gemischte Versionen; Format-Version und Spieldatum aus dem Spielstand-Header.
+- [ ] Sobald WAF 2027 da ist: Eintrag in `GameEditions` anlegen, Spielstand-Header (Format-Version) prüfen, Datensätze/Offsets mit den Tests gegen einen 2027-Spielstand abgleichen, Datumsadresse mit `GameDateProbe` suchen, Namenslücken prüfen.
+
 ## M7 · Qualität & Projekt
 
 - [ ] Weitere **anonymisierte Fixtures** (anderer Verein / andere Saison) für robustere Tests.

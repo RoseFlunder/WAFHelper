@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Text;
+using WafHelper.Core.Games;
 
 namespace WafHelper.Core.Save;
 
@@ -11,19 +12,13 @@ namespace WafHelper.Core.Save;
 /// short names, 3-letter codes, <c>DUM1…4</c> and then the second-team names in the same order ("Mainz 2").
 /// </para>
 /// <para>
-/// 8 club IDs have no entry (filler clubs in 8-team leagues whose name list is short); they shift every later
+/// In WAF2024, 8 club IDs have no entry (filler clubs in 8-team leagues whose name list is short); they shift every later
 /// name by one. Their positions were determined from the fixtures (league ↔ country of the names) and verified
 /// against the in-game schedules of the 1./2./3. Liga and the Regionalligen West and Nord.
 /// </para>
 /// </summary>
 public sealed class ClubDirectory
 {
-    /// <summary>Club IDs without a name entry (WAF2024 start database).</summary>
-    public static readonly IReadOnlyList<int> UnnamedClubIds = [375, 982, 1057, 1058, 1137, 1161, 1169, 1273];
-
-    /// <summary>Number of club names before <c>ownteam1</c> in the database the gaps above belong to.</summary>
-    private const int KnownClubNameCount = 1759;
-
     private readonly List<string> _pool;
     private readonly int _clubCount;   // entries before "ownteam1" (plus the 4 ownteam slots)
     private readonly int _secondTeamStart;
@@ -42,7 +37,8 @@ public sealed class ClubDirectory
     public bool IsEmpty => _clubCount == 0;
 
     /// <summary>Reads the pool <c>[u64 byte size][NUL-terminated strings, 4-byte aligned]</c> near the start of the data.</summary>
-    public static ClubDirectory Read(ReadOnlySpan<byte> data)
+    /// <param name="gaps">Club IDs without a name entry for the game's start database (see <see cref="GameEdition.ClubNames"/>).</param>
+    public static ClubDirectory Read(ReadOnlySpan<byte> data, ClubNameGaps gaps)
     {
         var limit = Math.Min(data.Length - 16, 64 * 1024);
         for (var p = 0; p < limit; p += 4)
@@ -53,8 +49,8 @@ public sealed class ClubDirectory
             var own = pool.IndexOf("ownteam1");
             var dum = pool.FindIndex(s => s.StartsWith("DUM4", StringComparison.Ordinal));
             if (own < 100 || dum < own) continue;
-            var gaps = own == KnownClubNameCount ? UnnamedClubIds.ToArray() : [];
-            return new ClubDirectory(pool, own + 4, dum + 1, gaps);
+            int[] applied = own == gaps.NamedClubCount ? [.. gaps.UnnamedClubIds] : [];
+            return new ClubDirectory(pool, own + 4, dum + 1, applied);
         }
         return Empty;
     }

@@ -1,3 +1,5 @@
+using WafHelper.Core.Games;
+
 namespace WafHelper.Core.Save;
 
 public sealed record SaveFileInfo(string Path, string Name, DateTime LastWrite, long Size)
@@ -8,9 +10,9 @@ public sealed record SaveFileInfo(string Path, string Name, DateTime LastWrite, 
 /// <summary>Knows where the game keeps its save games.</summary>
 public static class SaveGameLocator
 {
-    public static string DefaultSaveFolder => System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-        "Saved Games", "We Are Football", "saves_waf2024");
+    /// <summary>Save folder of the newest installed release (falls back to the default release's folder).</summary>
+    public static string DefaultSaveFolder =>
+        (GameEditions.WithSaveFolder().FirstOrDefault() ?? GameEditions.Default).DefaultSaveFolder;
 
     public static IReadOnlyList<SaveFileInfo> List(string? folder = null)
     {

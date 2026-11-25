@@ -179,6 +179,7 @@ TABLE = [
     ("Ui_LiveTip", "Liest Form, Fitness und deine Aufstellung direkt aus dem laufenden Spiel (nur lesend, alle 3 s).",
      "Reads form, fitness and your lineup directly from the running game (read-only, every 3 s)."),
     ("Live_Off", "○ Live aus", "○ Live off"),
+    ("Live_OtherEdition", "○ Spiel ist {0}, Spielstand aus {1}", "○ Game is {0}, save is from {1}"),
     ("Live_NotRunning", "○ Spiel läuft nicht", "○ Game not running"),
     ("Live_Connecting", "◌ Verbinde mit dem Spiel …", "◌ Connecting to the game …"),
     ("Live_Connected", "● Live · {0:HH:mm:ss}", "● Live · {0:HH:mm:ss}"),

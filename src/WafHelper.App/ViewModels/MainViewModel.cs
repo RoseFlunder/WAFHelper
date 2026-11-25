@@ -253,7 +253,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             RebuildAll();
             Status = save.Squad.Count == 0
                 ? Loc.T("Status_NoSquad")
-                : Loc.F("Status_Loaded", file.Name, save.ClubName, save.Squad.Count, save.SavedAt, sw.Elapsed.TotalSeconds);
+                : Loc.F("Status_Loaded", file.Name, save.ClubName, save.Squad.Count, save.SavedAt, sw.Elapsed.TotalSeconds)
+                  + $" · {save.Edition.Name}";
         }
         catch (OperationCanceledException)
         {
@@ -492,10 +493,16 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         }
         if (_live is null)
         {
-            _live = LiveGameReader.TryAttach();
+            _live = LiveGameReader.TryAttach(_save.Edition);
             if (_live is null)
             {
                 SetLiveStatus("Live_NotRunning");
+                return;
+            }
+            // RAM layout and name pools must come from the same release as the loaded save
+            if (_live.Edition != _save.Edition)
+            {
+                StopLive(Loc.F("Live_OtherEdition", _live.Edition.Name, _save.Edition.Name));
                 return;
             }
             SetLiveStatus("Live_Connecting");

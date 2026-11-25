@@ -78,7 +78,7 @@ public sealed partial class ProcessMemory : IDisposable
         }
     }
 
-    /// <summary>Base address and size of the game's main module (waf2024.exe), for module-relative addresses.</summary>
+    /// <summary>Base address and size of the game's main module (the game's exe), for module-relative addresses.</summary>
     public (ulong Base, ulong Size)? MainModule()
     {
         try

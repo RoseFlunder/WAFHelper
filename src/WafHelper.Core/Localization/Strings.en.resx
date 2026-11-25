@@ -150,6 +150,7 @@ Fitness {2} · form {3}</value></data>
   <data name="Ui_Live" xml:space="preserve"><value>Live from game</value></data>
   <data name="Ui_LiveTip" xml:space="preserve"><value>Reads form, fitness and your lineup directly from the running game (read-only, every 3 s).</value></data>
   <data name="Live_Off" xml:space="preserve"><value>○ Live off</value></data>
+  <data name="Live_OtherEdition" xml:space="preserve"><value>○ Game is {0}, save is from {1}</value></data>
   <data name="Live_NotRunning" xml:space="preserve"><value>○ Game not running</value></data>
   <data name="Live_Connecting" xml:space="preserve"><value>◌ Connecting to the game …</value></data>
   <data name="Live_Connected" xml:space="preserve"><value>● Live · {0:HH:mm:ss}</value></data>

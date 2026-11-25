@@ -1,22 +1,29 @@
 using System.Buffers.Binary;
 using System.Text;
+using WafHelper.Core.Games;
 using WafHelper.Core.Localization;
 using WafHelper.Core.Model;
 using ZstdSharp;
 
 namespace WafHelper.Core.Save;
 
-/// <summary>A decoded WAF2024 save game.</summary>
+/// <summary>A decoded We Are Football save game.</summary>
 public sealed class SaveGame
 {
     public required string FilePath { get; init; }
+    /// <summary>Release the save belongs to (from its folder, otherwise <see cref="GameEditions.Default"/>).</summary>
+    public GameEdition Edition { get; init; } = GameEditions.Default;
+    /// <summary>Save format version from the header (u32 at 0x00, e.g. 316; older 2024 saves: 305).</summary>
+    public int FormatVersion { get; init; }
+    /// <summary>Second header value (u32 at 0x04, e.g. 32141), changes together with the format version.</summary>
+    public int FormatBuild { get; init; }
     public required DateTime SavedAt { get; init; }
     public required string ManagerName { get; init; }
     public required string ClubBadge { get; init; }
     public required IReadOnlyDictionary<uint, Player> Players { get; init; }
     /// <summary>Current squad of the manager's club (empty if it could not be located).</summary>
     public required IReadOnlyList<Player> Squad { get; init; }
-    /// <summary>In-game date at save time (estimated, see <see cref="GameDateEstimator"/>).</summary>
+    /// <summary>In-game date at save time (header u32 at 0x10; estimated with <see cref="GameDateEstimator"/> if missing).</summary>
     public DateOnly? GameDate { get; init; }
 
     /// <summary>Club and team names (save string pool).</summary>
@@ -53,8 +60,12 @@ public static class SaveGameReader
 {
     private static readonly byte[] ZstdMagic = [0x28, 0xB5, 0x2F, 0xFD];
 
-    public static SaveGame Load(string path, CancellationToken ct = default)
+    public static SaveGame Load(string path, CancellationToken ct = default) => Load(path, null, ct);
+
+    /// <param name="edition">Release of the save; detected from its folder when null.</param>
+    public static SaveGame Load(string path, GameEdition? edition, CancellationToken ct = default)
     {
+        edition ??= GameEditions.FromSavePath(path) ?? GameEditions.Default;
         var raw = ReadShared(path);
         var header = raw.AsSpan(0, Math.Min(raw.Length, 340));
         var data = Decompress(raw);
@@ -80,8 +91,11 @@ public static class SaveGameReader
         for (var align = 0; align < 4; align++)
             dates.AddWords(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(
                 data.AsSpan(align, (data.Length - align) / 4 * 4)));
-        var gameDate = dates.EstimateDate();
-        var clubs = ClubDirectory.Read(data);
+        var headerDate = header.Length >= 0x14
+            ? RecordLayout.JulianToDate(BinaryPrimitives.ReadUInt32LittleEndian(header[0x10..]))
+            : null;
+        var gameDate = headerDate is { Year: > 1990 and < 2200 } ? headerDate : dates.EstimateDate();
+        var clubs = ClubDirectory.Read(data, edition.ClubNames);
         var ownClub = clubs.FindClub(BadgeToName(ReadCString(header, 0x54, 0x40)));
         var ownTeam = (uint)ownClub;
         var fixtures = ownTeam == 0 || gameDate is not { } gd
@@ -96,6 +110,9 @@ public static class SaveGameReader
         return new SaveGame
         {
             FilePath = path,
+            Edition = edition,
+            FormatVersion = header.Length >= 8 ? BinaryPrimitives.ReadInt32LittleEndian(header) : 0,
+            FormatBuild = header.Length >= 8 ? BinaryPrimitives.ReadInt32LittleEndian(header[4..]) : 0,
             SavedAt = File.GetLastWriteTime(path),
             ManagerName = ReadCString(header, 0x14, 0x40),
             ClubBadge = ReadCString(header, 0x54, 0x40),

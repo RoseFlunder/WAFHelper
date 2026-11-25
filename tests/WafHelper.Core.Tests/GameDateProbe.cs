@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using WafHelper.Core.Games;
 using WafHelper.Core.Live;
 using Xunit.Abstractions;
 
@@ -7,7 +8,8 @@ namespace WafHelper.Core.Tests;
 
 /// <summary>
 /// Tool to (re)locate the game's global current date, e.g. after a game update moved
-/// <see cref="LiveGameReader.GameDateModuleOffset"/>. Does nothing unless WAF_PROBE is set.
+/// <see cref="GameEdition.GameDateModuleOffset"/>. Does nothing unless WAF_PROBE is set.
+/// WAF_PROBE_EDITION=&lt;id&gt; selects the release (default: the first one that is running).
 /// WAF_PROBE=snapshot WAF_PROBE_JD=&lt;julian day&gt;  → records every u32 location holding that date.
 /// WAF_PROBE=compare  WAF_PROBE_DAYS=&lt;n&gt;          → shows which recorded locations moved by exactly n days.
 /// </summary>
@@ -19,8 +21,12 @@ public class GameDateProbe(ITestOutputHelper output)
     public void Probe()
     {
         var mode = Environment.GetEnvironmentVariable("WAF_PROBE");
-        if (mode is null || !OperatingSystem.IsWindows() || Process.GetProcessesByName(LiveGameReader.ProcessName).Length == 0) return;
-        using var m = ProcessMemory.Open(LiveGameReader.ProcessName)!;
+        if (mode is null || !OperatingSystem.IsWindows()) return;
+        var edition = GameEditions.ById(Environment.GetEnvironmentVariable("WAF_PROBE_EDITION"))
+                      ?? GameEditions.All.FirstOrDefault(e => Process.GetProcessesByName(e.ProcessName).Length > 0);
+        if (edition is null) return;
+        using var m = ProcessMemory.Open(edition.ProcessName)!;
+        output.WriteLine(edition.Name);
         var module = m.MainModule();
         output.WriteLine($"module base {module?.Base:X} size {module?.Size:X}");
 

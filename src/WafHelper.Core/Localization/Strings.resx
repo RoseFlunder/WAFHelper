@@ -150,6 +150,7 @@ Fitness {2} · Form {3}</value></data>
   <data name="Ui_Live" xml:space="preserve"><value>Live aus dem Spiel</value></data>
   <data name="Ui_LiveTip" xml:space="preserve"><value>Liest Form, Fitness und deine Aufstellung direkt aus dem laufenden Spiel (nur lesend, alle 3 s).</value></data>
   <data name="Live_Off" xml:space="preserve"><value>○ Live aus</value></data>
+  <data name="Live_OtherEdition" xml:space="preserve"><value>○ Spiel ist {0}, Spielstand aus {1}</value></data>
   <data name="Live_NotRunning" xml:space="preserve"><value>○ Spiel läuft nicht</value></data>
   <data name="Live_Connecting" xml:space="preserve"><value>◌ Verbinde mit dem Spiel …</value></data>
   <data name="Live_Connected" xml:space="preserve"><value>● Live · {0:HH:mm:ss}</value></data>

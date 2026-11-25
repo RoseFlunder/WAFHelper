@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using WafHelper.Core.Games;
 using WafHelper.Core.Model;
 
 namespace WafHelper.Core.Localization;
@@ -10,8 +11,6 @@ namespace WafHelper.Core.Localization;
 /// </summary>
 public static partial class GameTerms
 {
-    public const string SteamAppFolder = "WeAreFootball2024";
-
     private static Dictionary<string, string> _texts = new();
     private static string _language = "de";
 
@@ -141,8 +140,8 @@ public static partial class GameTerms
         [Model.Skill.Zweikampf] = ("ZWEIKAMPF", "Zweikampf", "Tackling"),
     };
 
-    /// <summary>Looks for the game in all Steam library folders.</summary>
-    public static string? DetectGameFolder()
+    /// <summary>Looks for the game in all Steam library folders: <paramref name="edition"/> first, then every known release.</summary>
+    public static string? DetectGameFolder(GameEdition? edition = null)
     {
         var candidates = new List<string>();
         foreach (var steam in new[]
@@ -156,8 +155,8 @@ public static partial class GameTerms
             foreach (Match m in VdfPath().Matches(File.ReadAllText(vdf)))
                 candidates.Add(m.Groups[1].Value.Replace(@"\\", @"\"));
         }
-        return candidates
-            .Select(lib => Path.Combine(lib, "steamapps", "common", SteamAppFolder))
+        return GameEditions.All.Prepend(edition).OfType<GameEdition>().Distinct()
+            .SelectMany(e => candidates.Select(lib => Path.Combine(lib, "steamapps", "common", e.SteamFolder)))
             .FirstOrDefault(Directory.Exists);
     }
 

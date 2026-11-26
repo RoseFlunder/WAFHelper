@@ -212,6 +212,10 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty] public partial string SideSwitchReason { get; set; } = "";
     public ObservableCollection<TrainingLineViewModel> TeamTraining { get; } = [];
 
+    /// <summary>Who takes which task ("Aufgaben verteilen") in the recommended eleven.</summary>
+    public ObservableCollection<TrainingLineViewModel> Tasks { get; } = [];
+    [ObservableProperty] public partial bool HasTasks { get; set; }
+
     // ---------------------------------------------------------------- player detail
     [ObservableProperty]
     public partial PlayerDetailViewModel? SelectedPlayer { get; set; }
@@ -453,6 +457,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         TeamTraining.Clear();
         foreach (var f in TrainingAdvisor.TeamFocus(proposal))
             TeamTraining.Add(new TrainingLineViewModel(f.Skill.Text(), f.Reason, Palette.Ok));
+
+        Tasks.Clear();
+        foreach (var t in TaskAdvisor.Advise(proposal, GameDate))
+            Tasks.Add(new TrainingLineViewModel(Loc.F("Task_Line", t.TaskText, t.Player.ShortName),
+                t.Reason + (t.Alternative is { } alt ? Loc.F("Task_Alternative", alt.ShortName) : ""), Palette.Neutral));
+        HasTasks = Tasks.Count > 0;
     }
 
     [ObservableProperty]

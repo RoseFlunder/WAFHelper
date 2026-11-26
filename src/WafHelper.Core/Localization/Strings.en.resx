@@ -16,6 +16,28 @@
   <data name="Matchup_Choice" xml:space="preserve"><value>Against {2} {0} instead of {1} (total −{3:0.0}): {4}</value></data>
   <data name="Matchup_Defence" xml:space="preserve"><value>covers the {0} side against {1} (duel {2:+0.0;−0.0} → {3:+0.0;−0.0})</value></data>
   <data name="Matchup_Attack" xml:space="preserve"><value>attacks {0} against {1} (duel {2:+0.0;−0.0} instead of {3:+0.0;−0.0})</value></data>
+  <data name="Ui_Tasks" xml:space="preserve"><value>Assign tasks</value></data>
+  <data name="Ui_TasksHint" xml:space="preserve"><value>Suggestion for the recommended starting eleven. The game gives no rules – ranked by matching skills, foot and character.</value></data>
+  <data name="Task_Line" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Task_Alternative" xml:space="preserve"><value> · alternative: {0}</value></data>
+  <data name="Task_Kapitaen" xml:space="preserve"><value>Captain</value></data>
+  <data name="Task_Abwehrchef" xml:space="preserve"><value>Defensive leader</value></data>
+  <data name="Task_Elfmeter" xml:space="preserve"><value>Penalties</value></data>
+  <data name="Task_FreistossLinks" xml:space="preserve"><value>Free kicks from the left</value></data>
+  <data name="Task_FreistossRechts" xml:space="preserve"><value>Free kicks from the right</value></data>
+  <data name="Task_EckenLinks" xml:space="preserve"><value>Corners left</value></data>
+  <data name="Task_EckenRechts" xml:space="preserve"><value>Corners right</value></data>
+  <data name="Task_Einwuerfe" xml:space="preserve"><value>Throw-ins</value></data>
+  <data name="Task_NotfallTorwart" xml:space="preserve"><value>Outfield player in goal (emergency)</value></data>
+  <data name="TaskR_NoSkill" xml:space="preserve"><value>nobody with a matching skill – by level</value></data>
+  <data name="TaskR_Confident" xml:space="preserve"><value>confident</value></data>
+  <data name="TaskR_Experienced" xml:space="preserve"><value>experienced</value></data>
+  <data name="TaskR_Age" xml:space="preserve"><value>{0} years</value></data>
+  <data name="TaskR_Wide" xml:space="preserve"><value>plays wide</value></data>
+  <data name="TaskR_Height" xml:space="preserve"><value>{0} cm</value></data>
+  <data name="TaskR_RightFoot" xml:space="preserve"><value>right-footed (ball curls towards goal)</value></data>
+  <data name="TaskR_LeftFoot" xml:space="preserve"><value>left-footed (ball curls towards goal)</value></data>
+  <data name="TaskR_TwoFooted" xml:space="preserve"><value>two-footed</value></data>
   <data name="SideAt_0" xml:space="preserve"><value>on the left</value></data>
   <data name="SideAt_1" xml:space="preserve"><value>through the centre</value></data>
   <data name="SideAt_2" xml:space="preserve"><value>on the right</value></data>

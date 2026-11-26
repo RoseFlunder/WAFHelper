@@ -395,6 +395,12 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <TextBlock Classes="muted" Text="{l:Tr Ui_TypeEstimated}" Margin="0,6,0,0" TextWrapping="Wrap" />
+
+                <StackPanel IsVisible="{Binding HasTasks}">
+                  <TextBlock Classes="h2" Text="{l:Tr Ui_Tasks}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Ui_TasksHint}" TextWrapping="Wrap" FontSize="12" />
+                  <ItemsControl ItemsSource="{Binding Tasks}" ItemTemplate="{StaticResource TrainingTemplate}" Margin="0,4,0,0" />
+                </StackPanel>
               </StackPanel>
             </ScrollViewer>
           </TabItem>

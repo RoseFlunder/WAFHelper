@@ -14,7 +14,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Standards/Aufgaben vorschlagen** (M4) – Daten liegen vor, schneller sichtbarer Gewinn.
+1. **Taktik-/Typen-Panel für die aktuelle Aufstellung im Spiel** (M4).
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Duelle nach Fähigkeiten** (M3) für die gegnerabhängige Aufstellung.
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -72,7 +72,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] Taktik-/Typen-Panel auch für die **aktuelle Aufstellung im Spiel** anzeigen (Umschalter oder zweite Spalte).
 - [ ] **Aktuelle Trainingsziele** der Spieler aus dem Datensatz lesen und mit den Empfehlungen vergleichen.
 - [ ] **Wochentrainingsplan** vorschlagen (Belastung vs. Frische/Kondition, Taktiktraining, Spieltag-Rhythmus).
-- [ ] **Standards/Aufgaben** vorschlagen (Ecken, Freistöße, Elfmeter, Kapitän, Abwehrchef) aus den Fähigkeiten.
+- [x] ~~**Standards/Aufgaben** vorschlagen~~ – `TaskAdvisor`, Tab „Taktik“ → „Aufgaben verteilen“: Kapitän, Abwehrchef, Elfmeter, Freistöße/Ecken links und rechts (Fuß, der zum Tor dreht), Einwürfe, Feldspieler ins Tor; mit Begründung und Alternative. Heuristik – der Guide nennt keine Regeln.
+- [ ] Aufgaben im Spiel aus dem Spielstand/Speicher lesen und mit dem Vorschlag vergleichen.
 - [ ] Empfohlene Grundordnung an die **Positionszonen des Spiels** angleichen (Koordinaten wie im Spiel, z. B. 4-1-3-1-1).
 
 ## M5 · Kader & Nachwuchs

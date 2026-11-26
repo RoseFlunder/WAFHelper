@@ -24,11 +24,13 @@ public sealed record SalaryAssessment(double Salary, double Fair, double Low, do
 /// age: fair salary = <see cref="FairFactor"/> × the league's typical salary at level 6, × <see cref="GamePerLevel"/> per
 /// level (3. Liga ≈ 75 800 € at level 6, 106 900 € at level 7). Fair = <see cref="UnderBelow"/>–<see cref="OverAbove"/>
 /// of it, strongly overpaid above <see cref="StronglyOverAbove"/>, strongly underpaid below <see cref="StronglyUnderBelow"/>.
-/// From age <see cref="NoVerdictFromAge"/> the game makes no pay remark at all: Ewers (34, 60 % of fair) and Lühr (33,
-/// 177 %) are both without one, while Janzen (30) is "stark unterbezahlt".
-/// Reproduced: Welz 92 %, Schimmelpfennig 106 % fair; Sinn 90 % under; Janzen 36 % strongly under; Roßmann 112 %,
-/// Fritsche 136 %, Vukić 138 % over; Božić 159 % strongly over; Ewers, Lühr no verdict. Margins are small (Welz/Sinn
+/// Reproduced for players up to 30: Welz 92 %, Schimmelpfennig 106 % fair; Sinn 90 % under; Janzen 36 % strongly
+/// under; Roßmann 112 %, Fritsche 136 %, Vukić 138 % over; Božić 159 % strongly over. Margins are small (Welz/Sinn
 /// 70 000 / 68 000 € on either side of the lower edge).</para>
+/// <para>From age <see cref="NoVerdictFromAge"/> the game's fair salary is higher and follows no simple rule (needed
+/// factor on the level's fair salary: Ochs 31 &gt; 1.39 "unterbezahlt" at 126 %, Niebuhr 32 1.15–1.38 fair, Lühr 33
+/// 1.62–1.94 fair, Ewers 34 TW 0.55–0.66 fair) – a hidden input (market value? highest career level?) is missing, so the
+/// verdict is left open for them.</para>
 /// <para>In the game an overpaid player gains satisfaction (+1), an underpaid one loses it (−2, strongly −4).</para>
 /// </summary>
 public sealed class SalaryMarket
@@ -38,11 +40,8 @@ public sealed class SalaryMarket
     /// <summary>Growth of the game's fair salary per level (the league market grows a little faster, ≈ × 1.49).</summary>
     public const double GamePerLevel = 1.41;
     public const double UnderBelow = 0.91, OverAbove = 1.09, StronglyOverAbove = 1.48, StronglyUnderBelow = 1 / 1.48;
-    /// <summary>
-    /// From this age the game makes no pay remark (Ewers 34, Lühr 33 – one far below, one far above the fair salary).
-    /// Janzen (30) still gets one; the exact limit (31, 32 or 33) is not known yet.
-    /// </summary>
-    public const int NoVerdictFromAge = 33;    /// <summary>Levels below this are paid about the league's minimum (3. Liga: levels 2–4 all ≈ 36 000–40 000).</summary>
+    /// <summary>From this age no verdict is given: the game rates older players by something not decoded yet.</summary>
+    public const int NoVerdictFromAge = 31;    /// <summary>Levels below this are paid about the league's minimum (3. Liga: levels 2–4 all ≈ 36 000–40 000).</summary>
     public const int FitFromLevel = 4;
     private readonly double _a, _b, _floor;
 
@@ -97,7 +96,7 @@ public sealed class SalaryMarket
         if (contract is null) return new SalaryAssessment(0, fair, low, high, PayVerdict.Unknown, Loc.F("Pay_NoContract", low, high));
         var ratio = contract.Salary / fair;
         if (p.Age(today) >= NoVerdictFromAge)
-            return new SalaryAssessment(contract.Salary, fair, low, high, PayVerdict.Fair, Loc.F("Pay_Veteran", NoVerdictFromAge, ratio, Round(fair)));
+            return new SalaryAssessment(contract.Salary, fair, low, high, PayVerdict.Unknown, Loc.F("Pay_Veteran", NoVerdictFromAge, ratio, Round(fair)));
         var verdict = ratio < StronglyUnderBelow ? PayVerdict.StronglyUnderpaid
             : ratio < UnderBelow ? PayVerdict.Underpaid
             : ratio > StronglyOverAbove ? PayVerdict.StronglyOverpaid

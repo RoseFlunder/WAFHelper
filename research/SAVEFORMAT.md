@@ -213,10 +213,13 @@ the same minimum (≈ 38 000). Age and talent hardly matter.
 "Ist überbezahlt" / "stark überbezahlt" +1; not stored – computed) is calibrated on nine player screens
 (26.11.2026). It depends on the **level**: fair salary = 0.882 × the league's typical salary at level 6
 (3. Liga ≈ 75 800 €), × 1.41 per level (≈ 106 900 € at level 7). Fair = 91–109 %, strongly overpaid above 148 %,
-strongly underpaid below 68 %. **From age 33 there is no pay remark at all**: Ewers (34, 60 % of fair) and Lühr (33,
-177 %) both have none, Janzen (30) is "stark unterbezahlt" – the exact limit (31–33) is open. Reproduced (10):
-Welz 92 %, Schimmelpfennig 106 % fair; Sinn 90 % under; Janzen 36 % strongly under; Roßmann 112 %, Fritsche 136 %,
-Vukić 138 % over; Božić 159 % strongly over; Ewers, Lühr no remark. Tried and rejected: a strength-based model and a
+strongly underpaid below 68 %. Reproduced for all eight players up to 30: Welz 92 %, Schimmelpfennig 106 %
+fair; Sinn 90 % under; Janzen 36 % strongly under; Roßmann 112 %, Fritsche 136 %, Vukić 138 % over; Božić 159 %
+strongly over. **From 31 the rule differs** – factor needed on the level's fair salary: Ochs (31, L5, 68 000 €)
+"unterbezahlt" → > 1.39; Niebuhr (32, L6, 95 000 €) no remark → 1.15–1.38; Lühr (33, L5, 95 000 €) no remark →
+1.62–1.94; Ewers (34, TW, L7, 64 000 €) no remark → 0.55–0.66. Higher for older players (the league market also
+pays them ≈ 1.3 × more) but not monotonic → a hidden input (market value? highest career level?) is missing; the
+app gives no verdict from 31. Tried and rejected: a strength-based model and a
 goalkeeper factor (Vukić, TW at 5.7, is only "überbezahlt"), an age discount (Lühr is far above, Ewers far below).
 Margins are small (Welz 70 000 / Sinn 68 000 € on either side of the lower edge).
 ## Current game date

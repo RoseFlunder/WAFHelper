@@ -14,7 +14,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Altersgrenze der Gehaltsbewertung** (M5) – Motivationsbildschirm von Ochs (31) oder Niebuhr (32).
+1. **Marktwert dekodieren** (M5) – Schlüssel für die Gehaltsregel ab 31 (Referenz: Vukić 420 000 €, Božić 1,5 Mio €).
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Nachfolgende Trainingsziele (2–5)** finden (wie Ziel 1: Ziel im Spiel ändern, Speicher vergleichen).
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -84,8 +84,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] Kaderanalyse: Positionen ohne Backup, Altersstruktur, Spieler mit Potenzial (Talent, höchster Karrierewert).
 - [x] ~~**Vertragsende und Gehalt**~~ – Vertragsdatensätze (Start, Ende, Gehalt, drei weitere Werte); Tab „Verträge“ und Abschnitt „Vertrag & Gehalt“ im Spielerprofil: Gehalt gegen den Markt der eigenen Liga (526 Verträge), Richtwert für ein Angebot.
 - [x] ~~**Gehaltsbewertung des Spiels kalibrieren**~~ – an sechs Spielerprofilen: faires Gehalt = 0,915 × Liga-Markt bei der **Stärke** des Spielers, angemessen 91,5–109 %, stark überbezahlt ab 140 %; alle sechs stimmen. App zeigt „für beide Seiten akzeptabel: von – bis“.
-- [x] ~~Gehaltsbewertung neu kalibriert~~ – an zehn Profilen: nach **Stufe** (nicht Stärke, kein Torhüterfaktor – Vukić widerlegt beides), ab 33 Jahren keine Bewertung (Ewers, Lühr); Vertragswerte benannt (Grundgehalt p.J., Handgeld, Sieg-, Einsatzprämie).
-- [ ] Marktwert finden (Vukić 420 000 €, Božić 1,5 Mio €) – nicht im Vertragsdatensatz; Altersgrenze ohne Gehaltsbewertung genau bestimmen (31, 32 oder 33 – Ochs 31, Niebuhr 32 ansehen).
+- [x] ~~Gehaltsbewertung neu kalibriert~~ – an zehn Profilen: nach **Stufe** (nicht Stärke, kein Torhüterfaktor – Vukić widerlegt beides), für Spieler ab 31 noch keine sichere Regel (Ochs, Niebuhr, Lühr, Ewers passen zu keiner Altersformel) – dort keine Bewertung; Vertragswerte benannt (Grundgehalt p.J., Handgeld, Sieg-, Einsatzprämie).
+- [ ] Marktwert finden (Vukić 420 000 €, Božić 1,5 Mio €) – nicht im Vertragsdatensatz; Gehaltsregel für Spieler ab 31 finden: vermutlich Marktwert oder höchster Karrierewert als zusätzliche Größe – beides noch nicht dekodiert.
 - [ ] Rückennummer, Einsätze/Tore der Saison dekodieren (Spielberichte mit Spieler-IDs als mögliche Quelle, Kaderliste vom 26.11.2026 als Referenz).
 
 ## M6 · Komfort & Auslieferung

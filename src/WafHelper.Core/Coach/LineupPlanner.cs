@@ -27,6 +27,19 @@ public sealed record LineupProposal(
 public sealed class LineupPlanner(PlayerEvaluator evaluator)
 {
     public const int BenchSize = 9;
+
+    /// <summary>
+    /// Bonus on the bench ranking for players who need minutes (guide: players who don't play become unhappy,
+    /// even a short appearance helps; goalkeepers take it more calmly). Applied instead of the satisfaction
+    /// penalty, which only matters for the starting eleven.
+    /// </summary>
+    public static double MinutesNeed(Player p) => p.MainPosition == Position.TW ? 0 : p.Satisfaction switch
+    {
+        Satisfaction.WillWeg => 1.0,
+        Satisfaction.Unzufrieden => 0.6,
+        Satisfaction.Zufrieden => 0.2,
+        _ => 0,
+    };
     /// <summary>Maximum total strength we give up to get a missing player type onto the pitch.</summary>
     public double MaxTypeBalanceCost { get; init; } = 3.0;
 
@@ -89,6 +102,15 @@ public sealed class LineupPlanner(PlayerEvaluator evaluator)
         }
 
         var bench = PickBench(formation, available.Where(p => !eleven.Contains(p)).ToList(), types);
+
+        // keep unhappy players happy: a substitute appearance on the bench, a warning for those left out
+        foreach (var b in bench.Where(b => b.Player.Satisfaction <= Satisfaction.Unzufrieden && b.Player.MainPosition != Position.TW))
+            notes.Add(Loc.F("Note_GiveMinutes", b.Player.ShortName, b.Player.Satisfaction.Text()));
+        var benchIds = bench.Select(b => b.Player.Id).ToHashSet();
+        foreach (var p in available.Where(p => !eleven.Contains(p) && !benchIds.Contains(p.Id)
+                                               && p.Satisfaction <= Satisfaction.Unzufrieden && p.MainPosition != Position.TW))
+            notes.Add(Loc.F("Note_UnhappyLeftOut", p.ShortName, p.Satisfaction.Text()));
+
         var counts = Enum.GetValues<PlayerType>().ToDictionary(t => t, t => starting.Count(a => a.Type == t));
         return new LineupProposal(formation, starting, bench, starting.Sum(a => a.Rating.Value), counts, notes);
     }
@@ -142,13 +164,18 @@ public sealed class LineupPlanner(PlayerEvaluator evaluator)
             if (best is not null) Take(best, pos, Loc.F("Bench_Alternative", pos.Text()));
         }
 
-        // 3. Fill with the most useful remaining players (best value on any formation slot)
+        // 3. Fill with the most useful remaining players (best value on any formation slot). Unhappiness doesn't
+        //    count against them here – a substitute appearance is what lifts it (MinutesNeed).
         while (bench.Count < BenchSize && rest.Count > 0)
         {
             var best = rest.SelectMany(p => fieldPositions.Select(pos => (p, pos, r: evaluator.Rate(p, pos))))
-                .OrderByDescending(x => x.r.Value).FirstOrDefault();
+                .Select(x => (x.p, x.pos, score: x.r.Value - x.r.SatisfactionEffect + MinutesNeed(x.p)))
+                .OrderByDescending(x => x.score).FirstOrDefault();
             if (best.p is null) break;
-            Take(best.p, best.pos, best.p.Form >= 9 ? Loc.T("Bench_TopForm") : Loc.T("Bench_Joker"));
+            var reason = best.p.Satisfaction <= Satisfaction.Unzufrieden && MinutesNeed(best.p) > 0
+                ? Loc.F("Bench_NeedsMinutes", best.p.Satisfaction.Text())
+                : best.p.Form >= 9 ? Loc.T("Bench_TopForm") : Loc.T("Bench_Joker");
+            Take(best.p, best.pos, reason);
         }
 
         return bench;

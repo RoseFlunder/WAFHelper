@@ -184,3 +184,25 @@ after a game update use `tests/WafHelper.Core.Tests/GameDateProbe.cs` (`WAF_PROB
 * Verified against the in-game expected lineup and tactical profile of Preussen Dortmund 2 and the own
   training state (Pressing 52, Gegenpressing 98, Freistöße 68, Abseitsfalle 37 …). Implemented in `TeamSheet`.
 * `PitchZones`: central players at depth ≥ 680 are HS (game shows depth 700 as HS, 665 as OM).
+
+### Training impression and satisfaction reasons (open)
+* Game texts: training impression `ID_TRAININGSEINDRUCK_0…7` = hat nicht trainiert, miserabel, schwach, unauffällig,
+  normal, gut, stark, top ("bezieht sich in der Regel auf die letzte Woche … bestimmt vor allem die Form derjenigen
+  Spieler, die nicht zum Einsatz kamen"); separately a training grade (`ID_TRAININGSNOTE`, "T.-Note").
+  The exe's player-list columns include `trainingprogress`, `trainingimpression`, `will`, `icon_satisfaction`.
+* Satisfaction reasons `ID_ZUFRIEDENHEIT_PUNKT_n`: playing time (5 "hat nicht gespielt", 6 "kaum", 7 "zu wenige
+  Minuten", 45 "ein bisschen zu wenig", 8 "ganze Saison nicht", 9 "zu viel Konkurrenz", 12 "ist Stammspieler"),
+  11 "spielt auf falscher Position", 4 "zweite Mannschaft ist inakzeptabel", pay, success, language, …
+* Player record candidates (only filled for the own club's players, ~0 elsewhere): bytes 280–285 small signed values
+  (−4…+8, trends?), bytes 286–304 a history of 19 values 0…11 (weekly/daily ratings?), byte 308 small counter.
+  Not yet matched. A 3-bit field that is 0 for injured players does not exist.
+* Reference values (save 24.11.2026 = running game 26.11.2026, records byte-identical):
+  Bluhm (43104) training impression **3 "Unauffällig"**, Biss ~75 %, Härte "Fair geht vor", flexibility
+  "Will keine Experimente" / "Findet sich schnell zurecht"; Sinn (43168) **6 "Stark"**, Biss 100 %,
+  injury proneness "Recht gering". No field in the 353-byte record (nor in the 63 extra bytes the game keeps in RAM)
+  has 3/6 for these two and stays within 0–7 for the whole squad (only false hits: injury date, name indices,
+  height) → the impression is most likely kept outside the player record (training data of the club) or derived.
+* Squad-list columns (shirt number, appearances, goals, assists, Ø grade, contract end, market value) are **not**
+  in the player record either (brute force over all bit fields for the 24 squad players, see the in-game list of
+  26.11.2026). Around 0x11C5_0000–0x11CA_0000 (fixture) are per-match event logs with player IDs (marker
+  `4B A0 4D 00`), a possible source for appearances/goals.

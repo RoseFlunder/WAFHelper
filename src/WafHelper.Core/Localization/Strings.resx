@@ -17,6 +17,8 @@
   <data name="Sat_SehrZufrieden" xml:space="preserve"><value>sehr zufrieden</value></data>
   <data name="Sat_Gluecklich" xml:space="preserve"><value>glücklich</value></data>
   <data name="Sat_Tip" xml:space="preserve"><value>Zufriedenheit: {0} ({1:+0.0;-0.0;±0} Stärke im Spiel)</value></data>
+  <data name="Note_GiveMinutes" xml:space="preserve"><value>{0} ist {1} – einwechseln, schon ein paar Minuten Einsatzzeit helfen.</value></data>
+  <data name="Note_UnhappyLeftOut" xml:space="preserve"><value>{0} ist {1} und nicht im Spieltagskader – ohne Einsatzzeit droht weiterer Unmut.</value></data>
   <data name="Note_Unhappy" xml:space="preserve"><value>{0} ist {1} ({2:+0.0;-0.0} Stärke) – Gespräch, Einsatzzeit oder Vertrag können helfen.</value></data>
   <data name="Ui_ColSat" xml:space="preserve"><value>Zuf.</value></data>
   <data name="Ui_Stat_Satisfaction" xml:space="preserve"><value>Zufriedenheit</value></data>
@@ -28,12 +30,13 @@
   <data name="Note_NoType" xml:space="preserve"><value>Kein {0} im Kader verfügbar – das kostet laut Guide deutlich Spielstärke.</value></data>
   <data name="Note_TypeSwap" xml:space="preserve"><value>{0} spielt für {1}, damit ein {2} auf dem Platz steht (kostet {3:0.0} Stärke).</value></data>
   <data name="Note_TypeTooExpensive" xml:space="preserve"><value>Ein {0} fehlt in der Startelf; der beste Kandidat ({1}) würde {2:0.0} Stärke kosten.</value></data>
-  <data name="Note_Foreign" xml:space="preserve"><value>{0} spielt auf fremder Position ({1}).</value></data>
+  <data name="Note_Foreign" xml:space="preserve"><value>{0} spielt auf fremder Position ({1}) – kostet Stärke und auf Dauer Zufriedenheit („Spielt auf falscher Position“).</value></data>
   <data name="Note_FitnessRed" xml:space="preserve"><value>{0} ist mit Fitness {1} im roten Bereich – Wechsel einplanen.</value></data>
   <data name="Bench_Keeper" xml:space="preserve"><value>Ersatztorwart</value></data>
   <data name="Bench_Cover" xml:space="preserve"><value>Absicherung {0}</value></data>
   <data name="Bench_Alternative" xml:space="preserve"><value>Alternative für {0}</value></data>
   <data name="Bench_TopForm" xml:space="preserve"><value>In Topform</value></data>
+  <data name="Bench_NeedsMinutes" xml:space="preserve"><value>braucht Einsatzzeit ({0})</value></data>
   <data name="Bench_Joker" xml:space="preserve"><value>Joker</value></data>
   <data name="Dim_Tempo" xml:space="preserve"><value>Tempo / Konter</value></data>
   <data name="Dim_Tempo_Desc" xml:space="preserve"><value>Schnelle Spieler für Umschaltspiel und lange Bälle in die Tiefe.</value></data>

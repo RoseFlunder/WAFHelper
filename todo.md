@@ -38,6 +38,9 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 - [x] ~~Zufriedenheit dekodieren und einrechnen~~ – Byte 256 (Stufe 0–4 + Feinwert), geprüft an 7 Spielern; +0,2/+0,1/0/−1/−2 fließt in den Spieltagswert, Smiley-Spalte „Zuf.“ im Kader, Hinweis bei unzufriedenen Startern.
 - [x] ~~Stärke-Formel neu kalibriert~~ – 25 Spieler (inkl. 2. Mannschaft): `0,93 × Stufe + 0,07 + 0,134 × Fähigkeiten`, Ø-Fehler 0,03 (vorher 0,08).
+- [x] ~~Einsatzzeit für unzufriedene Spieler~~ – freie Bankplätze werten Unzufriedenheit nicht als Abzug, sondern als Bedarf an Einsatzzeit (Torhüter ausgenommen); Hinweise „einwechseln“ bzw. „nicht im Spieltagskader“. Startelf bleibt nach Spieltagswert (dort kostet Unzufriedenheit echte Stärke).
+- [ ] **Trainingseindruck** dekodieren (Skala 0–7 aus den Spieltexten bekannt; Referenzen: Bluhm „Unauffällig“, Sinn „Stark“; liegt nicht im Spielerdatensatz – vermutlich in den Trainingsdaten des Vereins, siehe SAVEFORMAT.md) und bei knappen Entscheidungen berücksichtigen; optional Regel „Versprechen Mannschaft: nach Trainingsleistung aufstellen“ (Guide: gleich starker Spieler darf 1 Formpunkt schwächer sein, je Stärkepunkt 2 Formpunkte mehr) als Einstellung.
+- [ ] **Zufriedenheitsgründe** dekodieren (Spieltexte `ID_ZUFRIEDENHEIT_PUNKT_n`: Einsatzzeit in 5 Stufen, falsche Position, Stammspieler …) – dann gezielt die Spieler mit „hat kaum gespielt“ einwechseln.
 - [ ] **Biss** (Gierig … Satt) dekodieren – wirkt laut Guide nur unter Druck (Rückstand); als Hinweis/Joker-Kriterium nutzen.
 - [ ] **Spielertyp** direkt aus den Daten lesen statt schätzen (aktuell 16/19 Treffer) – oder Schätzung um Fähigkeiten erweitern.
 - [ ] **Positionslernen** (Fortschritt auf neuer Position, z. B. „RAS, HS“ bei Schröter) berücksichtigen.
@@ -65,7 +68,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 - [ ] **2. Mannschaft, U19, U17** anzeigen (z. B. Krasser, Klatt, Dehn) – Kandidaten für Hochziehen.
 - [ ] Kaderanalyse: Positionen ohne Backup, Altersstruktur, Spieler mit Potenzial (Talent, höchster Karrierewert).
-- [ ] **Vertragsende**, Rückennummer, Einsätze/Tore der Saison dekodieren.
+- [ ] **Vertragsende**, Rückennummer, Einsätze/Tore der Saison dekodieren (nicht im Spielerdatensatz; Spielberichte mit Spieler-IDs als mögliche Quelle, Kaderliste vom 26.11.2026 als Referenz).
 
 ## M6 · Komfort & Auslieferung
 

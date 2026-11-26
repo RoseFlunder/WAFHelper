@@ -24,6 +24,7 @@ public class StrengthCacheProbe(ITestOutputHelper output)
     private static readonly string SnapFile = Path.Combine(Path.GetTempPath(), "waf_value_probe.txt");
 
     [Fact]
+    [Trait("Category", "Live")] // needs the running game; skip with --filter "Category!=Live"
     public void Probe()
     {
         var mode = Environment.GetEnvironmentVariable("WAF_PROBE");

@@ -10,6 +10,7 @@ namespace WafHelper.Core.Tests;
 public class LiveGameReaderTests(ITestOutputHelper output)
 {
     [Fact]
+    [Trait("Category", "Live")] // needs the running game; skip with --filter "Category!=Live"
     public void Reads_squad_and_lineup_from_running_game()
     {
         if (!OperatingSystem.IsWindows() || !LiveGameReader.IsAnyGameRunning()) return;

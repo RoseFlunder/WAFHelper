@@ -13,6 +13,13 @@ internal static class Fixtures
     public static string Oldenburg => Path.Combine(Dir(), "Oldenburg2_2026-11-24.bin");
 
     /// <summary>
+    /// <see cref="Oldenburg"/>, decoded once per test run and shared by all tests (a load takes ~8 s in Debug).
+    /// Null when the fixture is missing. Tests must not modify it (use copies such as <c>WithSatisfaction</c>).
+    /// </summary>
+    public static readonly Lazy<WafHelper.Core.Save.SaveGame?> OldenburgSave =
+        new(() => File.Exists(Oldenburg) ? WafHelper.Core.Save.SaveGameReader.Load(Oldenburg) : null);
+
+    /// <summary>
     /// The game's own per-position strength table (live memory, 26.11.2026) of Oldenburg and Preussen Dortmund 2:
     /// player id; value at the current spot; 14 values TW LAV RAV IV LI DM LM RM ZM OM LA RA HS ST. Committed (numbers only).
     /// </summary>

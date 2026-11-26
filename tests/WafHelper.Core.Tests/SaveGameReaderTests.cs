@@ -9,8 +9,7 @@ namespace WafHelper.Core.Tests;
 /// </summary>
 public class SaveGameReaderTests
 {
-    private static readonly string SavePath = Fixtures.Oldenburg;
-    private static readonly Lazy<SaveGame?> Save = new(() => File.Exists(SavePath) ? SaveGameReader.Load(SavePath) : null);
+    private static Lazy<SaveGame?> Save => Fixtures.OldenburgSave;
 
     [Fact]
     public void Decodes_Bluhm_like_ingame_profile()

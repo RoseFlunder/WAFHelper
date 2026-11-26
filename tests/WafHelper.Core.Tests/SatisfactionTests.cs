@@ -6,7 +6,7 @@ namespace WafHelper.Core.Tests;
 
 public class SatisfactionTests
 {
-    private static readonly Lazy<SaveGame?> Save = new(() => File.Exists(Fixtures.Oldenburg) ? SaveGameReader.Load(Fixtures.Oldenburg) : null);
+    private static Lazy<SaveGame?> Save => Fixtures.OldenburgSave;
 
     [Theory]
     [InlineData(Satisfaction.Gluecklich, 0.2)]

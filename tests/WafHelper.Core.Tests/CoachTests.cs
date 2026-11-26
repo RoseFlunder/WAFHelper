@@ -7,8 +7,7 @@ namespace WafHelper.Core.Tests;
 
 public class CoachTests(ITestOutputHelper output)
 {
-    private static readonly string SavePath = Fixtures.Oldenburg;
-    private static readonly Lazy<SaveGame?> Save = new(() => File.Exists(SavePath) ? SaveGameReader.Load(SavePath) : null);
+    private static Lazy<SaveGame?> Save => Fixtures.OldenburgSave;
 
     // In-game "Stä." from the squad screen (24.11.2026) – includes satisfaction bonus (+0.1/+0.2).
     private static readonly Dictionary<uint, double> IngameStrength = new()

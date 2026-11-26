@@ -46,7 +46,7 @@ public class LocalizationTests
         try
         {
             Loc.SetLanguage("en");
-            var save = SaveGameReader.Load(Fixtures.Oldenburg);
+            var save = Fixtures.OldenburgSave.Value!;
             var best = new LineupPlanner(new PlayerEvaluator()).PlanAll(save.Squad)[0];
             var tactic = TacticAdvisor.Advise(best);
             Assert.Contains("Strongest profile", tactic.PhilosophyReason);

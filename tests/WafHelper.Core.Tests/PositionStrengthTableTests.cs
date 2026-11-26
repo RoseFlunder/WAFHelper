@@ -22,7 +22,7 @@ public class PositionStrengthTableTests(ITestOutputHelper output)
     public void Strength_on_every_position_matches_the_game_table()
     {
         if (!File.Exists(Fixtures.Oldenburg) || !File.Exists(Fixtures.StrengthTables)) return;
-        var s = SaveGameReader.Load(Fixtures.Oldenburg);
+        var s = Fixtures.OldenburgSave.Value!;
         var ev = new PlayerEvaluator();
         var errors = new List<double>();
         var off = new List<string>();
@@ -56,7 +56,7 @@ public class PositionStrengthTableTests(ITestOutputHelper output)
     public void Game_tables_replace_the_model_and_keep_form_fitness_and_satisfaction()
     {
         if (!File.Exists(Fixtures.Oldenburg) || !File.Exists(Fixtures.StrengthTables)) return;
-        var s = SaveGameReader.Load(Fixtures.Oldenburg);
+        var s = Fixtures.OldenburgSave.Value!;
         var tables = LoadTables();
         var model = new PlayerEvaluator();
         var live = new PlayerEvaluator { GameTables = tables };

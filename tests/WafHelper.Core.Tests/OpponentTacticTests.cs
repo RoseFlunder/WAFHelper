@@ -7,8 +7,7 @@ namespace WafHelper.Core.Tests;
 /// <summary>Tactic advice against the next opponent (Preussen Dortmund 2) with the own training state from the save.</summary>
 public class OpponentTacticTests(ITestOutputHelper output)
 {
-    private static readonly Lazy<SaveGame?> Save =
-        new(() => File.Exists(Fixtures.Oldenburg) ? SaveGameReader.Load(Fixtures.Oldenburg) : null);
+    private static Lazy<SaveGame?> Save => Fixtures.OldenburgSave;
 
     private static (LineupProposal Own, OpponentAnalysis Match)? Plan()
     {

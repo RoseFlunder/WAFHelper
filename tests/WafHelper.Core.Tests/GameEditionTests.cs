@@ -27,7 +27,7 @@ public class GameEditionTests
     public void Reads_format_version_and_game_date_from_header()
     {
         if (!File.Exists(Fixtures.Oldenburg)) return; // Spielstand nicht vorhanden
-        var save = SaveGameReader.Load(Fixtures.Oldenburg);
+        var save = Fixtures.OldenburgSave.Value!;
         Assert.Same(GameEditions.Waf2024, save.Edition); // fixture is outside the save folder → default release
         Assert.Equal(316, save.FormatVersion);
         Assert.Equal(32141, save.FormatBuild);

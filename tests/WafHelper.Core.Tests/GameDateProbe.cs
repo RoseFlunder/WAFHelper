@@ -18,6 +18,7 @@ public class GameDateProbe(ITestOutputHelper output)
     private static readonly string File_ = Path.Combine(Path.GetTempPath(), "waf_date_probe.txt");
 
     [Fact]
+    [Trait("Category", "Live")] // needs the running game; skip with --filter "Category!=Live"
     public void Probe()
     {
         var mode = Environment.GetEnvironmentVariable("WAF_PROBE");

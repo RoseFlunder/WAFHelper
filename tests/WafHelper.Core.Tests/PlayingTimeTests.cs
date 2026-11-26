@@ -8,8 +8,7 @@ namespace WafHelper.Core.Tests;
 /// <summary>Unhappy players get minutes off the bench instead of dropping out of the matchday squad.</summary>
 public class PlayingTimeTests(ITestOutputHelper output)
 {
-    private static readonly Lazy<SaveGame?> Save =
-        new(() => File.Exists(Fixtures.Oldenburg) ? SaveGameReader.Load(Fixtures.Oldenburg) : null);
+    private static Lazy<SaveGame?> Save => Fixtures.OldenburgSave;
 
     [Fact]
     public void Unhappy_reserve_moves_onto_the_bench()

@@ -32,7 +32,7 @@ public class LineupStrengthTests(ITestOutputHelper output)
     public void Strength_on_position_matches_lineup_screen()
     {
         if (!File.Exists(Fixtures.Oldenburg)) return;
-        var s = SaveGameReader.Load(Fixtures.Oldenburg);
+        var s = Fixtures.OldenburgSave.Value!;
         var ev = new PlayerEvaluator();
         var errors = new List<double>();
         foreach (var (id, pos, game) in Reference)

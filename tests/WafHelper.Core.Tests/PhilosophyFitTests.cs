@@ -16,7 +16,7 @@ public class PhilosophyFitTests(ITestOutputHelper output)
     public void Rates_philosophies_with_the_game_stars()
     {
         if (!File.Exists(Fixtures.Oldenburg)) return;
-        var s = SaveGameReader.Load(Fixtures.Oldenburg);
+        var s = Fixtures.OldenburgSave.Value!;
         var sheet = s.TeamSheets[s.OwnTeam];
         var ev = new PlayerEvaluator();
         var slots = new List<SlotAssignment>();
@@ -44,7 +44,7 @@ public class PhilosophyFitTests(ITestOutputHelper output)
     public void Lane_advantages_rank_like_the_game()
     {
         if (!File.Exists(Fixtures.Oldenburg)) return;
-        var s = SaveGameReader.Load(Fixtures.Oldenburg);
+        var s = Fixtures.OldenburgSave.Value!;
         var sheet = s.TeamSheets[s.OwnTeam];
         var ev = new PlayerEvaluator();
         var slots = new List<SlotAssignment>();

@@ -8,8 +8,7 @@ namespace WafHelper.Core.Tests;
 /// </summary>
 public class FixtureTests
 {
-    private static readonly Lazy<SaveGame?> Save =
-        new(() => File.Exists(Fixtures.Oldenburg) ? SaveGameReader.Load(Fixtures.Oldenburg) : null);
+    private static Lazy<SaveGame?> Save => Fixtures.OldenburgSave;
 
     private const uint Second = 1u << 24;
 

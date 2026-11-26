@@ -33,8 +33,12 @@ dotnet run --project src/WafHelper.App -c Release
 ```
 
 ```powershell
-dotnet test
+dotnet test tests/WafHelper.Core.Tests -c Release --filter "Category!=Live"
 ```
+
+The fast run above takes ~2 s (Debug ~14 s: decoding the save is much slower unoptimised). The fixture save is
+decoded once per run and shared (`Fixtures.OldenburgSave`). Plain `dotnet test` also runs the `Live` tests, which
+read the running game (~10 s) and skip when it is not running.
 
 The test fixture `tests/Fixtures/*.bin` is stored with **Git LFS** (`git lfs install` once per machine).
 Tests skip silently when the fixture is missing.
@@ -46,7 +50,9 @@ Tests skip silently when the fixture is missing.
 
 ## Notes
 
-- Strength formula fitted to in-game values: `Stärke ≈ Stufe − 0.42 + 0.163 × Σ(position weight × skill)` (mean error 0.06).
+- Strength on a position: in live mode the game's own per-position table; otherwise the model
+  `Stärke ≈ 0.93 × Stufe + 0.07 + 0.134 × Σ(position weight × skill) − steps × 0.1 × Stufe` (steps from the main
+  position, weak foot, secondary position = 1; mean error 0.036 against the game's table).
 - Player type is an estimate from the six character traits (16/19 matched the game's symbols).
 - The save game and the game process are only ever read, never modified.
-- Live tests (`LiveGameReaderTests`) run only while the game is running.
+- Live tests (`Category=Live`) run only while the game is running.

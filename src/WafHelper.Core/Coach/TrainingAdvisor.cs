@@ -9,6 +9,12 @@ public sealed record PlayerTrainingPlan(Player Player, Position ForPosition, IRe
 
 public sealed record TeamTrainingFocus(Skill Skill, double Need, string Reason);
 
+public enum GoalVerdict { Unknown, Matches, Acceptable, Switch }
+
+/// <summary>The game's current training goal compared with the recommendation.</summary>
+/// <param name="Suggested">The recommended skill when it differs from the current goal.</param>
+public sealed record GoalCheck(GoalVerdict Verdict, Skill? Suggested, string Text);
+
 /// <summary>
 /// Suggests training goals (guide: up to five goals per player, weaknesses must be removed first, all levels
 /// are learned one after another). Priority = position weight × gain / learning time.
@@ -50,6 +56,35 @@ public static class TrainingAdvisor
         if (p.Condition < 90)
             hints.Add(Loc.F("Hint_Condition", p.Condition));
         return new PlayerTrainingPlan(p, pos, goals, hints);
+    }
+
+    /// <summary>From this progress on, switching the goal is not advised: the game resets the progress to 0.</summary>
+    public const int KeepFromProgress = 50;
+
+    /// <summary>
+    /// The game's current goal against the recommendation: fine when it is the top recommendation (or any of the
+    /// five), otherwise suggest the best one — unless the goal is already far advanced (switching resets progress).
+    /// </summary>
+    public static GoalCheck Check(PlayerTrainingPlan plan, Save.CurrentTrainingGoal? current)
+    {
+        if (current is null) return new GoalCheck(GoalVerdict.Unknown, null, Loc.T("GoalCheck_Unknown"));
+        var best = plan.Goals.FirstOrDefault();
+        var rank = plan.Goals.Select((g, i) => (g, i)).FirstOrDefault(x => x.g.Skill == current.Skill).i + 1;
+        var inPlan = plan.Goals.Any(g => g.Skill == current.Skill);
+        if (best is null || (inPlan && rank == 1))
+            return new GoalCheck(GoalVerdict.Matches, null, Loc.T("GoalCheck_Best"));
+        if (current.Progress >= KeepFromProgress)
+            return new GoalCheck(GoalVerdict.Matches, best.Skill, Loc.F("GoalCheck_Finish", current.Progress, best.Skill.Text()));
+        if (inPlan)
+            return new GoalCheck(GoalVerdict.Acceptable, best.Skill, Loc.F("GoalCheck_Rank", rank, best.Skill.Text()));
+        // not in our top five: fine if it counts fully on the position (just slower to learn), else switch
+        var weight = GuideData.Weight(plan.ForPosition, current.Skill);
+        if (GuideData.SetPieceSkills.Contains(current.Skill))
+            return new GoalCheck(GoalVerdict.Acceptable, best.Skill, Loc.F("GoalCheck_SetPiece", best.Skill.Text()));
+        if (weight >= 0.75)
+            return new GoalCheck(GoalVerdict.Acceptable, best.Skill,
+                Loc.F("GoalCheck_Slow", plan.ForPosition.Text(), weight, best.Skill.Text()));
+        return new GoalCheck(GoalVerdict.Switch, best.Skill, Loc.F("GoalCheck_Switch", plan.ForPosition.Text(), weight, best.Skill.Text()));
     }
 
     /// <summary>Team-wide focus: skills where the starting eleven is weakest, weighted by position.</summary>

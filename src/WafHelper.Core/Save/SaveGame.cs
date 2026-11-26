@@ -36,6 +36,9 @@ public sealed class SaveGame
     /// <summary>Team sheets (expected lineup, squad, tactical profile) of the own team and the next opponents.</summary>
     public IReadOnlyDictionary<uint, TeamSheet> TeamSheets { get; init; } = new Dictionary<uint, TeamSheet>();
 
+    /// <summary>Current training goal of each squad player (the game's training table), by player ID.</summary>
+    public IReadOnlyDictionary<uint, CurrentTrainingGoal> TrainingGoals { get; init; } = new Dictionary<uint, CurrentTrainingGoal>();
+
     /// <summary>Next match on or after <paramref name="today"/>.</summary>
     public Fixture? NextMatch(DateOnly today) => Fixtures.FirstOrDefault(f => f.Date >= today);
 
@@ -123,6 +126,7 @@ public static class SaveGameReader
             OwnTeam = ownTeam,
             Fixtures = fixtures,
             TeamSheets = sheets,
+            TrainingGoals = TrainingTable.Read(data, squadIds.Where(players.ContainsKey).ToList()),
             FirstNames = first,
             LastNames = last,
             NameBlocks = nameBlocks,

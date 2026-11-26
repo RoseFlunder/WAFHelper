@@ -159,6 +159,206 @@ public class StrengthCacheProbe(ITestOutputHelper output)
             File.WriteAllLines(path, rows);
             output.WriteLine($"exported {rows.Count} players -> {path}");
         }
+        else if (mode == "goals")
+        {
+            // WAF_PROBE_GOALS=id:skill:percent,... → relative offsets (from a u32 == id) holding the skill id and the
+            // progress, common to all given players
+            var goals = Environment.GetEnvironmentVariable("WAF_PROBE_GOALS")!.Split(',')
+                .Select(g => g.Split(':')).Select(a => (Id: uint.Parse(a[0]), Skill: int.Parse(a[1]), Pct: int.Parse(a[2]))).ToList();
+            const int win = 1024;
+            var perPlayer = goals.ToDictionary(g => g.Id, _ => new Dictionary<string, int>());
+            var buf = new byte[16 * 1024 * 1024 + 2 * win];
+            foreach (var (b, sz) in m.HeapRegions())
+                for (ulong o = 0; o < sz; o += 16 * 1024 * 1024)
+                {
+                    var n = m.Read(b + o, buf.AsSpan(0, (int)Math.Min((ulong)buf.Length, sz - o)));
+                    for (var i = win; i + win + 8 <= n && i < 16 * 1024 * 1024 + win; i += 4)
+                    {
+                        var id = BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i));
+                        var g = goals.FirstOrDefault(x => x.Id == id);
+                        if (g.Id == 0) continue;
+                        var hits = perPlayer[id];
+                        var shift = int.Parse(Environment.GetEnvironmentVariable("WAF_PROBE_SKILLSHIFT") ?? "0");
+                        g = (g.Id, g.Skill + shift, g.Pct);
+                        for (var r = -win; r < win; r++)
+                        {
+                            var at = i + r;
+                            if (buf[at] == g.Skill && (r & 3) == 0 && BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(at)) == g.Skill) Count(hits, $"skill u32 {r:+0;-0}");
+                            else if (buf[at] == g.Skill) Count(hits, $"skill u8 {r:+0;-0}");
+                            if ((r & 3) == 0)
+                            {
+                                var f = BinaryPrimitives.ReadSingleLittleEndian(buf.AsSpan(at));
+                                if (f >= g.Pct && f < g.Pct + 1) Count(hits, $"pct float {r:+0;-0}");
+                                if (f >= g.Pct / 100f && f < (g.Pct + 1) / 100f) Count(hits, $"pct float01 {r:+0;-0}");
+                                if (BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(at)) == g.Pct) Count(hits, $"pct u32 {r:+0;-0}");
+                            }
+                            if (buf[at] == g.Pct) Count(hits, $"pct u8 {r:+0;-0}");
+                            {
+                            }
+                            if ((r & 7) == 0)
+                            {
+                                var d = BinaryPrimitives.ReadDoubleLittleEndian(buf.AsSpan(at));
+                                if (d >= g.Pct && d < g.Pct + 1) Count(hits, $"pct double {r:+0;-0}");
+                                if (d >= g.Pct / 100.0 && d < (g.Pct + 1) / 100.0) Count(hits, $"pct double01 {r:+0;-0}");
+                            }
+                        }
+                    }
+                }
+            static void Count(Dictionary<string, int> d, string k) => d[k] = d.GetValueOrDefault(k) + 1;
+            var common = perPlayer.Values.Select(d => d.Keys.ToHashSet()).Aggregate((a, c) => { a.IntersectWith(c); return a; });
+            foreach (var k in common.OrderBy(k => k.StartsWith("pct") ? 0 : 1).ThenBy(k => k))
+                output.WriteLine($"COMMON {k}: " + string.Join(" ", goals.Select(g => $"{g.Id}×{perPlayer[g.Id][k]}")));
+        }
+        else if (mode is "gsnap" or "gcmp")
+        {
+            // gsnap WAF_PROBE_ID=<player> WAF_PROBE_V=<skill now>: bytes == skill within ±4 KB of every u32 == id, plus every
+            // aligned u32 == skill in the heap. gcmp WAF_PROBE_V=<new skill>: which of them changed to the new skill.
+            var file = Path.Combine(Path.GetTempPath(), "waf_goal_probe.bin");
+            var value = int.Parse(Environment.GetEnvironmentVariable("WAF_PROBE_V")!);
+            if (mode == "gsnap")
+            {
+                var id = uint.Parse(Environment.GetEnvironmentVariable("WAF_PROBE_ID")!);
+                var near = new HashSet<ulong>();
+                var u32s = new List<ulong>();
+                const int win = 4096;
+                var buf = new byte[16 * 1024 * 1024 + 2 * win];
+                foreach (var (b, sz) in m.HeapRegions())
+                    for (ulong o = 0; o < sz; o += 16 * 1024 * 1024)
+                    {
+                        var n = m.Read(b + o, buf.AsSpan(0, (int)Math.Min((ulong)buf.Length, sz - o)));
+                        var end = Math.Min(n, 16 * 1024 * 1024);
+                        for (var i = 0; i + 4 <= end; i += 4)
+                        {
+                            var u = BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i));
+                            if (u == value) u32s.Add(b + o + (ulong)i);
+                            if (u != id) continue;
+                            for (var r = Math.Max(0, i - win); r < Math.Min(n, i + win); r++)
+                                if (buf[r] == value) near.Add(b + o + (ulong)r);
+                        }
+                    }
+                using var w = new BinaryWriter(File.Create(file));
+                w.Write(near.Count); foreach (var a in near) w.Write(a);
+                w.Write(u32s.Count); foreach (var a in u32s) w.Write(a);
+                output.WriteLine($"GSNAP near-id bytes {near.Count}, aligned u32 {u32s.Count} -> {file}");
+            }
+            else
+            {
+                using var rd = new BinaryReader(File.OpenRead(file));
+                var near = Enumerable.Range(0, rd.ReadInt32()).Select(_ => rd.ReadUInt64()).ToList();
+                var u32s = Enumerable.Range(0, rd.ReadInt32()).Select(_ => rd.ReadUInt64()).ToList();
+                var one = new byte[4];
+                foreach (var a in near)
+                    if (m.Read(a, one.AsSpan(0, 1)) == 1 && one[0] == value) output.WriteLine($"GCMP near-id byte {a:X} now {value}");
+                foreach (var a in u32s)
+                    if (m.Read(a, one) == 4 && BinaryPrimitives.ReadUInt32LittleEndian(one) == value) output.WriteLine($"GCMP u32 {a:X} now {value}");
+                output.WriteLine($"GCMP checked {near.Count} + {u32s.Count}");
+            }
+        }
+        else if (mode == "goalpairs")
+        {
+            // (skill offset, progress offset) pairs inside one structure around a u32 == id, common to all players
+            var goals = Environment.GetEnvironmentVariable("WAF_PROBE_GOALS")!.Split(',')
+                .Select(g => g.Split(':')).Select(a => (Id: uint.Parse(a[0]), Skill: int.Parse(a[1]), Pct: int.Parse(a[2]))).ToList();
+            const int win = 768;
+            var pairs = goals.ToDictionary(g => g.Id, _ => new HashSet<string>());
+            var buf = new byte[16 * 1024 * 1024 + 2 * win];
+            foreach (var (b, sz) in m.HeapRegions())
+                for (ulong o = 0; o < sz; o += 16 * 1024 * 1024)
+                {
+                    var n = m.Read(b + o, buf.AsSpan(0, (int)Math.Min((ulong)buf.Length, sz - o)));
+                    for (var i = win; i + win + 8 <= n && i < 16 * 1024 * 1024 + win; i += 4)
+                    {
+                        var id = BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i));
+                        var g = goals.FirstOrDefault(x => x.Id == id);
+                        if (g.Id == 0) continue;
+                        var skills = new List<string>();
+                        var pcts = new List<string>();
+                        for (var r = -win; r < win; r++)
+                        {
+                            var at = i + r;
+                            foreach (var sk in new[] { g.Skill, g.Skill - 1 })
+                                if (buf[at] == sk) skills.Add($"s{(sk == g.Skill ? "" : "-1")}@{r}");
+                            if (buf[at] == g.Pct) pcts.Add($"u8@{r}");
+                            if ((r & 3) == 0)
+                            {
+                                var f = BinaryPrimitives.ReadSingleLittleEndian(buf.AsSpan(at));
+                                if (f >= g.Pct && f < g.Pct + 1) pcts.Add($"f@{r}");
+                                if (f >= g.Pct / 100f && f < (g.Pct + 1) / 100f) pcts.Add($"f01@{r}");
+                            }
+                            if ((r & 7) == 0)
+                            {
+                                var d = BinaryPrimitives.ReadDoubleLittleEndian(buf.AsSpan(at));
+                                if (d >= g.Pct && d < g.Pct + 1) pcts.Add($"d@{r}");
+                                if (d >= g.Pct / 100.0 && d < (g.Pct + 1) / 100.0) pcts.Add($"d01@{r}");
+                            }
+                        }
+                        foreach (var sk in skills) foreach (var pc in pcts) pairs[id].Add($"{sk} {pc}");
+                    }
+                }
+            var common = pairs.Values.Aggregate((a, c) => { var x = new HashSet<string>(a); x.IntersectWith(c); return x; });
+            output.WriteLine($"PAIRS common {common.Count}");
+            foreach (var k in common.OrderBy(k => k).Take(50)) output.WriteLine($"PAIR {k}");
+        }
+        else if (mode == "goalbits")
+        {
+            // bit fields in the live player record (and the bytes after it) equal to skill / percent for every player
+            var goals = Environment.GetEnvironmentVariable("WAF_PROBE_GOALS")!.Split(',')
+                .Select(g => g.Split(':')).Select(a => (Id: uint.Parse(a[0]), Skill: int.Parse(a[1]), Pct: int.Parse(a[2]))).ToList();
+            const int len = 1024;
+            var recs = new Dictionary<uint, byte[]>();
+            foreach (var g in goals)
+                if (reader.RecordAddress(g.Id) is { } a) { var r = new byte[len]; m.Read(a, r); recs[g.Id] = r; }
+            output.WriteLine($"records: {recs.Count}/{goals.Count}");
+            static int Bits(byte[] r, int bit, int w)
+            {
+                var v = 0;
+                for (var k = 0; k < w; k++) if ((r[(bit + k) >> 3] >> ((bit + k) & 7) & 1) != 0) v |= 1 << k;
+                return v;
+            }
+            foreach (var (what, width, pick) in new (string, int, Func<(uint Id, int Skill, int Pct), int>)[]
+                     { ("skill", 6, g => g.Skill), ("skill", 8, g => g.Skill), ("pct", 7, g => g.Pct), ("pct", 10, g => g.Pct * 10), ("pct", 16, g => g.Pct) })
+                for (var bit = 0; bit + width < len * 8; bit++)
+                    if (goals.All(g => recs.TryGetValue(g.Id, out var r) && Bits(r, bit, width) == pick(g)))
+                        output.WriteLine($"BITS {what} w{width} at byte {bit / 8}+{bit % 8}");
+            foreach (var (id, r) in recs)
+                output.WriteLine($"REC {id} 340..420: {Convert.ToHexString(r, 340, 80)}");
+        }
+        else if (mode == "goaldump")
+        {
+            // structures where u32 at +WAF_PROBE_PCTOFF == percent: small u32 values from -64 to +512
+            var goals = Environment.GetEnvironmentVariable("WAF_PROBE_GOALS")!.Split(',')
+                .Select(g => g.Split(':')).Select(a => (Id: uint.Parse(a[0]), Skill: int.Parse(a[1]), Pct: int.Parse(a[2]))).ToList();
+            var pctOff = int.Parse(Environment.GetEnvironmentVariable("WAF_PROBE_PCTOFF") ?? "296");
+            var buf = new byte[16 * 1024 * 1024 + 2048];
+            foreach (var (b, sz) in m.HeapRegions())
+                for (ulong o = 0; o < sz; o += 16 * 1024 * 1024)
+                {
+                    var n = m.Read(b + o, buf.AsSpan(0, (int)Math.Min((ulong)buf.Length, sz - o)));
+                    for (var i = 64; i + 1024 <= n && i < 16 * 1024 * 1024; i += 4)
+                    {
+                        var id = BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i));
+                        var g = goals.FirstOrDefault(x => x.Id == id);
+                        if (g.Id == 0 || BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i + pctOff)) != g.Pct) continue;
+                        var cells = Enumerable.Range(-16, 144).Select(k => (Off: k * 4, V: BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i + k * 4))))
+                            .Where(x => x.V is > 0 and <= 120).Select(x => $"{x.Off}:{x.V}{(x.V == g.Skill ? "*" : "")}");
+                        output.WriteLine($"GOAL {id} @{b + o + (ulong)i:X} | {string.Join(" ", cells)}");
+                    }
+                }
+        }
+        else if (mode == "dumpat")
+        {
+            // WAF_PROBE_ADDR=<hex> WAF_PROBE_SPAN=<bytes>: u8 rows of 32 bytes around an address, IDs marked
+            var addr = Convert.ToUInt64(Environment.GetEnvironmentVariable("WAF_PROBE_ADDR"), 16);
+            var span = int.Parse(Environment.GetEnvironmentVariable("WAF_PROBE_SPAN") ?? "512");
+            var buf = new byte[2 * span];
+            m.Read(addr - (ulong)span, buf);
+            for (var row = 0; row < buf.Length; row += 32)
+            {
+                var ids = Enumerable.Range(0, 8).Select(k => BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(row + k * 4)))
+                    .Where(u => save.Players.ContainsKey(u) && u > 1000).Select(u => $"{u}={save.Players[u].LastName}");
+                output.WriteLine($"DUMP {row - span:+0000;-0000} {Convert.ToHexString(buf, row, 32)} {string.Join(" ", ids)}");
+            }
+        }
         else if (mode == "head")
         {
             var addr = Convert.ToUInt64(Environment.GetEnvironmentVariable("WAF_PROBE_ADDR"), 16);

@@ -14,7 +14,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Aktuelle Trainingsziele** der Spieler lesen und mit den Empfehlungen vergleichen (M4).
+1. **Angemessenes Gehalt je Spieler** (M5) – Spanne, die beide Seiten akzeptieren (Wunsch: zu wenig geboten → verärgert, Forderung erfüllt → „stark überbezahlt“).
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Duelle nach Fähigkeiten** (M3) für die gegnerabhängige Aufstellung.
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -70,7 +70,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 ## M4 · Taktik & Training ausbauen
 
 - [x] ~~Taktik-/Typen-Panel auch für die **aktuelle Aufstellung im Spiel**~~ – Umschalter oben im Tab „Taktik“ (nur im Live-Modus): Philosophie, Einstellungen, Flügelspiel, Spielertypen und Aufgaben für die Elf im Spiel. Aufstellung im Spiel als `InGameLineup` in Core (getestet mit der gespeicherten Aufstellung).
-- [ ] **Aktuelle Trainingsziele** der Spieler aus dem Datensatz lesen und mit den Empfehlungen vergleichen.
+- [x] ~~**Aktuelle Trainingsziele** lesen und mit den Empfehlungen vergleichen~~ – Trainingstabelle im Spielstand und live (aktuelles Ziel + Fortschritt); Spielerprofil zeigt „Im Spiel: … · n %“ mit Bewertung, Tab „Training“ eine Übersicht aller Spieler (Wechselkandidaten zuerst). Ab 50 % Fortschritt: erst abschließen (Wechsel setzt auf 0).
+- [ ] Nachfolgende Trainingsziele (2–5) und „Lernt Position“-Fortschritt finden.
 - [ ] **Wochentrainingsplan** vorschlagen (Belastung vs. Frische/Kondition, Taktiktraining, Spieltag-Rhythmus).
 - [x] ~~**Standards/Aufgaben** vorschlagen~~ – `TaskAdvisor`, Tab „Taktik“ → „Aufgaben verteilen“: Kapitän, Abwehrchef, Elfmeter, Freistöße/Ecken links und rechts (Fuß, der zum Tor dreht), Einwürfe, Feldspieler ins Tor; mit Begründung und Alternative. Heuristik – der Guide nennt keine Regeln.
 - [ ] Aufgaben im Spiel aus dem Spielstand/Speicher lesen und mit dem Vorschlag vergleichen.

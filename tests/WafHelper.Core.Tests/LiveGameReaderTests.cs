@@ -68,6 +68,12 @@ public class LiveGameReaderTests(ITestOutputHelper output)
             output.WriteLine($"Standort {byId[id].LastName,-16} {spots[i]} -> {pos,-3} ideal {t[pos]:0.00} aktuell {t.Current:0.00} Verlust {t[pos] - t.Current:+0.00;-0.00}");
         }
 
+        var goals = first.TrainingGoals ?? new Dictionary<uint, Save.CurrentTrainingGoal>();
+        output.WriteLine($"Trainingsziele: {goals.Count} Spieler");
+        foreach (var (id, g) in goals)
+            output.WriteLine($"  Ziel {byId.GetValueOrDefault(id)?.ShortName ?? id.ToString(),-24} {g.Skill.Text(),-18} {g.Progress,3} %  ({g.Date:dd.MM.yyyy})");
+        Assert.True(goals.Count >= 11, "training table not found in RAM");
+
         var entry = new byte[LiveGameReader.StrengthSize];
         foreach (var (id, addrs) in reader.StrengthCandidates.Where(kv => kv.Value.Count > 1))
         {

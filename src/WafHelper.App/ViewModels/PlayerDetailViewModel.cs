@@ -8,7 +8,7 @@ namespace WafHelper.App.ViewModels;
 /// <summary>Details of the selected player (Spieler tab).</summary>
 public sealed class PlayerDetailViewModel
 {
-    public PlayerDetailViewModel(Player p, PlayerEvaluator evaluator, DateOnly today)
+    public PlayerDetailViewModel(Player p, PlayerEvaluator evaluator, DateOnly today, Core.Save.CurrentTrainingGoal? gameGoal = null)
     {
         Player = p;
         var type = PlayerTypeEstimator.Estimate(p);
@@ -54,14 +54,27 @@ public sealed class PlayerDetailViewModel
             .ToList();
 
         var plan = TrainingAdvisor.ForPlayer(p, today: today);
-        Training = plan.Goals
+        var recommended = plan.Goals
             .Select((g, i) => new TrainingLineViewModel($"{i + 1}. {g.Skill.Text()} {Names.SkillLevel(g.Current)} → {Names.SkillLevel(g.Target)}",
-                g.Reason, g.Current < 0 ? Palette.Bad : Palette.Good))
-            .ToList();
+                g.Reason, g.Current < 0 ? Palette.Bad : Palette.Good));
+        // the goal currently set in the game first, with the verdict
+        Training = gameGoal is null
+            ? recommended.ToList()
+            : [GoalLine(p, gameGoal, TrainingAdvisor.Check(plan, gameGoal)), .. recommended];
         Hints = p.IsInjured(today)
             ? [Loc.F("Inj_Tip", p.InjuredUntil, p.InjuryDaysLeft(today)), .. plan.Hints]
             : plan.Hints;
     }
+
+    /// <summary>"Im Spiel: Kreativität · 82 %" with the comparison against our recommendation, coloured by verdict.</summary>
+    public static TrainingLineViewModel GoalLine(Player p, Core.Save.CurrentTrainingGoal goal, GoalCheck check) =>
+        new(Loc.F("Goal_InGame", goal.Skill.Text(), goal.Progress), check.Text, check.Verdict switch
+        {
+            GoalVerdict.Matches => Palette.Good,
+            GoalVerdict.Acceptable => Palette.Ok,
+            GoalVerdict.Switch => Palette.Bad,
+            _ => Palette.Neutral,
+        });
 
     public Player Player { get; }
     public string Header { get; }

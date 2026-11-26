@@ -413,6 +413,11 @@
               <StackPanel Margin="6">
                 <TextBlock Classes="h2" Text="{l:Tr Ui_TeamFocus}" />
                 <ItemsControl ItemsSource="{Binding TeamTraining}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                <StackPanel IsVisible="{Binding HasGoalsInGame}">
+                  <TextBlock Classes="h2" Text="{l:Tr Ui_GoalsInGame}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Ui_GoalsInGameHint}" TextWrapping="Wrap" FontSize="12" />
+                  <ItemsControl ItemsSource="{Binding GoalsInGame}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                </StackPanel>
                 <TextBlock Classes="h2" Text="{l:Tr Ui_TrainingGoals}" />
                 <TextBlock Classes="muted" Text="{l:Tr Ui_SelectPlayer}" IsVisible="{Binding !HasSelectedPlayer}" TextWrapping="Wrap" />
                 <StackPanel IsVisible="{Binding HasSelectedPlayer}">

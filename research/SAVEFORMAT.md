@@ -74,7 +74,7 @@ Not stored in the player record: shirt number, appearances/goals (season stats),
 (computed: level ± skills/position, + satisfaction bonus). Skill 14 (`SKILL_GK_PENALTYTAKING`) shows up on some
 field players — enum/slot mapping for 14/15 still to double-check against the in-game icons.
 
-**Still unknown:** Biss (hunger), injury status/type, suspensions, contract, training goals, player type
+**Still unknown:** Biss (hunger), injury status/type, suspensions, contract, following training goals (2–5), player type
 (Anführer/Künstler/…, derived in-game from character + skills), shirt number.
 
 ### Enums (from `Editor.exe`)
@@ -156,6 +156,29 @@ What the tables show (model in `PlayerEvaluator` / `PositionSteps`, mean error 0
   in-game lineup at the current-spot value and notes players losing ≥ 0.1; the ideal coordinates themselves are unknown.
 * No such table in `waf2024.exe` as data (searched byte/int/float/double matrices with a 1.0/100 diagonal).
 
+## Training goals (training table)
+
+Found 26.11.2026 by changing Božić's current goal in the running game from Kreativität (23) to Ausdauer (6) and
+looking for the one byte near his ID that followed (`StrengthCacheProbe` modes `gsnap` / `gcmp`). The table holds
+one **16-byte entry per player of the own club**, sorted by player ID (fixture ≈ raw offset 0x12AC_660D, not
+4-byte aligned; in RAM 16-byte aligned):
+
+| Offset | Content |
+|---|---|
+| +0 | u32 player ID |
+| +4 | u32 Julian day (last training update, 05.09.2027 in the fixture) |
+| +8 | u8 progress before the last update |
+| +9 | u8 **progress % of the current goal** (what the profile shows; Ilić 15 / 16 → game 16 %) |
+| +10 | u8 **current goal** (skill enum) |
+| +11, +12 | u8 unknown (often equal, 0–99) |
+| +13 | u8 skill – equals +10, but still showed the old goal right after a change (follows on the next update) |
+| +14 | 0 |
+
+Verified against the profiles of Božić (Kreativität 82 %), Ilić (Kurze Pässe 16 %), Sinn (Ausdauer 49 %) and Vukić
+(Freistöße 90 %); all 24 squad players have an entry. **Changing the goal resets the progress to 0** (Božić 82 → 0).
+The following goals 2–5 and the "Lernt Position" progress are not in it. Readers: `TrainingTable` (save: the 64 KB
+window with the most squad entries; 37 ms in Release) and `LiveGameReader` (same rule over the RAM candidates;
+stale copies with old dates exist).
 ## Current game date
 
 **Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts

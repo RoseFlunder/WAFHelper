@@ -28,7 +28,9 @@ public sealed record LiveSnapshot(
     /// The game's per-position strength of the players it currently keeps for the lineup screen (own team and next
     /// opponent), by player ID. Empty until the lineup screen has been opened in the game.
     /// </summary>
-    IReadOnlyDictionary<uint, PositionStrengthTable>? StrengthTables = null)
+    IReadOnlyDictionary<uint, PositionStrengthTable>? StrengthTables = null,
+    /// <summary>Current training goal of each squad player from the game's training table, by player ID.</summary>
+    IReadOnlyDictionary<uint, CurrentTrainingGoal>? TrainingGoals = null)
 {
     public IReadOnlyList<uint> StartingEleven => LineupOrder.Take(11).ToList();
     public IReadOnlyList<uint> Bench => LineupOrder.Skip(11).Take(9).ToList();
@@ -62,6 +64,7 @@ public sealed class LiveGameReader : IDisposable
     private readonly ProcessMemory _memory;
     private readonly Dictionary<uint, ulong> _recordAddress = new();
     private readonly Dictionary<uint, ulong> _strengthAddress = new();
+    private readonly Dictionary<uint, ulong> _trainingAddress = new();
     /// <summary>Last table seen per player, with the player data it depends on (kept after the game frees it).</summary>
     private readonly Dictionary<uint, (string Fingerprint, PositionStrengthTable Table)> _lastTables = new();
     private DateTime _strengthScanAt;
@@ -93,6 +96,9 @@ public sealed class LiveGameReader : IDisposable
     internal ulong LineupAddress => _elevenAddress;
 
     internal ProcessMemory Memory => _memory;
+
+    /// <summary>Address of a player's live record from the last scan (research probes).</summary>
+    internal ulong? RecordAddress(uint id) => _recordAddress.TryGetValue(id, out var a) ? a : null;
 
     /// <summary>Most copies of one player's strength-cache entry seen in the last full scan (diagnostics).</summary>
     internal int StrengthCopies { get; private set; }
@@ -156,7 +162,18 @@ public sealed class LiveGameReader : IDisposable
             squad.Add(RecordLayout.Decode(rec, save.FirstNames, save.LastNames));
         }
         return new LiveSnapshot(squad, lineup, DateTime.Now, sw.Elapsed, full, ReadStarterPositions(),
-            exactDate ?? _gameDate, exactDate is not null, MergeWithLastTables(strengths, squad, save));
+            exactDate ?? _gameDate, exactDate is not null, MergeWithLastTables(strengths, squad, save), ReadTrainingGoals());
+    }
+
+    /// <summary>Re-reads the cached training-table entries (current goal and progress of each squad player).</summary>
+    private Dictionary<uint, CurrentTrainingGoal> ReadTrainingGoals()
+    {
+        var result = new Dictionary<uint, CurrentTrainingGoal>();
+        var buf = new byte[TrainingTable.EntrySize];
+        foreach (var (id, addr) in _trainingAddress)
+            if (_memory.Read(addr, buf) == buf.Length && TrainingTable.Decode(buf, id) is { } goal)
+                result[id] = goal;
+        return result;
     }
 
     /// <summary>What the game's table of a player depends on: level, positions, foot and skills.</summary>
@@ -384,6 +401,8 @@ public sealed class LiveGameReader : IDisposable
         var saveSquad = save.Squad.Select(p => p.Id).ToHashSet();
         var strengthIndex = new StrengthIndex(save);
         var strengthCandidates = new Dictionary<uint, List<ulong>>();
+        var trainingCandidates = new Dictionary<uint, List<ulong>>();
+        _trainingAddress.Clear();
         var goalkeepers = save.Players.Values.Where(p => p.MainPosition == Position.TW).Select(p => p.Id).ToHashSet();
 
         var lists = new List<(ulong Address, uint[] Ids)>();
@@ -399,6 +418,7 @@ public sealed class LiveGameReader : IDisposable
                    Lists: new List<(ulong, uint[])>(),
                    Records: new Dictionary<uint, List<ulong>>(),
                    Strengths: new Dictionary<uint, List<ulong>>(),
+                   Training: new Dictionary<uint, List<ulong>>(),
                    Dates: new GameDateEstimator()),
             (region, _, local) =>
             {
@@ -409,7 +429,7 @@ public sealed class LiveGameReader : IDisposable
                     if (n < 8) continue;
                     var scanEnd = (int)Math.Min((ulong)n, (ulong)Chunk); // the overlap is only look-ahead
                     Scan(local.Buffer.AsSpan(0, n), scanEnd, region.Base + offset, ids, save, local.Lists, local.Records,
-                        strengthIndex, local.Strengths);
+                        strengthIndex, local.Strengths, local.Training);
                     local.Dates.AddWords(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(local.Buffer.AsSpan(0, scanEnd & ~3)));
                 }
                 return local;
@@ -426,6 +446,11 @@ public sealed class LiveGameReader : IDisposable
                         if (!recordCandidates.TryGetValue(id, out var all)) recordCandidates[id] = all = [];
                         all.AddRange(addrs);
                     }
+                    foreach (var (id, addrs) in local.Training)
+                    {
+                        if (!trainingCandidates.TryGetValue(id, out var all)) trainingCandidates[id] = all = [];
+                        all.AddRange(addrs);
+                    }
                     foreach (var (id, addrs) in local.Strengths)
                     {
                         if (!strengthCandidates.TryGetValue(id, out var all)) strengthCandidates[id] = all = [];
@@ -440,6 +465,16 @@ public sealed class LiveGameReader : IDisposable
             _strengthAddress[id] = addrs.Min();
         StrengthCopies = strengthCandidates.Count == 0 ? 0 : strengthCandidates.Values.Max(a => a.Count);
         StrengthCandidates = strengthCandidates;
+        // the real table holds the whole squad in one block; stale copies and false hits are scattered
+        var allTraining = trainingCandidates.SelectMany(kv => kv.Value.Select(a => (Id: kv.Key, Addr: a))).OrderBy(x => x.Addr).ToList();
+        if (allTraining.Count > 0)
+        {
+            const ulong window = 64 * 1024;
+            var start = allTraining.Select(x => x.Addr)
+                .MaxBy(s => allTraining.Where(y => y.Addr >= s && y.Addr < s + window).Select(y => y.Id).Distinct().Count());
+            foreach (var g in allTraining.Where(x => x.Addr >= start && x.Addr < start + window).GroupBy(x => x.Id))
+                _trainingAddress[g.Key] = g.Min(x => x.Addr);
+        }
 
         // the live lineup: a run of exactly 11 (goalkeeper first) followed closely by the bench run
         var byAddress = lists.OrderBy(l => l.Address).ToList();
@@ -473,7 +508,7 @@ public sealed class LiveGameReader : IDisposable
     /// </summary>
     private static void Scan(ReadOnlySpan<byte> bytes, int scanEnd, ulong baseAddress, IdTable ids, SaveGame save,
         List<(ulong, uint[])> lists, Dictionary<uint, List<ulong>> records,
-        StrengthIndex strengthIndex, Dictionary<uint, List<ulong>> strengths)
+        StrengthIndex strengthIndex, Dictionary<uint, List<ulong>> strengths, Dictionary<uint, List<ulong>> training)
     {
         var words = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(bytes);
         var endWord = scanEnd / 4;
@@ -494,6 +529,15 @@ public sealed class LiveGameReader : IDisposable
             }
 
             if (!ids.IsPlausible(v)) continue;
+
+            // training-table entry of a squad player: u32 id followed by a Julian day (16-byte aligned in RAM)
+            if ((i & 3) == 0 && i + 4 <= words.Length && words[i + 1] is >= 0x253B40 and <= 0x25C4D8
+                && TrainingTable.Decode(bytes.Slice(i * 4, TrainingTable.EntrySize), v) is not null)
+            {
+                if (!training.TryGetValue(v, out var tl)) training[v] = tl = [];
+                tl.Add(baseAddress + (ulong)(i * 4));
+                continue;
+            }
 
             // record: u64 id (upper half 0) at 8-byte alignment
             if ((i & 1) == 0 && i + recordWords < words.Length && words[i + 1] == 0)

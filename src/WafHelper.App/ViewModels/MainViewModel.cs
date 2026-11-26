@@ -334,6 +334,10 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         else HasSelectedPlayer = false;
     }
 
+    /// <summary>Training goals set in the game: live when available, otherwise from the save.</summary>
+    private IReadOnlyDictionary<uint, CurrentTrainingGoal> CurrentTrainingGoals =>
+        _snapshot?.TrainingGoals is { Count: > 0 } live ? live : _save?.TrainingGoals ?? new Dictionary<uint, CurrentTrainingGoal>();
+
     /// <summary>Live values from the running game when available, otherwise the save game.</summary>
     private IReadOnlyList<Player> CurrentSquad =>
         _snapshot is { Squad.Count: > 0 } snap ? snap.Squad : _save?.Squad ?? [];
@@ -416,7 +420,24 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         TeamTraining.Clear();
         foreach (var f in TrainingAdvisor.TeamFocus(proposal))
             TeamTraining.Add(new TrainingLineViewModel(f.Skill.Text(), f.Reason, Palette.Ok));
+
+        // goals set in the game vs. our recommendation, players to switch first
+        GoalsInGame.Clear();
+        var goals = CurrentTrainingGoals;
+        var today = GameDate ?? DateOnly.FromDateTime(DateTime.Today);
+        foreach (var (p, goal, check) in CurrentSquad.Where(p => goals.ContainsKey(p.Id))
+                     .Select(p => (p, goal: goals[p.Id], check: TrainingAdvisor.Check(TrainingAdvisor.ForPlayer(p, today: today), goals[p.Id])))
+                     .OrderByDescending(x => x.check.Verdict).ThenBy(x => x.p.MainPosition))
+        {
+            var line = PlayerDetailViewModel.GoalLine(p, goal, check);
+            GoalsInGame.Add(new TrainingLineViewModel($"{p.ShortName} · {line.Title}", line.Detail, line.Brush));
+        }
+        HasGoalsInGame = GoalsInGame.Count > 0;
     }
+
+    /// <summary>Every squad player's training goal in the game, compared with the recommendation.</summary>
+    public ObservableCollection<TrainingLineViewModel> GoalsInGame { get; } = [];
+    [ObservableProperty] public partial bool HasGoalsInGame { get; set; }
 
     private LineupProposal? _shownProposal, _shownInGame;
 
@@ -496,7 +517,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private void SelectPlayer(Player p)
     {
-        SelectedPlayer = new PlayerDetailViewModel(p, _evaluator, DateOnly.FromDateTime(DateTime.Today));
+        SelectedPlayer = new PlayerDetailViewModel(p, _evaluator, DateOnly.FromDateTime(DateTime.Today),
+            CurrentTrainingGoals.GetValueOrDefault(p.Id));
         HasSelectedPlayer = true;
         SelectedTab = 2;
     }
@@ -588,6 +610,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
                             string.Join(';', snap.Squad.Select(p => $"{p.Id}:{p.Level}:{p.Form}:{p.Condition}:{p.Freshness}")) + "|" +
                             // moving a player on the pitch changes only his coordinates (and his current-spot value)
                             string.Join(';', snap.StarterPositions ?? []) + "|" +
+                            string.Join(';', (snap.TrainingGoals ?? new Dictionary<uint, CurrentTrainingGoal>())
+                                .OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}:{(int)kv.Value.Skill}:{kv.Value.Progress}")) + "|" +
                             string.Join(';', (snap.StrengthTables ?? new Dictionary<uint, PositionStrengthTable>())
                                 .OrderBy(kv => kv.Key).Select(kv => kv.Value.Current.ToString("0.00", CultureInfo.InvariantCulture))) + "|" +
                             string.Join(';', (snap.StrengthTables ?? new Dictionary<uint, PositionStrengthTable>())

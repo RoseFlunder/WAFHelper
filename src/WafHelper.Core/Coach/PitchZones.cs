@@ -25,8 +25,8 @@ public static class PitchZones
         {
             if (wideLeft) return Position.LM;
             if (wideRight) return Position.RM;
-            // the game shows central players at depth 700 as HS, at 665 still as OM
-            if (depth >= 680) return Position.HS;
+            // the game shows central players at depth 700 as HS, at 691 still as OM (Ilić, strength cache 26.11.2026)
+            if (depth >= 695) return Position.HS;
             return depth switch
             {
                 < 460 => Position.DM,

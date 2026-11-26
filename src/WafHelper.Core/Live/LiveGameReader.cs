@@ -23,7 +23,12 @@ public sealed record LiveSnapshot(
     /// <summary>Current in-game date: read from the game's global variable, or estimated as a fallback.</summary>
     DateOnly? GameDate = null,
     /// <summary>True when <see cref="GameDate"/> was read directly (not estimated).</summary>
-    bool GameDateExact = false)
+    bool GameDateExact = false,
+    /// <summary>
+    /// The game's per-position strength of the players it currently keeps for the lineup screen (own team and next
+    /// opponent), by player ID. Empty until the lineup screen has been opened in the game.
+    /// </summary>
+    IReadOnlyDictionary<uint, PositionStrengthTable>? StrengthTables = null)
 {
     public IReadOnlyList<uint> StartingEleven => LineupOrder.Take(11).ToList();
     public IReadOnlyList<uint> Bench => LineupOrder.Skip(11).Take(9).ToList();
@@ -44,14 +49,27 @@ public sealed record LiveSnapshot(
 public sealed class LiveGameReader : IDisposable
 {
     private const int Chunk = 16 * 1024 * 1024;
-    private const int Overlap = RecordLayout.SaveRecordSize + 64;
+    private static readonly int Overlap = Math.Max(RecordLayout.SaveRecordSize, StrengthSize) + 64;
     private const int MinRun = 9, MaxSquad = 40, StartingEleven = 11;
     /// <summary>Bench run starts this many bytes after the end of the starting eleven at most.</summary>
     private const ulong MaxBenchGap = 0x400;
 
 
+    // strength cache (SAVEFORMAT.md "Strength cache"): offsets from the u64 player ID
+    internal const int StrengthCurrentOffset = 248, StrengthMainOffset = 256, StrengthTableOffset = 384;
+    internal const int StrengthSize = StrengthTableOffset + 14 * 8;
+
     private readonly ProcessMemory _memory;
     private readonly Dictionary<uint, ulong> _recordAddress = new();
+    private readonly Dictionary<uint, ulong> _strengthAddress = new();
+    /// <summary>Last table seen per player, with the player data it depends on (kept after the game frees it).</summary>
+    private readonly Dictionary<uint, (string Fingerprint, PositionStrengthTable Table)> _lastTables = new();
+    private DateTime _strengthScanAt;
+    /// <summary>
+    /// The game builds the strength cache when the lineup screen opens and frees it when the screen closes. While
+    /// fewer than 11 entries are live, a full scan looks for them again this often.
+    /// </summary>
+    public TimeSpan StrengthRescan { get; set; } = TimeSpan.FromSeconds(60);
     private ulong _elevenAddress;
     private ulong _benchAddress;
     private DateOnly? _gameDate;      // estimated during the last full scan
@@ -75,12 +93,20 @@ public sealed class LiveGameReader : IDisposable
     internal ulong LineupAddress => _elevenAddress;
 
     internal ProcessMemory Memory => _memory;
+
+    /// <summary>Most copies of one player's strength-cache entry seen in the last full scan (diagnostics).</summary>
+    internal int StrengthCopies { get; private set; }
+
+    /// <summary>All strength-cache addresses per player from the last full scan (diagnostics).</summary>
+    internal IReadOnlyDictionary<uint, List<ulong>> StrengthCandidates { get; private set; } = new Dictionary<uint, List<ulong>>();
     public bool HasExited => _memory.HasExited;
 
     /// <summary>Forgets all cached addresses; the next <see cref="Read"/> does a full heap scan.</summary>
     public void Invalidate()
     {
         _recordAddress.Clear();
+        _strengthAddress.Clear();
+        _lastTables.Clear();
         _elevenAddress = _benchAddress = 0;
     }
 
@@ -111,6 +137,14 @@ public sealed class LiveGameReader : IDisposable
             lineup = FullScan(save);
         }
 
+        var strengths = ReadStrengthTables(save);
+        if (strengths.Count < StartingEleven && !full && DateTime.UtcNow - _strengthScanAt > StrengthRescan)
+        {
+            full = true;
+            lineup = FullScan(save);
+            strengths = ReadStrengthTables(save);
+        }
+
         var squad = new List<Player>(lineup.Count);
         var rec = new byte[RecordLayout.SaveRecordSize];
         // players listed neither in the eleven nor on the bench (e.g. injured) still belong to the squad
@@ -122,7 +156,78 @@ public sealed class LiveGameReader : IDisposable
             squad.Add(RecordLayout.Decode(rec, save.FirstNames, save.LastNames));
         }
         return new LiveSnapshot(squad, lineup, DateTime.Now, sw.Elapsed, full, ReadStarterPositions(),
-            exactDate ?? _gameDate, exactDate is not null);
+            exactDate ?? _gameDate, exactDate is not null, MergeWithLastTables(strengths, squad, save));
+    }
+
+    /// <summary>What the game's table of a player depends on: level, positions, foot and skills.</summary>
+    internal static string StrengthFingerprint(Player p) =>
+        $"{p.Level}|{p.MainPosition}|{string.Join(',', p.SecondaryPositions)}|{p.Foot}|" +
+        string.Join(',', p.Skills.Where(kv => kv.Value != 0).OrderBy(kv => kv.Key).Select(kv => $"{(int)kv.Key}:{kv.Value}"));
+
+    /// <summary>
+    /// Live tables plus the last table of every other player whose data has not changed since (the game frees the
+    /// cache when the lineup screen closes). Own players are checked against the live record, others against the save.
+    /// </summary>
+    private Dictionary<uint, PositionStrengthTable> MergeWithLastTables(
+        Dictionary<uint, PositionStrengthTable> live, List<Player> squad, SaveGame save)
+    {
+        var current = squad.ToDictionary(p => p.Id);
+        string? Fingerprint(uint id) =>
+            current.TryGetValue(id, out var p) || save.Players.TryGetValue(id, out p) ? StrengthFingerprint(p) : null;
+
+        foreach (var (id, table) in live)
+            if (Fingerprint(id) is { } f) _lastTables[id] = (f, table);
+
+        var result = new Dictionary<uint, PositionStrengthTable>(live);
+        foreach (var (id, (fingerprint, table)) in _lastTables.ToList())
+        {
+            if (result.ContainsKey(id)) continue;
+            if (Fingerprint(id) == fingerprint) result[id] = table;
+            else _lastTables.Remove(id); // level or skills changed: the old table is outdated
+        }
+        return result;
+    }
+
+    /// <summary>Re-reads the cached strength-table addresses; entries that no longer validate are dropped.</summary>
+    private Dictionary<uint, PositionStrengthTable> ReadStrengthTables(SaveGame save)
+    {
+        var result = new Dictionary<uint, PositionStrengthTable>();
+        var buf = new byte[StrengthSize];
+        foreach (var (id, addr) in _strengthAddress.ToList())
+        {
+            if (_memory.Read(addr, buf) == buf.Length
+                && BinaryPrimitives.ReadUInt32LittleEndian(buf) == id
+                && save.Players.TryGetValue(id, out var p)
+                && DecodeStrength(buf, p.MainPosition) is { } table)
+                result[id] = table;
+            else
+                _strengthAddress.Remove(id);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Decodes a strength-cache entry starting at its u64 player ID. Valid when all 15 values are plausible and the
+    /// stored main-position value equals the table entry of <paramref name="main"/>.
+    /// </summary>
+    internal static PositionStrengthTable? DecodeStrength(ReadOnlySpan<byte> s, Position main)
+    {
+        if (s.Length < StrengthSize) return null;
+        var mainIndex = Array.IndexOf(PositionStrengthTable.Order, main);
+        if (mainIndex < 0) return null;
+        var values = new double[14];
+        for (var k = 0; k < values.Length; k++)
+        {
+            var v = BinaryPrimitives.ReadDoubleLittleEndian(s[(StrengthTableOffset + k * 8)..]);
+            // every position has a positive value (field players in goal and goalkeepers in the field ≈ 0.15–0.35)
+            if (!double.IsFinite(v) || v is <= 0.05 or > 25) return null;
+            values[k] = v;
+        }
+        var current = BinaryPrimitives.ReadDoubleLittleEndian(s[StrengthCurrentOffset..]);
+        var mainValue = BinaryPrimitives.ReadDoubleLittleEndian(s[StrengthMainOffset..]);
+        if (!double.IsFinite(current) || current is < 0 or > 25) return null;
+        if (values[mainIndex] < 0.5 || Math.Abs(mainValue - values[mainIndex]) > 1e-9) return null;
+        return new PositionStrengthTable(current, values);
     }
 
     /// <summary>
@@ -226,6 +331,36 @@ public sealed class LiveGameReader : IDisposable
         public bool IsPlausible(uint id) => id < (uint)_known.Length ? _known[id] : id >= _newFrom && id < _newLimit;
     }
 
+    /// <summary>Main position and first letter of every player of the save, for recognising strength-cache entries.</summary>
+    private sealed class StrengthIndex
+    {
+        private readonly byte[] _main;
+        private readonly byte[] _firstLetter;
+
+        public StrengthIndex(SaveGame save)
+        {
+            var max = save.Players.Count == 0 ? 0u : save.Players.Keys.Max();
+            _main = new byte[max + 1];
+            _firstLetter = new byte[max + 1];
+            foreach (var p in save.Players.Values)
+            {
+                _main[p.Id] = (byte)p.MainPosition;
+                var c = p.FirstName.Length > 0 ? p.FirstName[0] : '\0';
+                _firstLetter[p.Id] = c is > '\0' and < (char)128 ? (byte)c : (byte)0; // non-ASCII: not checked
+            }
+        }
+
+        /// <summary>Main position if <paramref name="entry"/> (starting at the u64 ID) can be this player's entry.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        public Position? Candidate(uint id, ReadOnlySpan<byte> entry)
+        {
+            if (id >= (uint)_main.Length || _main[id] == 0 || entry.Length < StrengthSize) return null;
+            var f = _firstLetter[id];
+            if (f != 0 && entry[8] != f) return null;
+            return (Position)_main[id];
+        }
+    }
+
     private static bool LooksLikeRecordOf(ReadOnlySpan<byte> rec, uint id, SaveGame save)
     {
         if (BinaryPrimitives.ReadUInt64LittleEndian(rec) != id) return false;
@@ -243,8 +378,12 @@ public sealed class LiveGameReader : IDisposable
     private List<uint> FullScan(SaveGame save)
     {
         _recordAddress.Clear();
+        _strengthAddress.Clear();
+        _strengthScanAt = DateTime.UtcNow;
         _elevenAddress = _benchAddress = 0;
         var saveSquad = save.Squad.Select(p => p.Id).ToHashSet();
+        var strengthIndex = new StrengthIndex(save);
+        var strengthCandidates = new Dictionary<uint, List<ulong>>();
         var goalkeepers = save.Players.Values.Where(p => p.MainPosition == Position.TW).Select(p => p.Id).ToHashSet();
 
         var lists = new List<(ulong Address, uint[] Ids)>();
@@ -259,16 +398,18 @@ public sealed class LiveGameReader : IDisposable
             () => (Buffer: ArrayPool<byte>.Shared.Rent(Chunk + Overlap),
                    Lists: new List<(ulong, uint[])>(),
                    Records: new Dictionary<uint, List<ulong>>(),
+                   Strengths: new Dictionary<uint, List<ulong>>(),
                    Dates: new GameDateEstimator()),
             (region, _, local) =>
             {
                 for (ulong offset = 0; offset < region.Size; offset += Chunk)
                 {
-                    var want = (int)Math.Min((ulong)Chunk + Overlap, region.Size - offset);
+                    var want = (int)Math.Min((ulong)(Chunk + Overlap), region.Size - offset);
                     var n = _memory.Read(region.Base + offset, local.Buffer.AsSpan(0, want)) & ~7;
                     if (n < 8) continue;
                     var scanEnd = (int)Math.Min((ulong)n, (ulong)Chunk); // the overlap is only look-ahead
-                    Scan(local.Buffer.AsSpan(0, n), scanEnd, region.Base + offset, ids, save, local.Lists, local.Records);
+                    Scan(local.Buffer.AsSpan(0, n), scanEnd, region.Base + offset, ids, save, local.Lists, local.Records,
+                        strengthIndex, local.Strengths);
                     local.Dates.AddWords(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(local.Buffer.AsSpan(0, scanEnd & ~3)));
                 }
                 return local;
@@ -285,11 +426,20 @@ public sealed class LiveGameReader : IDisposable
                         if (!recordCandidates.TryGetValue(id, out var all)) recordCandidates[id] = all = [];
                         all.AddRange(addrs);
                     }
+                    foreach (var (id, addrs) in local.Strengths)
+                    {
+                        if (!strengthCandidates.TryGetValue(id, out var all)) strengthCandidates[id] = all = [];
+                        all.AddRange(addrs);
+                    }
                 }
             });
 
         _gameDate = dates.EstimateDate() ?? _gameDate;
         _gameDateAt = DateTime.UtcNow;
+        foreach (var (id, addrs) in strengthCandidates)
+            _strengthAddress[id] = addrs.Min();
+        StrengthCopies = strengthCandidates.Count == 0 ? 0 : strengthCandidates.Values.Max(a => a.Count);
+        StrengthCandidates = strengthCandidates;
 
         // the live lineup: a run of exactly 11 (goalkeeper first) followed closely by the bench run
         var byAddress = lists.OrderBy(l => l.Address).ToList();
@@ -322,7 +472,8 @@ public sealed class LiveGameReader : IDisposable
     /// runs of distinct player IDs → lineup candidates; 8-aligned "u64 id + matching record" → record candidates.
     /// </summary>
     private static void Scan(ReadOnlySpan<byte> bytes, int scanEnd, ulong baseAddress, IdTable ids, SaveGame save,
-        List<(ulong, uint[])> lists, Dictionary<uint, List<ulong>> records)
+        List<(ulong, uint[])> lists, Dictionary<uint, List<ulong>> records,
+        StrengthIndex strengthIndex, Dictionary<uint, List<ulong>> strengths)
     {
         var words = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(bytes);
         var endWord = scanEnd / 4;
@@ -330,6 +481,18 @@ public sealed class LiveGameReader : IDisposable
         for (var i = 0; i < endWord; i++)
         {
             var v = words[i];
+
+            // strength-cache entry of any known player (own team and opponent): u32 id at 8-byte alignment
+            // (the following u32 is not always 0, e.g. 390 for Fritsche)
+            if ((i & 1) == 0 && v != 0
+                && strengthIndex.Candidate(v, bytes[(i * 4)..]) is { } main
+                && DecodeStrength(bytes[(i * 4)..], main) is not null)
+            {
+                if (!strengths.TryGetValue(v, out var list)) strengths[v] = list = [];
+                list.Add(baseAddress + (ulong)(i * 4));
+                continue;
+            }
+
             if (!ids.IsPlausible(v)) continue;
 
             // record: u64 id (upper half 0) at 8-byte alignment

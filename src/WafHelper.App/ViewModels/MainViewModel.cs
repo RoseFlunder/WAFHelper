@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 using Avalonia.Media;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -306,6 +307,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private void RebuildAll()
     {
         if (_save is null) return;
+        // live mode: the game's own per-position strength where available, the model otherwise
+        _evaluator.GameTables = _snapshot?.StrengthTables is { Count: > 0 } tables ? tables : null;
         var selectedId = SelectedPlayer?.Player.Id;
         Squad.Clear();
         var today = GameDate;
@@ -382,6 +385,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             Pitches.Add(BuildPitch(current, Loc.T("Pitch_Current"), Palette.Analytiker,
                 a => !recommendedIds.Contains(a.Player.Id) ? SlotDiff.Out : SlotDiff.None));
         foreach (var n in proposal.Notes) Notes.Add(n);
+        foreach (var n in current?.Notes ?? []) Notes.Add(n); // in-game lineup: players off their ideal spot
         HasNotes = Notes.Count > 0;
 
         // mark roles in the squad list
@@ -476,6 +480,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         if (_snapshot is not { StarterPositions: { Count: 11 } spots } snap || snap.LineupOrder.Count < 11) return null;
         var byId = CurrentSquad.ToDictionary(p => p.Id);
         var starting = new List<SlotAssignment>(11);
+        var notes = new List<string>();
         for (var i = 0; i < 11; i++)
         {
             if (!byId.TryGetValue(snap.LineupOrder[i], out var player)) return null;
@@ -483,7 +488,19 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             var position = PitchZones.PositionAt(across, depth);
             // game: depth 0 = own goal; pitch view: Y 0 = opponent's goal
             var slot = new FormationSlot(position, Math.Clamp(across / 1000.0, 0.08, 0.92), Math.Clamp(1 - depth / 1000.0, 0.07, 0.93));
-            starting.Add(new SlotAssignment(slot, player, _evaluator.Rate(player, position), PlayerTypeEstimator.Estimate(player)));
+            var rating = _evaluator.Rate(player, position);
+            // the game's value at the player's exact spot: lower when he stands away from the position's ideal spot.
+            // A current value above the position's table value means our zone guess differs from the game's: skip.
+            if (_evaluator.GameTables?.TryGetValue(player.Id, out var table) == true)
+            {
+                var loss = table[position] - table.Current;
+                if (loss > 0.005)
+                {
+                    rating = rating.AtSpot(loss);
+                    if (loss >= 0.1) notes.Add(Loc.F("Note_Spot", player.LastName, position.Text(), table.Current, table[position]));
+                }
+            }
+            starting.Add(new SlotAssignment(slot, player, rating, PlayerTypeEstimator.Estimate(player)));
         }
 
         var bench = snap.Bench
@@ -493,7 +510,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             .ToList();
         var counts = Enum.GetValues<PlayerType>().ToDictionary(t => t, t => starting.Count(a => a.Type == t));
         var formation = new Formation(PitchZones.FormationName(spots.Skip(1)), starting.Select(a => a.Slot).ToList());
-        return new LineupProposal(formation, starting, bench, starting.Sum(a => a.Rating.Value), counts, []);
+        return new LineupProposal(formation, starting, bench, starting.Sum(a => a.Rating.Value), counts, notes);
     }
 
     private void UpdateComparison(LineupProposal proposal)
@@ -562,10 +579,18 @@ public partial class MainViewModel : ViewModelBase, IDisposable
                 return;
             }
             _snapshot = snap;
-            LiveStatus = Loc.F("Live_Connected", snap.ReadAt);
+            var tableCount = snap.StrengthTables?.Count ?? 0;
+            LiveStatus = Loc.F("Live_Connected", snap.ReadAt) +
+                         (tableCount > 0 ? Loc.F("Live_Tables", tableCount) : Loc.T("Live_NoTables"));
             LiveBrush = Palette.Good;
             var signature = $"{snap.GameDate}|" + string.Join(';', snap.LineupOrder) + "|" +
-                            string.Join(';', snap.Squad.Select(p => $"{p.Id}:{p.Level}:{p.Form}:{p.Condition}:{p.Freshness}"));
+                            string.Join(';', snap.Squad.Select(p => $"{p.Id}:{p.Level}:{p.Form}:{p.Condition}:{p.Freshness}")) + "|" +
+                            // moving a player on the pitch changes only his coordinates (and his current-spot value)
+                            string.Join(';', snap.StarterPositions ?? []) + "|" +
+                            string.Join(';', (snap.StrengthTables ?? new Dictionary<uint, PositionStrengthTable>())
+                                .OrderBy(kv => kv.Key).Select(kv => kv.Value.Current.ToString("0.00", CultureInfo.InvariantCulture))) + "|" +
+                            string.Join(';', (snap.StrengthTables ?? new Dictionary<uint, PositionStrengthTable>())
+                                .OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}:{string.Join(',', kv.Value.ByPosition.Select(v => v.ToString("0.00", CultureInfo.InvariantCulture)))}"));
             if (signature != _liveSignature)
             {
                 _liveSignature = signature;

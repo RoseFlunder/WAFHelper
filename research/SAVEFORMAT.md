@@ -123,11 +123,20 @@ Oldenburg and Preussen Dortmund 2), in arrays with stride 0x2B0. Offsets from th
 
 | Offset | Content |
 |---|---|
-| +0 | u64 player ID |
+| +0 | u32 player ID, then a u32 that is usually 0 (390 for Fritsche) – not a u64 |
 | +8 | first name (inline, NUL-terminated) |
 | +248 | double: strength at the player's **current spot** (what the lineup screen shows, rounded) |
 | +256 | double: strength on the main position |
 | +384 | 14 doubles: strength at the **ideal spot** of TW LAV RAV IV LI DM LM RM ZM OM LA RA HS ST |
+
+Used in live mode (`LiveGameReader` → `LiveSnapshot.StrengthTables` → `PlayerEvaluator.GameTables`): the full heap
+scan recognises an entry by the u32 ID of any player in the save (8-byte aligned), the first letter of the
+first name at +8 (ASCII only), all 14 values > 0.05 and +256 equal to the table value of the main position
+(48 players = both squads, scan 2.8 s; Ayden had two identical copies). Reading the ID as u64 missed six of our
+starters. **The game frees the cache when the lineup screen closes** (after switching screens 1 of 42 entries was
+left), so the reader keeps the last table of each player as long as level, positions, foot and skills are
+unchanged (`StrengthFingerprint`), and rescans every 60 s while fewer than 11 entries are live. Players without
+an entry keep the model below.
 
 Research tool: `tests/WafHelper.Core.Tests/StrengthCacheProbe.cs` (`WAF_PROBE=export` writes the tables as CSV;
 the export of 26.11.2026 is the test fixture `tests/Fixtures/strength_tables_2026-11-26.csv`).
@@ -143,7 +152,8 @@ What the tables show (model in `PlayerEvaluator` / `PositionSteps`, mean error 0
 * Unexplained: Keitel and Janzen (IV, right-footed, like Tölle/Brunner/Steuer) need one step less on every wide
   position; Husmann one less on IV/DM/ST. No visible attribute (flexibility, experience, hardness, character) matches.
 * **Exact spot:** the current-spot value is lower when a player stands away from the ideal spot of his zone
-  (Keitel IV 7.00 → 6.65, Oseguera HS 6.68 → 6.33; Božić ST 6.7 centred, 6.0 further right). Not modelled yet.
+  (Keitel IV 7.00 → 6.65, Oseguera HS 6.68 → 6.33; Božić ST 6.7 centred, 6.0 further right). Live mode rates the
+  in-game lineup at the current-spot value and notes players losing ≥ 0.1; the ideal coordinates themselves are unknown.
 * No such table in `waf2024.exe` as data (searched byte/int/float/double matrices with a 1.0/100 diagonal).
 
 ## Current game date
@@ -214,7 +224,8 @@ after a game update use `tests/WafHelper.Core.Tests/GameDateProbe.cs` (`WAF_PROB
   | +380 | squad IDs (until 0), followed by more lists of the same players |
 * Verified against the in-game expected lineup and tactical profile of Preussen Dortmund 2 and the own
   training state (Pressing 52, Gegenpressing 98, Freistöße 68, Abseitsfalle 37 …). Implemented in `TeamSheet`.
-* `PitchZones`: central players at depth ≥ 680 are HS (game shows depth 700 as HS, 665 as OM).
+* `PitchZones`: central players at depth ≥ 695 are HS (game shows depth 700 as HS, 691 still as OM – Ilić's
+  current-spot value 4.73 is above his HS value 4.44, below his OM value 5.00).
 
 ### Training impression and satisfaction reasons (open)
 * Game texts: training impression `ID_TRAININGSEINDRUCK_0…7` = hat nicht trainiert, miserabel, schwach, unauffällig,

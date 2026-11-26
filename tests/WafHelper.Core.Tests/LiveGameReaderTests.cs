@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using WafHelper.Core.Live;
+using WafHelper.Core.Model;
 using WafHelper.Core.Save;
 using Xunit.Abstractions;
 
@@ -48,6 +49,36 @@ public class LiveGameReaderTests(ITestOutputHelper output)
         Assert.InRange(first.LineupOrder.Count, 12, 40);
         Assert.True(first.Squad.Count >= first.LineupOrder.Count); // squad also holds players outside the lineup (e.g. injured)
         Assert.Equal(Model.Position.TW, byId[first.LineupOrder[0]].MainPosition);
+
+        // strength cache: present once the lineup screen has been opened (own team + next opponent)
+        var tables = first.StrengthTables ?? new Dictionary<uint, PositionStrengthTable>();
+        output.WriteLine($"Stärketabellen: {tables.Count} Spieler (max. {reader.StrengthCopies} Kopien je Spieler)");
+        foreach (var (id, t) in tables.Take(30))
+        {
+            var name = save.Players.TryGetValue(id, out var sp) ? $"{sp.ShortName} ({sp.MainPosition})" : id.ToString();
+            output.WriteLine($"  {name,-30} aktuell {t.Current:0.00} | {string.Join(" ", t.ByPosition.Select(v => v.ToString("0.0")))}");
+        }
+
+        for (var i = 0; i < 11 && first.StarterPositions is { } spots; i++)
+        {
+            var id = first.LineupOrder[i];
+            if (!tables.TryGetValue(id, out var t)) continue;
+            var pos = WafHelper.Core.Coach.PitchZones.PositionAt(spots[i].Across, spots[i].Depth);
+            output.WriteLine($"Standort {byId[id].LastName,-16} {spots[i]} -> {pos,-3} ideal {t[pos]:0.00} aktuell {t.Current:0.00} Verlust {t[pos] - t.Current:+0.00;-0.00}");
+        }
+
+        var entry = new byte[LiveGameReader.StrengthSize];
+        foreach (var (id, addrs) in reader.StrengthCandidates.Where(kv => kv.Value.Count > 1))
+        {
+            var main = save.Players[id].MainPosition;
+            var copies = addrs.OrderBy(a => a).Select(a =>
+            {
+                reader.Memory.Read(a, entry);
+                var t = LiveGameReader.DecodeStrength(entry, main);
+                return $"{a:X}: {(t is null ? "-" : $"{t.Current:0.00}/{t[main]:0.00} [{string.Join(" ", t.ByPosition.Select(v => v.ToString("0.0")))}]")}";
+            });
+            output.WriteLine($"Kopien {save.Players[id].LastName,-14} {string.Join(" || ", copies)}");
+        }
 
         var second = reader.Read(save);
         output.WriteLine($"Aktualisierung {second.Duration.TotalMilliseconds:0} ms (Vollscan: {second.FullScan})");

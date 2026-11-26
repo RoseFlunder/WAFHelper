@@ -11,6 +11,9 @@
   <data name="Fit_Neben" xml:space="preserve"><value>secondary position</value></data>
   <data name="Fit_Fremd" xml:space="preserve"><value>foreign position</value></data>
   <data name="Explain_Rating" xml:space="preserve"><value>Level + skills {0} · form {1} · fitness {2} · position {3} · satisfaction {4}</value></data>
+  <data name="Explain_FromGame" xml:space="preserve"><value> · position value from the game</value></data>
+  <data name="Explain_Spot" xml:space="preserve"><value> · spot {0}</value></data>
+  <data name="Note_Spot" xml:space="preserve"><value>{0} is off the ideal spot of {1}: {2:0.0} instead of {3:0.0} – move him towards the centre of the position in the game</value></data>
   <data name="Sat_WillWeg" xml:space="preserve"><value>wants to leave</value></data>
   <data name="Sat_Unzufrieden" xml:space="preserve"><value>unhappy</value></data>
   <data name="Sat_Zufrieden" xml:space="preserve"><value>content</value></data>
@@ -157,6 +160,8 @@ Fitness {2} · form {3}</value></data>
   <data name="Live_NotRunning" xml:space="preserve"><value>○ Game not running</value></data>
   <data name="Live_Connecting" xml:space="preserve"><value>◌ Connecting to the game …</value></data>
   <data name="Live_Connected" xml:space="preserve"><value>● Live · {0:HH:mm:ss}</value></data>
+  <data name="Live_Tables" xml:space="preserve"><value> · strengths from the game: {0} players</value></data>
+  <data name="Live_NoTables" xml:space="preserve"><value> · strengths estimated (open the lineup screen in the game once)</value></data>
   <data name="Live_NoLineup" xml:space="preserve"><value>○ Lineup not found in the game</value></data>
   <data name="Live_NeedSave" xml:space="preserve"><value>○ Load a save game first</value></data>
   <data name="Ui_Compare" xml:space="preserve"><value>Compared with your lineup in the game</value></data>

@@ -13,14 +13,24 @@ public sealed record PositionRating(
     double FitnessPenalty,
     double PositionPenalty,
     double Value,
-    double SatisfactionEffect = 0)
+    double SatisfactionEffect = 0,
+    bool FromGame = false,
+    double SpotPenalty = 0)
 {
     public string FitText => Loc.T($"Fit_{Fit}");
+
+    /// <summary>
+    /// The same rating for a player standing off the ideal spot of his position, losing <paramref name="loss"/>
+    /// (live mode: the game's value at the current spot vs. its table value for the position).
+    /// </summary>
+    public PositionRating AtSpot(double loss) => this with { SpotPenalty = loss, Value = Value - loss };
 
     public string Explain() => Loc.F("Explain_Rating",
         SkillBonus.ToString("+0.0;-0.0;±0", Loc.Culture), FormEffect.ToString("+0.0;-0.0;±0", Loc.Culture),
         (-FitnessPenalty).ToString("+0.0;-0.0;±0", Loc.Culture), (-PositionPenalty).ToString("+0.0;-0.0;±0", Loc.Culture),
-        SatisfactionEffect.ToString("+0.0;-0.0;±0", Loc.Culture));
+        SatisfactionEffect.ToString("+0.0;-0.0;±0", Loc.Culture)) +
+        (SpotPenalty > 0.005 ? Loc.F("Explain_Spot", (-SpotPenalty).ToString("+0.0;-0.0;±0", Loc.Culture)) : "") +
+        (FromGame ? Loc.T("Explain_FromGame") : "");
 }
 
 /// <summary>
@@ -49,6 +59,15 @@ public sealed class PlayerEvaluator
     /// <summary>Strength of a field player in goal or a goalkeeper in the field (game: 0.15–0.27).</summary>
     public double CrossGoalkeeperStrength { get; init; } = 0.25;
 
+    /// <summary>
+    /// The game's own per-position strength (live mode, by player ID). Where a player has a table, the strength on
+    /// a position comes from the game instead of the model; form, fitness and satisfaction are added as before.
+    /// </summary>
+    public IReadOnlyDictionary<uint, PositionStrengthTable>? GameTables { get; set; }
+
+    private PositionStrengthTable? GameTable(Player p) =>
+        GameTables is { } t && t.TryGetValue(p.Id, out var table) ? table : null;
+
     public double SkillBonus(Player p, Position pos)
     {
         var sum = 0.0;
@@ -66,10 +85,12 @@ public sealed class PlayerEvaluator
         var skill = SkillBonus(p, pos);
         var form = (p.Form - NormalForm) * FormScale;
         var fitness = Math.Max(0, FitnessOk - p.Fitness) * FitnessScale;
-        var posPenalty = PositionPenalty(p, pos, skill);
+        var table = GameTable(p);
+        // with the game's table the position penalty is whatever separates our skill estimate from the game's value
+        var posPenalty = table is null ? PositionPenalty(p, pos, skill) : p.Level + skill - table[pos];
         var satisfaction = p.Satisfaction.StrengthEffect();
         var value = p.Level + skill + form - fitness - posPenalty + satisfaction;
-        return new PositionRating(pos, fit, skill, form, fitness, posPenalty, value, satisfaction);
+        return new PositionRating(pos, fit, skill, form, fitness, posPenalty, value, satisfaction, table is not null);
     }
 
     /// <summary>Strength lost by playing on <paramref name="pos"/> instead of the main position.</summary>
@@ -87,7 +108,8 @@ public sealed class PlayerEvaluator
     }
 
     /// <summary>Estimated in-game "Stärke" on the main position (level + skills).</summary>
-    public double EstimatedStrength(Player p) => p.Level + SkillBonus(p, p.MainPosition);
+    public double EstimatedStrength(Player p) =>
+        GameTable(p) is { } t ? t[p.MainPosition] : p.Level + SkillBonus(p, p.MainPosition);
 
     /// <summary>Estimated in-game "Stärke" on <paramref name="pos"/> as the lineup screen shows it (level, skills, position).</summary>
     public double StrengthOn(Player p, Position pos)

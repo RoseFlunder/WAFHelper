@@ -14,8 +14,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Stärketabelle des Spiels live lesen** (M3) – exakte Werte für eigene Spieler und Gegner statt Modell.
-2. **Aufstellung gegnerabhängig** (M3, Schritt 2).
+1. **Aufstellung gegnerabhängig** (M3, Schritt 2) – jetzt mit den exakten Stärken aus dem Spiel.
+2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Standards/Aufgaben vorschlagen** (M4) – Daten liegen vor, schneller sichtbarer Gewinn.
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
 
@@ -58,8 +58,9 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~Einstellungen des Taktikbildschirms~~ – Ausrichtung (0–10), Pressing/Gegenpressing-Häufigkeit (0–10, nach Trainingsstand und Frische), Flanken flach↔hoch, Ecken kurz/Rückraum, Konter, Distanzschüsse, Abseitsfalle, Dribblings, Schwalben, Fouls (0–7), Flügelspiel (5 Bereiche, Reihenfolge wie im Spiel), regelmäßige Seitenwechsel.
 - [x] ~~Stärke auf Position kalibriert~~ – Aufstellungsbildschirm beider Teams (22 Spieler, Ø-Fehler 0,07): Nebenposition −0,7, fremde Position −1,6.
 - [x] ~~Positionsstrafe nach Entfernung~~ – Stärketabelle des Spiels im Speicher gefunden (je Spieler 14 Positionswerte, beide Teams): je „Schritt“ von der Hauptposition −10 % der Stufe, Nebenposition = 1 Schritt, schwacher Fuß meist +1 Schritt (Linksfüßer gespiegelt, Beidfüßer günstigere Seite). Modell `PositionSteps`, Ø-Fehler 0,036 über 574 Werte (vorher pauschal −0,7/−1,6, Fehler bis 0,65). Ayden/Oseguera/Keitel waren keine Modellfehler: sie standen nicht auf dem Idealpunkt ihrer Position.
-- [ ] **Stärketabelle live lesen** (688-Byte-Struktur, siehe SAVEFORMAT.md „Strength cache“) und im Live-Modus statt des Modells verwenden – deckt auch die unerklärten Fälle ab (Keitel/Janzen: 1 Schritt weniger auf allen Außenpositionen).
-- [ ] **Genaue Position auf dem Feld**: Abzug, wenn ein Spieler nicht auf dem Idealpunkt seiner Zone steht (Božić ST mittig 6,7, weiter rechts 6,0; Keitel 7,0 → 6,65) – Idealpunkte je Position bestimmen und in der Aufstellungsempfehlung als Hinweis „mittig aufstellen“ nutzen.
+- [x] ~~**Stärketabelle live lesen**~~ – im Live-Modus kommen die Positionswerte eigener Spieler und des nächsten Gegners direkt aus dem Spiel (42 Spieler, Vollscan 2,6 s), Form/Fitness/Zufriedenheit wie bisher obendrauf; ohne Tabelle (Aufstellung im Spiel noch nicht geöffnet) weiter das Modell. Statuszeile zeigt „Stärken aus dem Spiel: n Spieler“. Das Spiel gibt die Tabelle beim Verlassen der Aufstellung frei – die App merkt sich die letzten Werte, solange Stufe/Fähigkeiten/Positionen gleich bleiben.
+- [x] ~~**Genaue Position auf dem Feld**~~ – „Aktuell im Spiel“ rechnet mit dem Wert an der tatsächlichen Stelle (live), Hinweis „steht nicht ideal auf …: x statt y“ ab 0,1 Verlust. App aktualisiert jetzt auch, wenn nur ein Spieler auf dem Feld verschoben wird. HS-Grenze auf Tiefe 695 korrigiert.
+- [ ] Idealpunkte je Position bestimmen (Koordinaten), um die Empfehlung direkt mit „wohin ziehen“ zu versehen.
 - [ ] Flügelspiel-Werte genauer an die Zahlen im Spiel angleichen (Rangfolge stimmt, Beträge weichen ab: z. B. Zentral −1,1 statt −1,6) – mit der neuen Positionsstrafe und dem Idealpunkt neu prüfen.
 - [ ] **Aufstellung gegnerabhängig** (Schritt 2): unter fast gleich starken Grundordnungen die wählen, die das schwache Duell absichert bzw. die Schwäche des Gegners ausnutzt; später Duelle nach Fähigkeiten (schnelle Flügel gegen langsame Außenverteidiger).
 - [x] ~~Spieltagswert mit den Stärkewerten der Aufstellungsansicht abgleichen~~ – Loch RAV 6,03 (Spiel 6,0), Skorupski 6,70 (6,7).

@@ -15,6 +15,9 @@ namespace WafHelper.Core.Tests;
 /// WAF_PROBE=around                                  → hex/double dump around the doubles found by vchg
 /// WAF_PROBE=stride WAF_PROBE_ADDR=&lt;hex&gt;             → cache structures (id, current value, table) near an address
 /// WAF_PROBE=export WAF_PROBE_OUT=&lt;file&gt;             → every cached table as CSV (format of Fixtures.StrengthTables)
+/// WAF_PROBE=find   WAF_PROBE_IDS=1,2 [WAF_PROBE_PLAUSIBLE=1] → every location of these IDs with the decoded fields
+/// WAF_PROBE=pattern                                 → search tables by values (edit the ranges in the code)
+/// WAF_PROBE=head   WAF_PROBE_ADDR=&lt;hex&gt;             → first 32 bytes at an address
 /// </summary>
 public class StrengthCacheProbe(ITestOutputHelper output)
 {
@@ -154,6 +157,57 @@ public class StrengthCacheProbe(ITestOutputHelper output)
             var path = Environment.GetEnvironmentVariable("WAF_PROBE_OUT")!;
             File.WriteAllLines(path, rows);
             output.WriteLine($"exported {rows.Count} players -> {path}");
+        }
+        else if (mode == "head")
+        {
+            var addr = Convert.ToUInt64(Environment.GetEnvironmentVariable("WAF_PROBE_ADDR"), 16);
+            var buf = new byte[32];
+            m.Read(addr, buf);
+            output.WriteLine($"HEAD {addr:X}: {Convert.ToHexString(buf)} = u32 {string.Join(" ", Enumerable.Range(0, 8).Select(k => BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(k * 4))))}");
+        }
+        else if (mode == "pattern")
+        {
+            // 14 consecutive doubles with RAV≈7.0, IV≈4.8, RA≈5.2 (Fritsche from the screenshots); prints what precedes
+            var buf = new byte[16 * 1024 * 1024 + 1024];
+            foreach (var (b, s) in m.HeapRegions())
+                for (ulong o = 0; o < s; o += 16 * 1024 * 1024)
+                {
+                    var n = m.Read(b + o, buf.AsSpan(0, (int)Math.Min((ulong)buf.Length, s - o)));
+                    for (var i = 400; i + 112 <= n && i < 16 * 1024 * 1024; i += 8)
+                    {
+                        double D(int k) => BinaryPrimitives.ReadDoubleLittleEndian(buf.AsSpan(i + k * 8));
+                        if (!(D(2) is > 6.9 and < 7.05) || !(D(3) is > 4.6 and < 5.0) || !(D(11) is > 5.0 and < 5.4)) continue;
+                        var tbl = string.Join(" ", Enumerable.Range(0, 14).Select(k => D(k).ToString("0.00")));
+                        var ids = string.Join(" ", Enumerable.Range(0, 96).Select(k => BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i - 384 + k * 4)))
+                            .Select((u, k) => (u, k)).Where(x => save.Players.ContainsKey(x.u) && x.u > 1000).Select(x => $"{x.u}@{x.k * 4 - 384}"));
+                        output.WriteLine($"{b + o + (ulong)i:X} | {tbl} | ids before: {ids}");
+                    }
+                }
+        }
+        else if (mode == "find")
+        {
+            // every 8-aligned u64 == id, with the bytes the cache decoder looks at
+            var wanted = Environment.GetEnvironmentVariable("WAF_PROBE_IDS")!.Split(',').Select(uint.Parse).ToHashSet();
+            var buf = new byte[16 * 1024 * 1024 + 1024];
+            foreach (var (b, s) in m.HeapRegions())
+                for (ulong o = 0; o < s; o += 16 * 1024 * 1024)
+                {
+                    var n = m.Read(b + o, buf.AsSpan(0, (int)Math.Min((ulong)buf.Length, s - o)));
+                    for (var i = 0; i + 520 <= n && i < 16 * 1024 * 1024; i += 4)
+                    {
+                        var id = BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i));
+                        if (!wanted.Contains(id) || BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i + 4)) != 0) continue;
+                        if (Environment.GetEnvironmentVariable("WAF_PROBE_PLAUSIBLE") == "1")
+                        {
+                            var mv = BinaryPrimitives.ReadDoubleLittleEndian(buf.AsSpan(i + 256));
+                            if (!(mv is > 0.5 and < 25)) continue;
+                        }
+                        var name = System.Text.Encoding.Latin1.GetString(buf, i + 8, 12).Replace('\0', '.');
+                        var d = (int off) => BinaryPrimitives.ReadDoubleLittleEndian(buf.AsSpan(i + off));
+                        var tbl = string.Join(" ", Enumerable.Range(0, 14).Select(k => d(384 + k * 8)).Select(x => double.IsFinite(x) && Math.Abs(x) < 100 ? x.ToString("0.00") : "-"));
+                        output.WriteLine($"{b + o + (ulong)i:X} id {id} '{name}' cur {d(248):0.00} main {d(256):0.00} | {tbl}");
+                    }
+                }
         }
         else if (mode == "vcmp")
         {

@@ -11,6 +11,9 @@
   <data name="Fit_Neben" xml:space="preserve"><value>Nebenposition</value></data>
   <data name="Fit_Fremd" xml:space="preserve"><value>fremde Position</value></data>
   <data name="Explain_Rating" xml:space="preserve"><value>Stufe + Fähigkeiten {0} · Form {1} · Fitness {2} · Position {3} · Zufriedenheit {4}</value></data>
+  <data name="Explain_FromGame" xml:space="preserve"><value> · Positionswert aus dem Spiel</value></data>
+  <data name="Explain_Spot" xml:space="preserve"><value> · Standort {0}</value></data>
+  <data name="Note_Spot" xml:space="preserve"><value>{0} steht nicht ideal auf {1}: {2:0.0} statt {3:0.0} – im Spiel näher an die Mitte der Position ziehen</value></data>
   <data name="Sat_WillWeg" xml:space="preserve"><value>will weg</value></data>
   <data name="Sat_Unzufrieden" xml:space="preserve"><value>unzufrieden</value></data>
   <data name="Sat_Zufrieden" xml:space="preserve"><value>zufrieden</value></data>
@@ -157,6 +160,8 @@ Fitness {2} · Form {3}</value></data>
   <data name="Live_NotRunning" xml:space="preserve"><value>○ Spiel läuft nicht</value></data>
   <data name="Live_Connecting" xml:space="preserve"><value>◌ Verbinde mit dem Spiel …</value></data>
   <data name="Live_Connected" xml:space="preserve"><value>● Live · {0:HH:mm:ss}</value></data>
+  <data name="Live_Tables" xml:space="preserve"><value> · Stärken aus dem Spiel: {0} Spieler</value></data>
+  <data name="Live_NoTables" xml:space="preserve"><value> · Stärken geschätzt (Aufstellung im Spiel einmal öffnen)</value></data>
   <data name="Live_NoLineup" xml:space="preserve"><value>○ Aufstellung im Spiel nicht gefunden</value></data>
   <data name="Live_NeedSave" xml:space="preserve"><value>○ Erst einen Spielstand laden</value></data>
   <data name="Ui_Compare" xml:space="preserve"><value>Abgleich mit deiner Aufstellung im Spiel</value></data>

@@ -70,6 +70,11 @@ public sealed class LiveGameReader : IDisposable
     public GameEdition Edition { get; }
 
     public int ProcessId => _memory.ProcessId;
+
+    /// <summary>Address of the live starting-eleven ID run (0 before the first scan) – for research probes.</summary>
+    internal ulong LineupAddress => _elevenAddress;
+
+    internal ProcessMemory Memory => _memory;
     public bool HasExited => _memory.HasExited;
 
     /// <summary>Forgets all cached addresses; the next <see cref="Read"/> does a full heap scan.</summary>

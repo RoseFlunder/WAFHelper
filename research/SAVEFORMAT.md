@@ -115,6 +115,37 @@ Implemented in `src/WafHelper.Core/Live/` (read-only: `PROCESS_QUERY_INFORMATION
 * `ReadProcessMemory` delivers ~340 MB/s per thread; scanning ~2.9 GB in parallel (16 threads) takes ~3 s.
   Afterwards only the cached addresses are re-read (≈1 ms); a full rescan happens when they no longer validate.
 
+### Strength cache (per-player strength on every position)
+
+Found 26.11.2026 by searching all doubles equal to the lineup-screen value and moving Božić from RAS (5.3) to ZM
+(4.6). The game keeps a **688-byte structure per player** for both teams of the lineup screen (41 players seen:
+Oldenburg and Preussen Dortmund 2), in arrays with stride 0x2B0. Offsets from the `u64` player ID:
+
+| Offset | Content |
+|---|---|
+| +0 | u64 player ID |
+| +8 | first name (inline, NUL-terminated) |
+| +248 | double: strength at the player's **current spot** (what the lineup screen shows, rounded) |
+| +256 | double: strength on the main position |
+| +384 | 14 doubles: strength at the **ideal spot** of TW LAV RAV IV LI DM LM RM ZM OM LA RA HS ST |
+
+Research tool: `tests/WafHelper.Core.Tests/StrengthCacheProbe.cs` (`WAF_PROBE=export` writes the tables as CSV;
+the export of 26.11.2026 is the test fixture `tests/Fixtures/strength_tables_2026-11-26.csv`).
+
+What the tables show (model in `PlayerEvaluator` / `PositionSteps`, mean error 0.036 over 574 values):
+* **Table value = level + skill bonus (position weights) − steps × 0.1 × level.** Whole steps (LM↔LAV 1.5).
+  Secondary position = 1 step; it does not make neighbouring positions cheaper.
+* Steps by main → target, e.g. ST→HS 1, ST→OM/LA/RA 2, ST→ZM 3, ST→RM 4, ST→LM 5, ST→defence 6–7, IV→LA 8.
+* **Foot** (record field 0–4: 0/1 left, 2 two-footed, 3/4 right; 3 and 4 behave alike): the weak side usually
+  costs one more step; left-footed players mirror right-footed ones exactly (Kast LM ↔ Wiedenmann RM);
+  two-footed players take the cheaper side. Goalkeepers in the field ≈ 0.25 (+0.1 × level on the strong side),
+  field players in goal 0.15–0.27.
+* Unexplained: Keitel and Janzen (IV, right-footed, like Tölle/Brunner/Steuer) need one step less on every wide
+  position; Husmann one less on IV/DM/ST. No visible attribute (flexibility, experience, hardness, character) matches.
+* **Exact spot:** the current-spot value is lower when a player stands away from the ideal spot of his zone
+  (Keitel IV 7.00 → 6.65, Oseguera HS 6.68 → 6.33; Božić ST 6.7 centred, 6.0 further right). Not modelled yet.
+* No such table in `waf2024.exe` as data (searched byte/int/float/double matrices with a 1.0/100 diagonal).
+
 ## Current game date
 
 **Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts
@@ -212,5 +243,5 @@ after a game update use `tests/WafHelper.Core.Tests/GameDateProbe.cs` (`WAF_PROB
   skill lists per philosophy from the tactics-screen icons (`GuideData.PhilosophySkills`), effort per philosophy.
 * Lane numbers ("Flügelspiel"): own vs. opponent strength on position (lineup screen, no form/fitness) per lane,
   opponent mirrored. Oldenburg vs. Preussen Dortmund 2: +0.2 −0.4 −1.6 +0.1 +0.9 (our model: same ranking).
-* Strength on position (lineup screen) = level + skill bonus − position penalty; secondary −0.7, unfamiliar −1.6.
+* Strength on position: see "Strength cache" below (steps × 10 % of the level, plus the exact spot on the pitch).
 * Option labels: `ID_AUSRICHTUNG_0…10`, `ID_PRESSING_STATUS_TEXT_0…10`, `ID_FOULS_TAKTIK_0…7`, `ID_SEITENWECHSEL`.

@@ -42,11 +42,12 @@ public sealed class PlayerEvaluator
     public int NormalForm { get; init; } = 8;
     public int FitnessOk { get; init; } = 80;
     public double FitnessScale { get; init; } = 0.06;
-    // Position penalties fitted to the game's lineup screen (26.11.2026): secondary positions Punz LA→ST 7.4,
-    // Makowski ZM→LM 6.2; unfamiliar position Loch RA→RAV 6.0.
-    public double SecondaryPenalty { get; init; } = 0.7;
-    public double ForeignPenalty { get; init; } = 1.6;
-    public double ForeignGoalkeeperPenalty { get; init; } = 8.0;
+    // Out of position the game deducts 10 % of the level per step (PositionSteps): secondary position = 1 step,
+    // e.g. ST→OM 2, ST→ZM 3, IV→LA 8. Read from the game's per-position strength table (live memory, 26.11.2026);
+    // the lineup screen additionally lowers the value when a player stands off the position's ideal spot.
+    public double StepFactor { get; init; } = 0.1;
+    /// <summary>Strength of a field player in goal or a goalkeeper in the field (game: 0.15–0.27).</summary>
+    public double CrossGoalkeeperStrength { get; init; } = 0.25;
 
     public double SkillBonus(Player p, Position pos)
     {
@@ -65,16 +66,24 @@ public sealed class PlayerEvaluator
         var skill = SkillBonus(p, pos);
         var form = (p.Form - NormalForm) * FormScale;
         var fitness = Math.Max(0, FitnessOk - p.Fitness) * FitnessScale;
-        var posPenalty = fit switch
-        {
-            PositionFit.Haupt => 0,
-            PositionFit.Neben => SecondaryPenalty,
-            _ when pos == Position.TW || p.MainPosition == Position.TW => ForeignGoalkeeperPenalty,
-            _ => ForeignPenalty,
-        };
+        var posPenalty = PositionPenalty(p, pos, skill);
         var satisfaction = p.Satisfaction.StrengthEffect();
         var value = p.Level + skill + form - fitness - posPenalty + satisfaction;
         return new PositionRating(pos, fit, skill, form, fitness, posPenalty, value, satisfaction);
+    }
+
+    /// <summary>Strength lost by playing on <paramref name="pos"/> instead of the main position.</summary>
+    public double PositionPenalty(Player p, Position pos, double skillBonus)
+    {
+        if (pos == p.MainPosition) return 0;
+        if (pos == Position.TW || p.MainPosition == Position.TW)
+        {
+            // goalkeepers in the field: one step more on the side of their strong foot (right-footed: RAV/RM/RA)
+            var strongSide = p.MainPosition == Position.TW && PositionSteps.IsStrongFlank(p.Foot, pos);
+            var strength = CrossGoalkeeperStrength + (strongSide ? StepFactor * p.Level : 0);
+            return Math.Max(0, p.Level + skillBonus - strength);
+        }
+        return PositionSteps.Steps(p, pos) * StepFactor * p.Level;
     }
 
     /// <summary>Estimated in-game "Stärke" on the main position (level + skills).</summary>

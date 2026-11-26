@@ -1,6 +1,6 @@
 # WAF Co-Trainer – nächste Meilensteine
 
-Stand: 25.11.2026 · letzter Commit `881a2d0`
+Stand: 26.11.2026
 
 Starten: `dotnet run --project src/WafHelper.App -c Release`
 
@@ -14,10 +14,10 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. ~~Offene Änderungen committen~~ – `881a2d0`.
-2. ~~**M0 abschließen**~~ – erledigt (25.11.2026).
-3. ~~**M2 · Zufriedenheit**~~ – erledigt (25.11.2026). Rest von M2: Biss, Spielertyp direkt lesen, Positionslernen.
-4. **M3 · Gegneranalyse** – danach der größte Mehrwert für jeden Spieltag.
+1. **Stärketabelle des Spiels live lesen** (M3) – exakte Werte für eigene Spieler und Gegner statt Modell.
+2. **Aufstellung gegnerabhängig** (M3, Schritt 2).
+3. **Standards/Aufgaben vorschlagen** (M4) – Daten liegen vor, schneller sichtbarer Gewinn.
+4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
 
 ---
 
@@ -57,9 +57,12 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~Zuordnung Philosophie ↔ Fähigkeiten wie im Spiel~~ – Fähigkeiten aus den Icons des Taktikbildschirms, Sterne = Summe der Fähigkeitswerte der Startelf / 4 (alle 9 Philosophien geprüft), Aufwand je Philosophie; Trainingsstände der Philosophien bestätigt.
 - [x] ~~Einstellungen des Taktikbildschirms~~ – Ausrichtung (0–10), Pressing/Gegenpressing-Häufigkeit (0–10, nach Trainingsstand und Frische), Flanken flach↔hoch, Ecken kurz/Rückraum, Konter, Distanzschüsse, Abseitsfalle, Dribblings, Schwalben, Fouls (0–7), Flügelspiel (5 Bereiche, Reihenfolge wie im Spiel), regelmäßige Seitenwechsel.
 - [x] ~~Stärke auf Position kalibriert~~ – Aufstellungsbildschirm beider Teams (22 Spieler, Ø-Fehler 0,07): Nebenposition −0,7, fremde Position −1,6.
-- [ ] Flügelspiel-Werte genauer an die Zahlen im Spiel angleichen (Rangfolge stimmt, Beträge weichen ab: z. B. Zentral −1,1 statt −1,6); Ayden/Oseguera (HS) und Keitel (IV) werden ~0,4 zu stark bewertet.
+- [x] ~~Positionsstrafe nach Entfernung~~ – Stärketabelle des Spiels im Speicher gefunden (je Spieler 14 Positionswerte, beide Teams): je „Schritt“ von der Hauptposition −10 % der Stufe, Nebenposition = 1 Schritt, schwacher Fuß meist +1 Schritt (Linksfüßer gespiegelt, Beidfüßer günstigere Seite). Modell `PositionSteps`, Ø-Fehler 0,036 über 574 Werte (vorher pauschal −0,7/−1,6, Fehler bis 0,65). Ayden/Oseguera/Keitel waren keine Modellfehler: sie standen nicht auf dem Idealpunkt ihrer Position.
+- [ ] **Stärketabelle live lesen** (688-Byte-Struktur, siehe SAVEFORMAT.md „Strength cache“) und im Live-Modus statt des Modells verwenden – deckt auch die unerklärten Fälle ab (Keitel/Janzen: 1 Schritt weniger auf allen Außenpositionen).
+- [ ] **Genaue Position auf dem Feld**: Abzug, wenn ein Spieler nicht auf dem Idealpunkt seiner Zone steht (Božić ST mittig 6,7, weiter rechts 6,0; Keitel 7,0 → 6,65) – Idealpunkte je Position bestimmen und in der Aufstellungsempfehlung als Hinweis „mittig aufstellen“ nutzen.
+- [ ] Flügelspiel-Werte genauer an die Zahlen im Spiel angleichen (Rangfolge stimmt, Beträge weichen ab: z. B. Zentral −1,1 statt −1,6) – mit der neuen Positionsstrafe und dem Idealpunkt neu prüfen.
 - [ ] **Aufstellung gegnerabhängig** (Schritt 2): unter fast gleich starken Grundordnungen die wählen, die das schwache Duell absichert bzw. die Schwäche des Gegners ausnutzt; später Duelle nach Fähigkeiten (schnelle Flügel gegen langsame Außenverteidiger).
-- [ ] Spieltagswert mit den Stärkewerten der Aufstellungsansicht im Spiel abgleichen (Preussen Dortmund 2: Loch auf RAV im Spiel 6,0, bei uns 4,5 – Strafe für fremde Position wohl zu hoch; Skorupski 6,7 vs. 6,2).
+- [x] ~~Spieltagswert mit den Stärkewerten der Aufstellungsansicht abgleichen~~ – Loch RAV 6,03 (Spiel 6,0), Skorupski 6,70 (6,7).
 - [x] ~~Eigenen Trainingszustand in die Taktik-Empfehlung einbeziehen~~ – Philosophien und Pressing/Gegenpressing (Flanken, Standards noch offen).
 
 ## M4 · Taktik & Training ausbauen
@@ -101,6 +104,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 ### Bekannte Einschränkungen (Referenz)
 
 - Spielertyp ist geschätzt (6 Charakterwerte, 16/19 korrekt).
+- Stärke auf fremder Position ist ohne Live-Tabelle modelliert; einzelne Spieler weichen um 1 Schritt (≈0,6–0,7) ab, und der genaue Standort in der Zone ist nicht berücksichtigt.
 - Spieler, die nach dem letzten Speichern verpflichtet wurden, haben im Live-Modus evtl. keinen Namen.
 - Formationsname „Aktuell im Spiel“ wird aus Zonen gezählt (z. B. 4-1-3-1-1) und kann vom Namen im Spiel abweichen.
 - Die Datumsadresse `waf2024.exe + 0x16FB124` gilt für die aktuelle Spielversion; nach einem Update ggf. mit `GameDateProbe` neu finden.

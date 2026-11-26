@@ -11,4 +11,10 @@ internal static class Fixtures
 
     /// <summary>Oldenburg, season 2027, saved 24.11.2026 20:53 — matches the in-game screenshots of that evening.</summary>
     public static string Oldenburg => Path.Combine(Dir(), "Oldenburg2_2026-11-24.bin");
+
+    /// <summary>
+    /// The game's own per-position strength table (live memory, 26.11.2026) of Oldenburg and Preussen Dortmund 2:
+    /// player id; value at the current spot; 14 values TW LAV RAV IV LI DM LM RM ZM OM LA RA HS ST. Committed (numbers only).
+    /// </summary>
+    public static string StrengthTables => Path.Combine(Dir(), "strength_tables_2026-11-26.csv");
 }

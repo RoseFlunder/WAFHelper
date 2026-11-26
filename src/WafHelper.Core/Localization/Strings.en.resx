@@ -46,6 +46,45 @@
   <data name="Ui_TabContracts" xml:space="preserve"><value>Contracts</value></data>
   <data name="Ui_NoContracts" xml:space="preserve"><value>No contract data found in the save.</value></data>
   <data name="Ui_Salaries" xml:space="preserve"><value>Squad salaries</value></data>
+  <data name="Ui_TabMatch" xml:space="preserve"><value>Match</value></data>
+  <data name="Ui_MatchTitle" xml:space="preserve"><value>Half time &amp; 70th minute</value></data>
+  <data name="Ui_MatchHint" xml:space="preserve"><value>Enter the score – the suggestions use the lineup set in the game (live mode) or the recommendation, fitness, satisfaction and the bench. Fitness is the pre-match value until the match itself can be read live.</value></data>
+  <data name="Ui_MatchOwn" xml:space="preserve"><value>Us</value></data>
+  <data name="Ui_MatchOpponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="Ui_MatchHalfTime" xml:space="preserve"><value>Half time</value></data>
+  <data name="Ui_Match70" xml:space="preserve"><value>70th minute</value></data>
+  <data name="Match_OrientStay" xml:space="preserve"><value>Orientation: stay at „{0}“</value></data>
+  <data name="Match_OrientTo" xml:space="preserve"><value>Orientation: „{0}“ → „{1}“</value></data>
+  <data name="Match_OrientSafe" xml:space="preserve"><value>Clear lead: manage it calmly, save energy and avoid cards.</value></data>
+  <data name="Match_OrientHold" xml:space="preserve"><value>Narrow lead late on: sit a little deeper, look for counters.</value></data>
+  <data name="Match_OrientKeep" xml:space="preserve"><value>The plan works – no need to rush anything.</value></data>
+  <data name="Match_OrientPush" xml:space="preserve"><value>Draw against a weaker opponent: push for more.</value></data>
+  <data name="Match_OrientDrawLate" xml:space="preserve"><value>Draw late on: dare a little more.</value></data>
+  <data name="Match_OrientBehind" xml:space="preserve"><value>Behind: become more offensive.</value></data>
+  <data name="Match_OrientAllIn" xml:space="preserve"><value>Several goals down late on: everything forward.</value></data>
+  <data name="Match_SwitchPhilosophy" xml:space="preserve"><value>The philosophy allows no more – switching to „{0}“ (up to „{1}“, {2} % trained) is possible.</value></data>
+  <data name="Match_OrientCapped" xml:space="preserve"><value>The philosophy allows no more than „{0}“; no more offensive one is trained enough.</value></data>
+  <data name="Match_OrientFloor" xml:space="preserve"><value>The philosophy allows nothing more defensive than „{0}“.</value></data>
+  <data name="Match_EffortSave_Title" xml:space="preserve"><value>Effort: reduce</value></data>
+  <data name="Match_EffortSave" xml:space="preserve"><value>The score is fine – save energy for the next matches (avg freshness {0:0}).</value></data>
+  <data name="Match_EffortTired_Title" xml:space="preserve"><value>Effort: reduce</value></data>
+  <data name="Match_EffortTired" xml:space="preserve"><value>The team is tired (avg freshness {0:0}) – high effort costs too much now.</value></data>
+  <data name="Match_EffortUp_Title" xml:space="preserve"><value>Effort: raise</value></data>
+  <data name="Match_EffortUp" xml:space="preserve"><value>Behind and still fresh enough (avg {0:0}) – invest more now.</value></data>
+  <data name="Match_EffortKeep_Title" xml:space="preserve"><value>Effort: keep</value></data>
+  <data name="Match_EffortKeep" xml:space="preserve"><value>Avg freshness {0:0} – no reason to change.</value></data>
+  <data name="Match_SubTitle" xml:space="preserve"><value>{0} ↔ {1} ({2})</value></data>
+  <data name="Match_SubValues" xml:space="preserve"><value>Match-day value {0:0.0} → {1:0.0}.</value></data>
+  <data name="Match_SubTired" xml:space="preserve"><value>{0} is exhausted (fitness {1}).</value></data>
+  <data name="Match_SubOffensive" xml:space="preserve"><value>Behind: an attacker ({0}) for a defensive player.</value></data>
+  <data name="Match_SubBollwerk" xml:space="preserve"><value>Hold the narrow lead: {0} is a „Bollwerk“ (substitution bonus per guide).</value></data>
+  <data name="Match_SubSuperBollwerk" xml:space="preserve"><value>Hold the narrow lead: {0} is a „Super-Bollwerk“ (substitution bonus per guide).</value></data>
+  <data name="Match_SubUnhappy" xml:space="preserve"><value>The match is decided: minutes for {0} ({1}) – even a short appearance helps.</value></data>
+  <data name="Match_SubYoung" xml:space="preserve"><value>The match is decided: game time for young {0} ({2}).</value></data>
+  <data name="Match_SubForm" xml:space="preserve"><value>The match is decided: a short appearance helps {0} out of his slump.</value></data>
+  <data name="Match_NoSubTitle" xml:space="preserve"><value>No substitutions needed</value></data>
+  <data name="Match_NoSubHalf" xml:space="preserve"><value>Nobody is exhausted – substitutions later in the second half.</value></data>
+  <data name="Match_NoSub70" xml:space="preserve"><value>Everyone is fit enough, no reason to change.</value></data>
   <data name="Ui_Tasks" xml:space="preserve"><value>Assign tasks</value></data>
   <data name="Ui_TasksHint" xml:space="preserve"><value>Suggestion for the recommended starting eleven. The game gives no rules – ranked by matching skills, foot and character.</value></data>
   <data name="Task_Line" xml:space="preserve"><value>{0}: {1}</value></data>

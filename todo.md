@@ -14,7 +14,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Marktwert dekodieren** (M5) – Schlüssel für die Gehaltsregel ab 31 (Referenz: Vukić 420 000 €, Božić 1,5 Mio €).
+1. **Live-Spiel-Vorschläge** (M4b) – Plan in research/LIVE_MATCH.md; Tests + Tab „Spiel“ mit Handeingabe, dann Minute/Spielstand im Speicher suchen.
+2. **Marktwert dekodieren** (M5) – Schlüssel für die Gehaltsregel ab 31 (Referenz: Vukić 420 000 €, Božić 1,5 Mio €).
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Nachfolgende Trainingsziele (2–5)** finden (wie Ziel 1: Ziel im Spiel ändern, Speicher vergleichen).
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -77,6 +78,10 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~**Standards/Aufgaben** vorschlagen~~ – `TaskAdvisor`, Tab „Taktik“ → „Aufgaben verteilen“: Kapitän, Abwehrchef, Elfmeter, Freistöße/Ecken links und rechts (Fuß, der zum Tor dreht), Einwürfe, Feldspieler ins Tor; mit Begründung und Alternative. Heuristik – der Guide nennt keine Regeln.
 - [ ] Aufgaben im Spiel aus dem Spielstand/Speicher lesen und mit dem Vorschlag vergleichen.
 - [ ] Empfohlene Grundordnung an die **Positionszonen des Spiels** angleichen (Koordinaten wie im Spiel, z. B. 4-1-3-1-1).
+
+## M4b · Live-Spiel: Halbzeit & 70. Minute
+
+- [ ] Plan: [research/LIVE_MATCH.md](research/LIVE_MATCH.md) – Ausrichtung/Einsatz nach Spielstand, Wechsel (platte Spieler, offensiv bei Rückstand, Bollwerk bei knapper Führung, Einsatzzeit für Unzufriedene/Junge), Daten aus dem laufenden Spiel (Minute, Spielstand, Fitness, Noten). `MatchAdvisor` als Entwurf vorhanden.
 
 ## M5 · Kader & Nachwuchs
 

@@ -46,6 +46,45 @@
   <data name="Ui_TabContracts" xml:space="preserve"><value>Verträge</value></data>
   <data name="Ui_NoContracts" xml:space="preserve"><value>Keine Vertragsdaten im Spielstand gefunden.</value></data>
   <data name="Ui_Salaries" xml:space="preserve"><value>Gehälter im Kader</value></data>
+  <data name="Ui_TabMatch" xml:space="preserve"><value>Spiel</value></data>
+  <data name="Ui_MatchTitle" xml:space="preserve"><value>Halbzeit &amp; 70. Minute</value></data>
+  <data name="Ui_MatchHint" xml:space="preserve"><value>Spielstand eingeben – die Vorschläge nutzen die Aufstellung im Spiel (Live-Modus) bzw. die Empfehlung, Fitness, Zufriedenheit und die Bank. Fitness ist der Stand vor dem Spiel, solange der Spielverlauf noch nicht live gelesen wird.</value></data>
+  <data name="Ui_MatchOwn" xml:space="preserve"><value>Wir</value></data>
+  <data name="Ui_MatchOpponent" xml:space="preserve"><value>Gegner</value></data>
+  <data name="Ui_MatchHalfTime" xml:space="preserve"><value>Halbzeit</value></data>
+  <data name="Ui_Match70" xml:space="preserve"><value>70. Minute</value></data>
+  <data name="Match_OrientStay" xml:space="preserve"><value>Ausrichtung: bei „{0}“ bleiben</value></data>
+  <data name="Match_OrientTo" xml:space="preserve"><value>Ausrichtung: „{0}“ → „{1}“</value></data>
+  <data name="Match_OrientSafe" xml:space="preserve"><value>Deutliche Führung: kontrolliert verwalten, Kräfte und Karten sparen.</value></data>
+  <data name="Match_OrientHold" xml:space="preserve"><value>Knappe Führung in der Schlussphase: etwas tiefer stehen, auf Konter lauern.</value></data>
+  <data name="Match_OrientKeep" xml:space="preserve"><value>Der Plan funktioniert – nichts überstürzen.</value></data>
+  <data name="Match_OrientPush" xml:space="preserve"><value>Unentschieden gegen einen schwächeren Gegner: mehr Druck machen.</value></data>
+  <data name="Match_OrientDrawLate" xml:space="preserve"><value>Unentschieden in der Schlussphase: vorsichtig mehr wagen.</value></data>
+  <data name="Match_OrientBehind" xml:space="preserve"><value>Rückstand: offensiver werden.</value></data>
+  <data name="Match_OrientAllIn" xml:space="preserve"><value>Mehrere Tore Rückstand in der Schlussphase: alles nach vorne.</value></data>
+  <data name="Match_SwitchPhilosophy" xml:space="preserve"><value>Die Philosophie erlaubt nicht mehr – Wechsel auf „{0}“ (bis „{1}“, {2} % einstudiert) möglich.</value></data>
+  <data name="Match_OrientCapped" xml:space="preserve"><value>Mehr als „{0}“ lässt die Philosophie nicht zu; keine offensivere ist ausreichend einstudiert.</value></data>
+  <data name="Match_OrientFloor" xml:space="preserve"><value>Defensiver als „{0}“ lässt die Philosophie nicht zu.</value></data>
+  <data name="Match_EffortSave_Title" xml:space="preserve"><value>Einsatz: reduzieren</value></data>
+  <data name="Match_EffortSave" xml:space="preserve"><value>Ergebnis passt – Kräfte für die nächsten Spiele sparen (Ø Frische {0:0}).</value></data>
+  <data name="Match_EffortTired_Title" xml:space="preserve"><value>Einsatz: reduzieren</value></data>
+  <data name="Match_EffortTired" xml:space="preserve"><value>Die Mannschaft ist müde (Ø Frische {0:0}) – hoher Einsatz kostet jetzt zu viel.</value></data>
+  <data name="Match_EffortUp_Title" xml:space="preserve"><value>Einsatz: erhöhen</value></data>
+  <data name="Match_EffortUp" xml:space="preserve"><value>Rückstand und noch genug Frische (Ø {0:0}) – jetzt mehr investieren.</value></data>
+  <data name="Match_EffortKeep_Title" xml:space="preserve"><value>Einsatz: beibehalten</value></data>
+  <data name="Match_EffortKeep" xml:space="preserve"><value>Ø Frische {0:0} – kein Grund zu ändern.</value></data>
+  <data name="Match_SubTitle" xml:space="preserve"><value>{0} ↔ {1} ({2})</value></data>
+  <data name="Match_SubValues" xml:space="preserve"><value>Spieltagswert {0:0.0} → {1:0.0}.</value></data>
+  <data name="Match_SubTired" xml:space="preserve"><value>{0} ist platt (Fitness {1}).</value></data>
+  <data name="Match_SubOffensive" xml:space="preserve"><value>Rückstand: ein Angreifer ({0}) für einen Defensivspieler.</value></data>
+  <data name="Match_SubBollwerk" xml:space="preserve"><value>Knappe Führung sichern: {0} ist ein Bollwerk (Einwechselbonus laut Guide).</value></data>
+  <data name="Match_SubSuperBollwerk" xml:space="preserve"><value>Knappe Führung sichern: {0} ist ein Super-Bollwerk (Einwechselbonus laut Guide).</value></data>
+  <data name="Match_SubUnhappy" xml:space="preserve"><value>Das Spiel ist entschieden: Einsatzminuten für {0} ({1}) – schon ein kurzer Einsatz hilft.</value></data>
+  <data name="Match_SubYoung" xml:space="preserve"><value>Das Spiel ist entschieden: Spielpraxis für den jungen {0} ({2} Jahre).</value></data>
+  <data name="Match_SubForm" xml:space="preserve"><value>Das Spiel ist entschieden: ein Kurzeinsatz hilft {0} aus dem Formtief.</value></data>
+  <data name="Match_NoSubTitle" xml:space="preserve"><value>Keine Wechsel nötig</value></data>
+  <data name="Match_NoSubHalf" xml:space="preserve"><value>Niemand ist platt – Wechsel erst in der zweiten Hälfte.</value></data>
+  <data name="Match_NoSub70" xml:space="preserve"><value>Alle sind fit genug, kein Grund zu wechseln.</value></data>
   <data name="Ui_Tasks" xml:space="preserve"><value>Aufgaben verteilen</value></data>
   <data name="Ui_TasksHint" xml:space="preserve"><value>Vorschlag für die empfohlene Startelf. Das Spiel nennt keine Regeln – Reihenfolge nach passenden Fähigkeiten, Fuß und Charakter.</value></data>
   <data name="Task_Line" xml:space="preserve"><value>{0}: {1}</value></data>

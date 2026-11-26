@@ -233,6 +233,7 @@ Fitness {2} · Form {3}</value></data>
   <data name="Cmp_Out" xml:space="preserve"><value>Raus</value></data>
   <data name="Pitch_Recommended" xml:space="preserve"><value>Empfehlung</value></data>
   <data name="Pitch_Current" xml:space="preserve"><value>Aktuell im Spiel</value></data>
+  <data name="Ui_MatchDayShort" xml:space="preserve"><value>({0:0.0})</value></data>
   <data name="Pitch_Subtitle" xml:space="preserve"><value>{0} · Ø Stärke {2:0.00} · Ø Spieltagswert {1:0.00}</value></data>
   <data name="Bench_InGame" xml:space="preserve"><value>Bank im Spiel</value></data>
   <data name="Inj_Badge" xml:space="preserve"><value>verletzt · {0} T.</value></data>
@@ -365,6 +366,8 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Cross_Low" xml:space="preserve"><value>eher flach</value></data>
   <data name="Cross_Mixed" xml:space="preserve"><value>ausgewogen</value></data>
   <data name="SetR_Orient" xml:space="preserve"><value>Kräfteverhältnis {0:+0.0;-0.0;±0} im Schnitt, Ø Frische {1:0} (neutral gegen Gleichstarke, offensiver gegen Schwächere).</value></data>
+  <data name="SetR_OrientLimited" xml:space="preserve"><value>Eigentlich passend wäre „{0}“ – die Spielphilosophie erlaubt nur „{1}“ bis „{2}“.</value></data>
+  <data name="SetR_OrientFixed" xml:space="preserve"><value>Eigentlich passend wäre „{0}“ – die Spielphilosophie lässt nur „{1}“ zu.</value></data>
   <data name="SetR_OrientNoOpp" xml:space="preserve"><value>Kein Gegner bekannt – neutral.</value></data>
   <data name="SetR_Press" xml:space="preserve"><value>Trainingsstand {0}, Ø Frische {1:0} (kostet Kraft wie zusätzlicher Einsatz).</value></data>
   <data name="SetR_Crosses" xml:space="preserve"><value>Größe Angreifer Ø {0:0} cm gegen Innenverteidiger Ø {1:0} cm; einstudiert hoch {2}, flach {3}.</value></data>

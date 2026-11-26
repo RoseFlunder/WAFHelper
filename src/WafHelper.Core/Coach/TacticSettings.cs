@@ -51,9 +51,16 @@ public static class TacticSettingsAdvisor
         var settings = new List<SettingAdvice>();
 
         // ---- Ausrichtung 0–10: neutral against equals, offensive against weaker teams (guide tip); −1 when tired
-        var orientation = Math.Clamp(5 + (int)Math.Round(diff * 4) - (avgFresh < 80 ? 1 : 0), 0, 10);
-        settings.Add(new SettingAdvice("Orientation", Loc.T($"Orient_{orientation}"),
-            match is null ? Loc.T("SetR_OrientNoOpp") : Loc.F("SetR_Orient", diff, avgFresh), orientation));
+        // and only within what the chosen philosophy allows (the game's slider is limited by it)
+        var wanted = Math.Clamp(5 + (int)Math.Round(diff * 4) - (avgFresh < 80 ? 1 : 0), 0, 10);
+        var (minO, maxO) = GuideData.OrientationRange(philosophy);
+        var orientation = Math.Clamp(wanted, minO, maxO);
+        var orientReason = match is null ? Loc.T("SetR_OrientNoOpp") : Loc.F("SetR_Orient", diff, avgFresh);
+        if (orientation != wanted)
+            orientReason += " " + (minO == maxO
+                ? Loc.F("SetR_OrientFixed", Loc.T($"Orient_{wanted}"), Loc.T($"Orient_{minO}"))
+                : Loc.F("SetR_OrientLimited", Loc.T($"Orient_{wanted}"), Loc.T($"Orient_{minO}"), Loc.T($"Orient_{maxO}")));
+        settings.Add(new SettingAdvice("Orientation", Loc.T($"Orient_{orientation}"), orientReason, orientation));
 
         // ---- Pressing / Gegenpressing frequency 0–10 from the training level, scaled down when not fresh
         if (training is not null)

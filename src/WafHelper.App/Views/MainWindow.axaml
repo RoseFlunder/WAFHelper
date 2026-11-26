@@ -251,9 +251,12 @@
                                       <TextBlock Grid.Column="2" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="14" />
                                     </Grid>
                                     <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="White" />
-                                    <Grid ColumnDefinitions="Auto,*">
-                                      <TextBlock Text="{Binding Value}" FontSize="14" Foreground="White" Margin="0,0,8,0" />
-                                      <ProgressBar Grid.Column="1" Classes="bar" Height="5" MinHeight="5" MinWidth="0" VerticalAlignment="Center" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" />
+                                    <Grid ColumnDefinitions="Auto,Auto,*">
+                                      <!-- strength as in the game, match-day value (form, fitness, satisfaction) small next to it -->
+                                      <TextBlock Text="{Binding Value}" FontSize="14" Foreground="White" Margin="0,0,4,0" />
+                                      <TextBlock Grid.Column="1" Text="{Binding MatchDayValue}" FontSize="10" Foreground="White" Opacity="0.65"
+                                                 VerticalAlignment="Bottom" Margin="0,0,6,1" />
+                                      <ProgressBar Grid.Column="2" Classes="bar" Height="5" MinHeight="5" MinWidth="0" VerticalAlignment="Center" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" />
                                     </Grid>
                                   </StackPanel>
                                 </Border>

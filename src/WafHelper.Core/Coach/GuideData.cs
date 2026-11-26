@@ -79,6 +79,28 @@ public static class GuideData
     /// </summary>
     public static readonly IReadOnlyList<int> PhilosophyEffort = [4, 4, 3, 2, 3, 3, 3, 4, 5];
 
+    /// <summary>
+    /// Ausrichtung the tactics screen allows for each philosophy (0 = Extrem defensiv … 5 = Neutral … 10 = Extrem
+    /// offensiv; game text: "durch die Spielphilosophie eingeschränkt"), read from the game 27.11.2026.
+    /// "Bus vor dem Tor parken" not checked yet – assumed Extrem defensiv only, mirroring "Volle Attacke".
+    /// </summary>
+    private static readonly (int Min, int Max)[] OrientationRanges =
+    [
+        /* 0 Bus vor dem Tor parken */            (0, 1),
+        /* 1 Spiel zerstören, direkte Pässe */    (0, 5),
+        /* 2 Defensiv mit langen Bällen */        (0, 5),
+        /* 3 Abgesichertes Aufbauspiel */         (2, 6),
+        /* 4 Ballbesitzfußball */                 (2, 8),
+        /* 5 Kontrollierte Offensive */           (4, 7),
+        /* 6 Angriffsfußball mit kurzen Pässen */ (5, 10),
+        /* 7 Direkter Angriffsfußball */          (8, 10),
+        /* 8 Volle Attacke */                     (10, 10),
+    ];
+
+    /// <summary>Selectable Ausrichtung (0–10) for philosophy <paramref name="index"/>; the full range if unknown.</summary>
+    public static (int Min, int Max) OrientationRange(int index) =>
+        index >= 0 && index < OrientationRanges.Length ? OrientationRanges[index] : (0, 10);
+
     private static readonly Dictionary<(Position, Skill), double> Weights = Build();
 
     private static Dictionary<(Position, Skill), double> Build()

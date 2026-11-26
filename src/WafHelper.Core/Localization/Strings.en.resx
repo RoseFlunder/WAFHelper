@@ -233,6 +233,7 @@ Fitness {2} · form {3}</value></data>
   <data name="Cmp_Out" xml:space="preserve"><value>Out</value></data>
   <data name="Pitch_Recommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="Pitch_Current" xml:space="preserve"><value>Current (in game)</value></data>
+  <data name="Ui_MatchDayShort" xml:space="preserve"><value>({0:0.0})</value></data>
   <data name="Pitch_Subtitle" xml:space="preserve"><value>{0} · avg strength {2:0.00} · avg match-day value {1:0.00}</value></data>
   <data name="Bench_InGame" xml:space="preserve"><value>Bench in game</value></data>
   <data name="Inj_Badge" xml:space="preserve"><value>injured · {0} d</value></data>
@@ -365,6 +366,8 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Cross_Low" xml:space="preserve"><value>rather low</value></data>
   <data name="Cross_Mixed" xml:space="preserve"><value>balanced</value></data>
   <data name="SetR_Orient" xml:space="preserve"><value>Strength difference {0:+0.0;-0.0;±0} on average, avg freshness {1:0} (neutral against equals, more offensive against weaker teams).</value></data>
+  <data name="SetR_OrientLimited" xml:space="preserve"><value>Ideally „{0}“ – the philosophy only allows „{1}“ to „{2}“.</value></data>
+  <data name="SetR_OrientFixed" xml:space="preserve"><value>Ideally „{0}“ – the philosophy only allows „{1}“.</value></data>
   <data name="SetR_OrientNoOpp" xml:space="preserve"><value>No opponent known – neutral.</value></data>
   <data name="SetR_Press" xml:space="preserve"><value>Training {0}, avg freshness {1:0} (costs stamina like extra effort).</value></data>
   <data name="SetR_Crosses" xml:space="preserve"><value>Forwards avg {0:0} cm vs. centre-backs avg {1:0} cm; trained high {2}, low {3}.</value></data>

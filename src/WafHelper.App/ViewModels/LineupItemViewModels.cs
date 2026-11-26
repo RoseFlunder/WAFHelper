@@ -40,6 +40,8 @@ public sealed partial class PitchSlotViewModel(SlotAssignment a, Action<Player> 
     public string Name => a.Player.LastName;
     /// <summary>Strength as the game shows it (no form, fitness, satisfaction); the match-day value is in the tooltip.</summary>
     public string Value => a.Rating.Strength.ToString("0.0");
+    /// <summary>Match-day value (with form, fitness, satisfaction) – what the recommendation is based on.</summary>
+    public string MatchDayValue => Loc.F("Ui_MatchDayShort", a.Rating.Value);
     public int Fitness => a.Player.Fitness;
     public IBrush FitnessBrush => Palette.ForFitness(a.Player.Fitness);
     public int Form => a.Player.Form;

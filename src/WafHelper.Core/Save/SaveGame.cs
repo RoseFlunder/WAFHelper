@@ -95,15 +95,11 @@ public static class SaveGameReader
             nameBlocks[p.Id] = BinaryPrimitives.ReadUInt64LittleEndian(rec[8..]);
         }
 
-        var squadIds = SquadLocator.Find(data, players.Keys, (blockStart, blockEnd));
-        var dates = new GameDateEstimator();
-        for (var align = 0; align < 4; align++)
-            dates.AddWords(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(
-                data.AsSpan(align, (data.Length - align) / 4 * 4)));
         var headerDate = header.Length >= 0x14
             ? RecordLayout.JulianToDate(BinaryPrimitives.ReadUInt32LittleEndian(header[0x10..]))
             : null;
-        var gameDate = headerDate is { Year: > 1990 and < 2200 } ? headerDate : dates.EstimateDate();
+        // the estimate (histogram of all dates in the file, ~0.6 s in Debug) only when the header has no date
+        var gameDate = headerDate is { Year: > 1990 and < 2200 } ? headerDate : EstimateDate(data);
         var clubs = ClubDirectory.Read(data, edition.ClubNames);
         var ownClub = clubs.FindClub(BadgeToName(ReadCString(header, 0x54, 0x40)));
         var ownTeam = (uint)ownClub;
@@ -116,6 +112,11 @@ public static class SaveGameReader
             foreach (var team in fixtures.Take(3).Select(f => f.Opponent(ownTeam)).Prepend(ownTeam).Distinct())
                 if (TeamSheet.Read(data, team, players.ContainsKey) is { } sheet) sheets[team] = sheet;
         }
+        // the own team record holds the squad (same set as the locator finds, 4 ms instead of 0.4 s / 4 s in Debug);
+        // the full-file locator remains the fallback when the club or its record is not found
+        var squadIds = sheets.TryGetValue(ownTeam, out var ownSheet) && ownSheet.Squad.Count >= SquadLocator.MinSquad
+            ? ownSheet.Squad
+            : SquadLocator.Find(data, players.Keys, (blockStart, blockEnd));
         var contracts = ContractReader.Read(data, squadIds.Where(players.ContainsKey).ToList(), ownTeam, out var contractArea);
         // the league's first teams (team number 0) from the fixtures: their contracts are the salary market
         var leagueClubs = fixtures.Select(f => f.Opponent(ownTeam)).Append(ownTeam)
@@ -144,6 +145,15 @@ public static class SaveGameReader
             LastNames = last,
             NameBlocks = nameBlocks,
         };
+    }
+
+    private static DateOnly? EstimateDate(byte[] data)
+    {
+        var dates = new GameDateEstimator();
+        for (var align = 0; align < 4; align++)
+            dates.AddWords(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(
+                data.AsSpan(align, (data.Length - align) / 4 * 4)));
+        return dates.EstimateDate();
     }
 
     /// <summary>The game may be writing the file while we read; open with shared access and retry.</summary>
@@ -213,9 +223,18 @@ public static class SaveGameReader
     public static (List<string> First, List<string> Last) FindNamePools(byte[] data, int searchFrom)
     {
         var span = data.AsSpan();
-        for (var p = searchFrom; p < data.Length - 16; p++)
+        // a count of 1 000 … 1 000 000 is three bytes followed by five zero bytes: jump (vectorised) to the start of
+        // each zero run instead of testing every byte (1.8 s → a few ms in Debug builds)
+        ReadOnlySpan<byte> fiveZeros = [0, 0, 0, 0, 0];
+        for (var q = searchFrom + 3; q < data.Length - 16;)
         {
-            if (span[p + 4] != 0 || span[p + 5] != 0 || span[p + 6] != 0 || span[p + 7] != 0) continue;
+            var hit = span[q..].IndexOf(fiveZeros);
+            if (hit < 0) break;
+            var z = q + hit;                       // first of at least five zero bytes
+            var runEnd = span[z..].IndexOfAnyExcept((byte)0);
+            q = runEnd < 0 ? data.Length : z + runEnd; // continue after this zero run
+            var p = z - 3;
+            if (p < searchFrom || p >= data.Length - 16) continue;
             var n = BinaryPrimitives.ReadUInt64LittleEndian(span[p..]);
             if (n is < 1000 or > 1_000_000) continue;
             if (!LooksLikePool(span, p + 8, (int)Math.Min(n, 32))) continue;

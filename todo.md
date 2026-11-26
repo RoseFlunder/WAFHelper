@@ -90,7 +90,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] Eigenes **App-Icon** statt Avalonia-Logo.
 - [ ] **Release als Single-File-EXE** (`dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true`) + kurze Anleitung im README.
 - [ ] **Einstellungsdialog**: Spielordner, Spielstandordner, Sprache, Aktualisierungsintervall.
-- [ ] Ladezeit im Debug-Build (~7 s) prüfen; Release liegt bei ~1,4 s.
+- [x] ~~Ladezeit im Debug-Build~~ – 8 s → 1,2 s: Kader aus dem eigenen Mannschaftsdatensatz statt Suche über die ganze Datei (Suche bleibt als Rückfall), Namenslisten/Spielplan/Trainingstabelle per vektorisiertem `IndexOf`, Datumsschätzung nur noch ohne Datum im Header. Tests: 93 in 3 s (Release) / 9 s (Debug).
 - [ ] Optional: Empfehlung als **`.lineup`-Datei** exportieren, die das Spiel laden kann (Format von `<Manager>.lineup` dekodieren). Achtung: Das wäre der erste Schreibzugriff in den Spielordner – vorher bewusst entscheiden.
 
 ## M8 · Weitere Spielversionen (z. B. We Are Football 2027)

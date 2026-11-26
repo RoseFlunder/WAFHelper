@@ -39,7 +39,7 @@ dotnet run --project src/WafHelper.App -c Release
 dotnet test tests/WafHelper.Core.Tests -c Release --filter "Category!=Live"
 ```
 
-The fast run above takes ~2 s (Debug ~14 s: decoding the save is much slower unoptimised). The fixture save is
+The fast run above takes ~3 s (Debug ~9 s). The fixture save is
 decoded once per run and shared (`Fixtures.OldenburgSave`). Plain `dotnet test` also runs the `Live` tests, which
 read the running game (~10 s) and skip when it is not running.
 

@@ -14,7 +14,8 @@ namespace WafHelper.Core.Save;
 /// </summary>
 public static class SquadLocator
 {
-    private const int MinSquad = 16, MaxSquad = 40, MinRepeats = 3;
+    public const int MinSquad = 16;
+    private const int MaxSquad = 40, MinRepeats = 3;
     private const int HistorySearchWindow = 256 * 1024;
 
     public static IReadOnlyList<uint> Find(byte[] data, IEnumerable<uint> playerIds, (int Start, int End) playerBlock)

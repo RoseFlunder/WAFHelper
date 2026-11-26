@@ -27,10 +27,13 @@ public static class FixtureReader
         var lo = (uint)RecordLayout.ToJulian(from);
         var hi = (uint)RecordLayout.ToJulian(to);
         var found = new Dictionary<(DateOnly, uint, uint), Fixture>();
-        for (var q = 4; q + RecordTail <= data.Length; q++)
+        // Julian days ~2.46M = 0x0025_xxxx: jump (vectorised) to every 0x25 byte and test the date ending there
+        for (var p = data.IndexOf((byte)0x25); p >= 0; )
         {
-            // cheap pre-check on the date's top byte (Julian days ~2.46M = 0x0025_xxxx)
-            if (data[q + 3] != 0 || data[q + 2] != 0x25) continue;
+            var q = p - 2;
+            var next = data[(p + 1)..].IndexOf((byte)0x25);
+            p = next < 0 ? -1 : p + 1 + next;
+            if (q < 4 || q + RecordTail > data.Length || data[q + 3] != 0) continue;
             var jd = BinaryPrimitives.ReadUInt32LittleEndian(data[q..]);
             if (jd < lo || jd > hi) continue;
             var home = BinaryPrimitives.ReadUInt32LittleEndian(data[(q + 4)..]);

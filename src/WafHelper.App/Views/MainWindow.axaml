@@ -329,6 +329,9 @@
           <TabItem Header="{l:Tr Ui_TabTactic}">
             <ScrollViewer>
               <StackPanel Margin="6" Spacing="2">
+                <ToggleSwitch IsVisible="{Binding HasInGameLineup}" IsChecked="{Binding TacticsForInGame}"
+                              OnContent="{l:Tr Ui_TacticsForInGame}" OffContent="{l:Tr Ui_TacticsForRecommended}"
+                              ToolTip.Tip="{l:Tr Ui_TacticsForTip}" Margin="0,0,0,6" />
                 <TextBlock Classes="muted" Text="{l:Tr Ui_Philosophy}" />
                 <TextBlock Text="{Binding Philosophy}" FontSize="22" FontWeight="Bold" />
                 <ItemsControl ItemsSource="{Binding PhilosophyReasons}">

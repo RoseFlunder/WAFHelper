@@ -16,6 +16,9 @@
   <data name="Matchup_Choice" xml:space="preserve"><value>Against {2} {0} instead of {1} (total −{3:0.0}): {4}</value></data>
   <data name="Matchup_Defence" xml:space="preserve"><value>covers the {0} side against {1} (duel {2:+0.0;−0.0} → {3:+0.0;−0.0})</value></data>
   <data name="Matchup_Attack" xml:space="preserve"><value>attacks {0} against {1} (duel {2:+0.0;−0.0} instead of {3:+0.0;−0.0})</value></data>
+  <data name="Ui_TacticsForRecommended" xml:space="preserve"><value>For the recommended eleven</value></data>
+  <data name="Ui_TacticsForInGame" xml:space="preserve"><value>For the lineup set in the game</value></data>
+  <data name="Ui_TacticsForTip" xml:space="preserve"><value>Live mode: tactics, player types and tasks for the lineup currently set in the game</value></data>
   <data name="Ui_Tasks" xml:space="preserve"><value>Assign tasks</value></data>
   <data name="Ui_TasksHint" xml:space="preserve"><value>Suggestion for the recommended starting eleven. The game gives no rules – ranked by matching skills, foot and character.</value></data>
   <data name="Task_Line" xml:space="preserve"><value>{0}: {1}</value></data>

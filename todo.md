@@ -14,7 +14,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Taktik-/Typen-Panel für die aktuelle Aufstellung im Spiel** (M4).
+1. **Aktuelle Trainingsziele** der Spieler lesen und mit den Empfehlungen vergleichen (M4).
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Duelle nach Fähigkeiten** (M3) für die gegnerabhängige Aufstellung.
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -69,7 +69,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## M4 · Taktik & Training ausbauen
 
-- [ ] Taktik-/Typen-Panel auch für die **aktuelle Aufstellung im Spiel** anzeigen (Umschalter oder zweite Spalte).
+- [x] ~~Taktik-/Typen-Panel auch für die **aktuelle Aufstellung im Spiel**~~ – Umschalter oben im Tab „Taktik“ (nur im Live-Modus): Philosophie, Einstellungen, Flügelspiel, Spielertypen und Aufgaben für die Elf im Spiel. Aufstellung im Spiel als `InGameLineup` in Core (getestet mit der gespeicherten Aufstellung).
 - [ ] **Aktuelle Trainingsziele** der Spieler aus dem Datensatz lesen und mit den Empfehlungen vergleichen.
 - [ ] **Wochentrainingsplan** vorschlagen (Belastung vs. Frische/Kondition, Taktiktraining, Spieltag-Rhythmus).
 - [x] ~~**Standards/Aufgaben** vorschlagen~~ – `TaskAdvisor`, Tab „Taktik“ → „Aufgaben verteilen“: Kapitän, Abwehrchef, Elfmeter, Freistöße/Ecken links und rechts (Fuß, der zum Tor dreht), Einwürfe, Feldspieler ins Tor; mit Begründung und Alternative. Heuristik – der Guide nennt keine Regeln.

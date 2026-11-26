@@ -405,6 +405,34 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             else { row.Role = ""; row.RoleBrush = Brushes.Transparent; }
         }
 
+        _shownProposal = proposal;
+        _shownInGame = current;
+        HasInGameLineup = current is not null;
+        ShowTactics();
+
+        UpdateComparison(proposal);
+        UpdateOpponent(Analyze(proposal));
+
+        TeamTraining.Clear();
+        foreach (var f in TrainingAdvisor.TeamFocus(proposal))
+            TeamTraining.Add(new TrainingLineViewModel(f.Skill.Text(), f.Reason, Palette.Ok));
+    }
+
+    private LineupProposal? _shownProposal, _shownInGame;
+
+    /// <summary>Live mode: the game currently has a lineup set (the tactics tab can be built for it).</summary>
+    [ObservableProperty] public partial bool HasInGameLineup { get; set; }
+
+    /// <summary>Tactics tab for the lineup set in the game instead of the recommended eleven.</summary>
+    [ObservableProperty] public partial bool TacticsForInGame { get; set; }
+
+    partial void OnTacticsForInGameChanged(bool value) => ShowTactics();
+
+    /// <summary>Philosophy, settings, lanes, player types and tasks for the recommended or the in-game eleven.</summary>
+    private void ShowTactics()
+    {
+        var proposal = TacticsForInGame && _shownInGame is not null ? _shownInGame : _shownProposal;
+        if (proposal is null) return;
         var analysis = Analyze(proposal);
         var tactic = TacticAdvisor.Advise(proposal, analysis);
         Philosophy = tactic.Philosophy;
@@ -451,13 +479,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         TypeNotes.Clear();
         foreach (var n in tactic.TypeBalanceNotes) TypeNotes.Add(n);
 
-        UpdateComparison(proposal);
-        UpdateOpponent(analysis);
-
-        TeamTraining.Clear();
-        foreach (var f in TrainingAdvisor.TeamFocus(proposal))
-            TeamTraining.Add(new TrainingLineViewModel(f.Skill.Text(), f.Reason, Palette.Ok));
-
         Tasks.Clear();
         foreach (var t in TaskAdvisor.Advise(proposal, GameDate))
             Tasks.Add(new TrainingLineViewModel(Loc.F("Task_Line", t.TaskText, t.Player.ShortName),
@@ -488,43 +509,10 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             accent);
 
     /// <summary>The lineup currently set in the game (live mode), placed at the game's own pitch coordinates.</summary>
-    private LineupProposal? BuildInGameProposal()
-    {
-        if (_snapshot is not { StarterPositions: { Count: 11 } spots } snap || snap.LineupOrder.Count < 11) return null;
-        var byId = CurrentSquad.ToDictionary(p => p.Id);
-        var starting = new List<SlotAssignment>(11);
-        var notes = new List<string>();
-        for (var i = 0; i < 11; i++)
-        {
-            if (!byId.TryGetValue(snap.LineupOrder[i], out var player)) return null;
-            var (across, depth) = spots[i];
-            var position = PitchZones.PositionAt(across, depth);
-            // game: depth 0 = own goal; pitch view: Y 0 = opponent's goal
-            var slot = new FormationSlot(position, Math.Clamp(across / 1000.0, 0.08, 0.92), Math.Clamp(1 - depth / 1000.0, 0.07, 0.93));
-            var rating = _evaluator.Rate(player, position);
-            // the game's value at the player's exact spot: lower when he stands away from the position's ideal spot.
-            // A current value above the position's table value means our zone guess differs from the game's: skip.
-            if (_evaluator.GameTables?.TryGetValue(player.Id, out var table) == true)
-            {
-                var loss = table[position] - table.Current;
-                if (loss > 0.005)
-                {
-                    rating = rating.AtSpot(loss);
-                    if (loss >= 0.1) notes.Add(Loc.F("Note_Spot", player.LastName, position.Text(), table.Current, table[position]));
-                }
-            }
-            starting.Add(new SlotAssignment(slot, player, rating, PlayerTypeEstimator.Estimate(player)));
-        }
-
-        var bench = snap.Bench
-            .Where(byId.ContainsKey)
-            .Select(id => byId[id])
-            .Select(p => new BenchPick(p, p.MainPosition, _evaluator.Rate(p, p.MainPosition), Loc.T("Bench_InGame"), PlayerTypeEstimator.Estimate(p)))
-            .ToList();
-        var counts = Enum.GetValues<PlayerType>().ToDictionary(t => t, t => starting.Count(a => a.Type == t));
-        var formation = new Formation(PitchZones.FormationName(spots.Skip(1)), starting.Select(a => a.Slot).ToList());
-        return new LineupProposal(formation, starting, bench, starting.Sum(a => a.Rating.Value), counts, notes);
-    }
+    private LineupProposal? BuildInGameProposal() =>
+        _snapshot is { StarterPositions: { Count: 11 } spots } snap
+            ? InGameLineup.Build(CurrentSquad, snap.StartingEleven, spots, snap.Bench, _evaluator)
+            : null;
 
     private void UpdateComparison(LineupProposal proposal)
     {

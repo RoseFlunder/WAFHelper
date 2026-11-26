@@ -457,7 +457,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         Salaries.Clear();
         _salaryMarket = _save is not null && GameDate is { } today ? SalaryMarket.Build(_save, today) : null;
         if (_save is null || _salaryMarket is null) { HasSalaries = false; return; }
-        foreach (var (p, a) in CurrentSquad.Select(p => (p, a: _salaryMarket.Assess(p, _save.Contracts.GetValueOrDefault(p.Id))))
+        foreach (var (p, a) in CurrentSquad.Select(p => (p, a: _salaryMarket.Assess(p, _save.Contracts.GetValueOrDefault(p.Id), _evaluator.EstimatedStrength(p))))
                      .OrderByDescending(x => Math.Abs(Math.Log(Math.Max(x.a.Ratio, 0.01)))))
         {
             var end = _save.Contracts.TryGetValue(p.Id, out var c) ? Loc.F("Contract_Line", c.Salary, c.End) : Loc.T("Pay_Unknown");

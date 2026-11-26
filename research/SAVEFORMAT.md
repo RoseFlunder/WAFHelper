@@ -203,9 +203,14 @@ the team either. → The second team / youth squads still need a reference list 
 own squad (14 ms) and, for the salary market, every contract of the league's first teams in ± 8 MB around them
 (fixture 3. Liga: 526 current contracts). Salary by level (contracts of the last three years, level ≥ 4):
 ≈ 39 000 (L4), 58 000 (L5), 86 000 (L6), 128 000 (L7), 191 000 (L8) – × 1.49 per level; levels 2–4 are paid about
-the same minimum (≈ 38 000). Age and talent hardly matter. The game's own "fair pay" (profile: stark unterbezahlt …
-stark überbezahlt, `ID_PL_*BEZAHLT`) and its thresholds are not decoded yet – `SalaryMarket` estimates them from the
-league (outside the 25–75 % range = under/overpaid, beyond × 0.6 / × 1.6 = strongly).
+the same minimum (≈ 38 000). Age and talent hardly matter.
+
+**The game's pay verdict** (motivation screen: "Ist unterbezahlt" −2 satisfaction, "Ist überbezahlt" +1, "Ist stark
+überbezahlt" +1; not stored – computed) is calibrated on six profiles (26.11.2026): it depends on the player's
+**strength**, not only his level (Sinn 68 000 € at 6.2 underpaid, Welz 70 000 € at 5.6 fine). Fair salary =
+0.915 × league market at that strength (≈ 79 000 € at 6.0 in the 3. Liga, × 1.49 per point); fair = 91.5 %–109 %,
+strongly overpaid above 140 % (Božić 163 %); strongly underpaid assumed below 71 %. All six reproduced
+(Welz 104 %, Schimmelpfennig 101 %, Sinn 81 %, Roßmann 115 %, Fritsche 125 %, Božić 163 %).
 ## Current game date
 
 **Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts

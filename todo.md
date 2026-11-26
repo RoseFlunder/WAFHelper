@@ -14,7 +14,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Gehaltsbewertung kalibrieren** (M5) – braucht die Stufe „unter-/überbezahlt“ aus einigen Spielerprofilen.
+1. **Stark unterbezahlt prüfen** (M5) – Janzen, Ewers oder Pauli im Motivationsbildschirm ansehen.
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Nachfolgende Trainingsziele (2–5)** finden (wie Ziel 1: Ziel im Spiel ändern, Speicher vergleichen).
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -83,7 +83,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] **2. Mannschaft, U19, U17** anzeigen (z. B. Krasser, Klatt, Dehn) – Kandidaten für Hochziehen. Stand 26.11.: nicht über Verträge (nur 6 Spieler außerhalb der Profis haben einen mit dem Verein), nicht über den Mannschaftsdatensatz der 2. Mannschaft (Kaderliste leer), nicht über Datensatz-Byte 36 → braucht die Kaderliste der 2. Mannschaft aus dem Spiel als Referenz (siehe SAVEFORMAT.md „Contracts“).
 - [ ] Kaderanalyse: Positionen ohne Backup, Altersstruktur, Spieler mit Potenzial (Talent, höchster Karrierewert).
 - [x] ~~**Vertragsende und Gehalt**~~ – Vertragsdatensätze (Start, Ende, Gehalt, drei weitere Werte); Tab „Verträge“ und Abschnitt „Vertrag & Gehalt“ im Spielerprofil: Gehalt gegen den Markt der eigenen Liga (526 Verträge), Richtwert für ein Angebot.
-- [ ] **Gehaltsbewertung des Spiels kalibrieren**: im Spielerprofil angezeigte Stufe (stark unterbezahlt … stark überbezahlt) für einige Spieler notieren und die Schwellen von `SalaryMarket` anpassen; Einheit (pro Saison?) und die drei weiteren Vertragswerte (Ausstiegsklausel? Prämien?) im Vertragsbildschirm bestätigen.
+- [x] ~~**Gehaltsbewertung des Spiels kalibrieren**~~ – an sechs Spielerprofilen: faires Gehalt = 0,915 × Liga-Markt bei der **Stärke** des Spielers, angemessen 91,5–109 %, stark überbezahlt ab 140 %; alle sechs stimmen. App zeigt „für beide Seiten akzeptabel: von – bis“.
+- [ ] Schwelle „stark unterbezahlt“ prüfen (angenommen < 71 %; Kandidaten: Janzen 38 %, Ewers 58 %, Pauli 26 %) und Gehaltseinheit sowie die drei weiteren Vertragswerte im Vertragsbildschirm bestätigen.
 - [ ] Rückennummer, Einsätze/Tore der Saison dekodieren (Spielberichte mit Spieler-IDs als mögliche Quelle, Kaderliste vom 26.11.2026 als Referenz).
 
 ## M6 · Komfort & Auslieferung

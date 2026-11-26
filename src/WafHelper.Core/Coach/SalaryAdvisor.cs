@@ -6,33 +6,41 @@ namespace WafHelper.Core.Coach;
 
 public enum PayVerdict { Unknown, StronglyUnderpaid, Underpaid, Fair, Overpaid, StronglyOverpaid }
 
-/// <summary>A player's salary against the league market.</summary>
-/// <param name="Market">Typical salary for his level in the league (fit through recent contracts).</param>
-/// <param name="Low">Lower end of the usual range (25 % of comparable contracts are below).</param>
-/// <param name="High">Upper end of the usual range (25 % are above).</param>
-public sealed record SalaryAssessment(double Salary, double Market, double Low, double High, PayVerdict Verdict, string Text)
+/// <summary>A player's salary against the game's fair pay for his strength.</summary>
+/// <param name="Fair">Fair salary for his strength (the middle of the range the game accepts as fair).</param>
+/// <param name="Low">Lowest salary the game still counts as fair (below: "unterbezahlt").</param>
+/// <param name="High">Highest salary the game still counts as fair (above: "überbezahlt").</param>
+public sealed record SalaryAssessment(double Salary, double Fair, double Low, double High, PayVerdict Verdict, string Text)
 {
-    public double Ratio => Market > 0 ? Salary / Market : 0;
+    public double Ratio => Fair > 0 ? Salary / Fair : 0;
 }
 
 /// <summary>
-/// Salary market of the own league: log-linear fit of salary by level over contracts signed in the last three years by
-/// players of the league's first teams (fixture 3. Liga: ≈ 72 000 at level 5 … 190 000 at level 8, × 1.37 per level).
-/// The game's own fair-pay value and its thresholds for "unterbezahlt / überbezahlt" are not decoded; the verdict here
-/// is an estimate from the market (outside the 25–75 % range = under/overpaid, beyond × 0.6 / × 1.6 = strongly).
+/// Salary market of the own league and the game's pay verdict.
+/// <para>Market: log-linear fit of salary by level over contracts signed in the last three years by players of the
+/// league's first teams (fixture 3. Liga: ≈ 58 000 at level 5 … 191 000 at level 8, × 1.49 per level); levels below 4 are
+/// paid about the league's minimum.</para>
+/// <para>Game verdict, calibrated on six profiles (26.11.2026): the game judges by the player's <b>strength</b> (Sinn
+/// 68 000 € at 6.2 is underpaid, Welz 70 000 € at 5.6 is fine) against a fair salary of
+/// <see cref="FairFactor"/> × the market at that strength (≈ 79 000 € at 6.0 in the 3. Liga); fair = 91.5 %–109 % of it,
+/// strongly overpaid from 140 % (Božić 170 000 € at 6.7), strongly underpaid assumed below 71 % (symmetric).
+/// Checked: Welz, Schimmelpfennig fair; Sinn under; Roßmann, Fritsche over; Božić strongly over.</para>
+/// <para>In the game an overpaid player gains satisfaction (+1), an underpaid one loses it (−2).</para>
 /// </summary>
 public sealed class SalaryMarket
 {
-    public const double StrongFactor = 1.6;
+    /// <summary>The game's fair salary relative to the league market at the same strength.</summary>
+    public const double FairFactor = 0.915;
+    public const double UnderBelow = 0.915, OverAbove = 1.093, StronglyOverAbove = 1.40, StronglyUnderBelow = 1 / 1.40;
     /// <summary>Levels below this are paid about the league's minimum (3. Liga: levels 2–4 all ≈ 36 000–40 000).</summary>
     public const int FitFromLevel = 4;
-    private readonly double _a, _b, _lowFactor, _highFactor, _floor;
+    private readonly double _a, _b, _floor;
 
     public int SampleSize { get; }
 
-    private SalaryMarket(double a, double b, double low, double high, double floor, int n)
+    private SalaryMarket(double a, double b, double floor, int n)
     {
-        _a = a; _b = b; _lowFactor = low; _highFactor = high; _floor = floor; SampleSize = n;
+        _a = a; _b = b; _floor = floor; SampleSize = n;
     }
 
     /// <summary>Null when fewer than 30 recent contracts are known.</summary>
@@ -51,41 +59,39 @@ public sealed class SalaryMarket
         var my = recent.Average(r => r.Log);
         var sxx = recent.Sum(r => (r.Level - mx) * (r.Level - mx));
         var b = sxx > 0 ? recent.Sum(r => (r.Level - mx) * (r.Log - my)) / sxx : 0;
-        var a = my - b * mx;
-        var residuals = recent.Select(r => r.Log - (a + b * r.Level)).OrderBy(x => x).ToList();
-        double Quantile(double q) => residuals[(int)Math.Clamp(q * residuals.Count, 0, residuals.Count - 1)];
-        return new SalaryMarket(a, b, Math.Exp(Quantile(0.25)), Math.Exp(Quantile(0.75)), floor, recent.Count);
+        return new SalaryMarket(my - b * mx, b, floor, recent.Count);
     }
 
-    /// <summary>Typical salary at <paramref name="level"/> in this league (never below the league's minimum level of pay).</summary>
-    public double Typical(int level) => Math.Max(_floor, Math.Exp(_a + _b * level));
+    /// <summary>Typical salary in this league at a level or strength (never below the league's minimum pay).</summary>
+    public double Typical(double strength) => Math.Max(_floor, Math.Exp(_a + _b * strength));
 
-    /// <summary>Guide value for an offer: from the market's middle to the upper end of the usual range.</summary>
-    public (double From, double To) OfferRange(Player p)
-    {
-        var market = Typical(p.Level);
-        return (Round(market), Round(market * _highFactor));
-    }
-
-    /// <summary>Salary growth per level (e.g. 1.37 = +37 %).</summary>
+    /// <summary>Salary growth per level / strength point (e.g. 1.49 = +49 %).</summary>
     public double PerLevel => Math.Exp(_b);
 
-    public SalaryAssessment Assess(Player p, Contract? contract)
+    /// <summary>The game's fair salary at <paramref name="strength"/>.</summary>
+    public double Fair(double strength) => FairFactor * Typical(strength);
+
+    /// <summary>Salary range the game counts as fair at <paramref name="strength"/> (acceptable for both sides).</summary>
+    public (double From, double To) FairRange(double strength) =>
+        (RoundUp(Fair(strength) * UnderBelow), RoundDown(Fair(strength) * OverAbove));
+
+    /// <param name="strength">The player's strength ("Stärke", e.g. <see cref="PlayerEvaluator.EstimatedStrength"/>).</param>
+    public SalaryAssessment Assess(Player p, Contract? contract, double strength)
     {
-        var market = Typical(p.Level);
-        var low = market * _lowFactor;
-        var high = market * _highFactor;
-        if (contract is null) return new SalaryAssessment(0, market, low, high, PayVerdict.Unknown, Loc.F("Pay_NoContract", Round(low), Round(high)));
-        var s = contract.Salary;
-        var verdict = s < market / StrongFactor ? PayVerdict.StronglyUnderpaid
-            : s < low ? PayVerdict.Underpaid
-            : s > market * StrongFactor ? PayVerdict.StronglyOverpaid
-            : s > high ? PayVerdict.Overpaid
+        var fair = Fair(strength);
+        var (low, high) = FairRange(strength);
+        if (contract is null) return new SalaryAssessment(0, fair, low, high, PayVerdict.Unknown, Loc.F("Pay_NoContract", low, high));
+        var ratio = contract.Salary / fair;
+        var verdict = ratio < StronglyUnderBelow ? PayVerdict.StronglyUnderpaid
+            : ratio < UnderBelow ? PayVerdict.Underpaid
+            : ratio > StronglyOverAbove ? PayVerdict.StronglyOverpaid
+            : ratio > OverAbove ? PayVerdict.Overpaid
             : PayVerdict.Fair;
-        var text = Loc.F($"Pay_{verdict}", Round(market), Round(low), Round(high), s / market);
-        return new SalaryAssessment(s, market, low, high, verdict, text);
+        return new SalaryAssessment(contract.Salary, fair, low, high, verdict, Loc.F($"Pay_{verdict}", Round(fair), low, high, ratio));
     }
 
-    /// <summary>Salaries rounded like the game's offers (1 000 steps, 5 000 above 100 000).</summary>
-    public static double Round(double v) => v >= 100_000 ? Math.Round(v / 5_000) * 5_000 : Math.Round(v / 1_000) * 1_000;
+    /// <summary>Salaries rounded like the game's offers (1 000 steps).</summary>
+    public static double Round(double v) => Math.Round(v / 1_000) * 1_000;
+    private static double RoundUp(double v) => Math.Ceiling(v / 1_000) * 1_000;
+    private static double RoundDown(double v) => Math.Floor(v / 1_000) * 1_000;
 }

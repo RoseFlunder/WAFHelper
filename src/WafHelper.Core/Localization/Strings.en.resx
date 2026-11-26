@@ -31,20 +31,20 @@
   <data name="Ui_GoalsInGameHint" xml:space="preserve"><value>Current goal and progress from the game, compared with our recommendation for the main position. Following goals (2–5) can't be read yet.</value></data>
   <data name="Ui_Contract" xml:space="preserve"><value>Contract &amp; salary</value></data>
   <data name="Contract_Line" xml:space="preserve"><value>Salary €{0:#,0} / season · until {1:dd.MM.yyyy}</value></data>
-  <data name="Contract_Market" xml:space="preserve"><value>Usual for level {0} in this league: €{1:#,0} (usual range €{2:#,0} – {3:#,0}, {4} contracts of the last 3 years)</value></data>
-  <data name="Contract_Offer" xml:space="preserve"><value>Guide value for an offer: €{0:#,0} – {1:#,0} (market middle to upper usual range; estimated from the league's contracts, not the game's formula)</value></data>
+  <data name="Contract_Market" xml:space="preserve"><value>Fair for strength {0:0.0}: €{1:#,0} (€{2:#,0} – {3:#,0} count as fair in the game; calibrated on 6 player profiles, market from {4} league contracts)</value></data>
+  <data name="Contract_Offer" xml:space="preserve"><value>Acceptable for both sides: €{0:#,0} – {1:#,0} – below he counts as underpaid (satisfaction −2), above as overpaid</value></data>
   <data name="Contract_Extras" xml:space="preserve"><value>further contract values (not labelled yet): {0:#,0} · {1:#,0} · {2:#,0}</value></data>
-  <data name="Pay_NoContract" xml:space="preserve"><value>no contract found – usual range €{0:#,0} – {1:#,0}</value></data>
+  <data name="Pay_NoContract" xml:space="preserve"><value>no contract found – fair would be €{0:#,0} – {1:#,0}</value></data>
   <data name="Pay_Unknown" xml:space="preserve"><value>salary unknown</value></data>
-  <data name="Pay_StronglyUnderpaid" xml:space="preserve"><value>well below market ({3:P0} of €{0:#,0}) – will probably ask for more soon</value></data>
-  <data name="Pay_Underpaid" xml:space="preserve"><value>below market ({3:P0} of €{0:#,0})</value></data>
-  <data name="Pay_Fair" xml:space="preserve"><value>in line with the market ({3:P0} of €{0:#,0})</value></data>
-  <data name="Pay_Overpaid" xml:space="preserve"><value>above market ({3:P0} of €{0:#,0})</value></data>
-  <data name="Pay_StronglyOverpaid" xml:space="preserve"><value>well above market ({3:P0} of €{0:#,0})</value></data>
+  <data name="Pay_StronglyUnderpaid" xml:space="preserve"><value>strongly underpaid ({3:P0} of the fair €{0:#,0}) – will soon ask for more</value></data>
+  <data name="Pay_Underpaid" xml:space="preserve"><value>underpaid ({3:P0} of the fair €{0:#,0}; fair from €{1:#,0})</value></data>
+  <data name="Pay_Fair" xml:space="preserve"><value>fair ({3:P0} of the fair €{0:#,0})</value></data>
+  <data name="Pay_Overpaid" xml:space="preserve"><value>overpaid ({3:P0} of the fair €{0:#,0}; fair up to €{2:#,0})</value></data>
+  <data name="Pay_StronglyOverpaid" xml:space="preserve"><value>strongly overpaid ({3:P0} of the fair €{0:#,0})</value></data>
+  <data name="Ui_SalariesHint" xml:space="preserve"><value>Salary per season against the fair salary for the player's strength – thresholds as in the game (calibrated on six player profiles), market level from the own league's contracts.</value></data>
   <data name="Ui_TabContracts" xml:space="preserve"><value>Contracts</value></data>
   <data name="Ui_NoContracts" xml:space="preserve"><value>No contract data found in the save.</value></data>
   <data name="Ui_Salaries" xml:space="preserve"><value>Squad salaries</value></data>
-  <data name="Ui_SalariesHint" xml:space="preserve"><value>Salary per season against the own league's market (contracts of all the league's first teams, last 3 years, by level). The game's thresholds for under/overpaid are not known yet.</value></data>
   <data name="Ui_Tasks" xml:space="preserve"><value>Assign tasks</value></data>
   <data name="Ui_TasksHint" xml:space="preserve"><value>Suggestion for the recommended starting eleven. The game gives no rules – ranked by matching skills, foot and character.</value></data>
   <data name="Task_Line" xml:space="preserve"><value>{0}: {1}</value></data>

@@ -11,7 +11,7 @@ public sealed class PlayerDetailViewModel
     public PlayerDetailViewModel(Player p, PlayerEvaluator evaluator, DateOnly today, Core.Save.CurrentTrainingGoal? gameGoal = null,
         Core.Save.Contract? contract = null, SalaryMarket? market = null)
     {
-        Contract = ContractLines(p, contract, market, evaluator.EstimatedStrength(p));
+        Contract = ContractLines(p, contract, market, today);
         Player = p;
         var type = PlayerTypeEstimator.Estimate(p);
         Header = p.Name;
@@ -90,20 +90,20 @@ public sealed class PlayerDetailViewModel
         _ => Palette.Neutral,
     };
 
-    private static List<TrainingLineViewModel> ContractLines(Player p, Core.Save.Contract? contract, SalaryMarket? market, double strength)
+    private static List<TrainingLineViewModel> ContractLines(Player p, Core.Save.Contract? contract, SalaryMarket? market, DateOnly today)
     {
         var lines = new List<TrainingLineViewModel>();
         if (contract is null && market is null) return lines;
-        var a = market?.Assess(p, contract, strength);
+        var a = market?.Assess(p, contract, today);
         if (contract is not null)
             lines.Add(new TrainingLineViewModel(Loc.F("Contract_Line", contract.Salary, contract.End), a?.Text ?? "",
                 a is null ? Palette.Neutral : PayBrush(a.Verdict)));
         if (market is not null && a is not null)
             lines.Add(new TrainingLineViewModel(Loc.F("Contract_Offer", a.Low, a.High),
-                Loc.F("Contract_Market", strength, SalaryMarket.Round(a.Fair), a.Low, a.High, market.SampleSize),
+                Loc.F("Contract_Market", p.Level, SalaryMarket.Round(a.Fair), a.Low, a.High, market.SampleSize, p.Age(today) ?? 0),
                 Palette.Analytiker));
-        if (contract is { } c && (c.Value2 > 0 || c.Value3 > 0 || c.Value4 > 0))
-            lines.Add(new TrainingLineViewModel(Loc.F("Contract_Extras", c.Value2, c.Value3, c.Value4), "", Palette.Neutral));
+        if (contract is { } c && (c.SigningFee > 0 || c.WinBonus > 0 || c.AppearanceBonus > 0))
+            lines.Add(new TrainingLineViewModel(Loc.F("Contract_Extras", c.WinBonus, c.AppearanceBonus, c.SigningFee), "", Palette.Neutral));
         return lines;
     }
 

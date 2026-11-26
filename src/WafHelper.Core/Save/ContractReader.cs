@@ -3,12 +3,14 @@ using System.Buffers.Binary;
 namespace WafHelper.Core.Save;
 
 /// <summary>
-/// A player's contract with the own club (research/SAVEFORMAT.md "Contracts"). <see cref="Salary"/> is the first money
-/// value of the record (Božić 170 000, Janzen 27 000, youth keeper Kersten 44 000) – most likely per season; the other
-/// three are not labelled yet (second: large, often 0 – release clause or signing fee?; third/fourth: a few hundred –
-/// bonuses?).
+/// A player's contract with the own club (research/SAVEFORMAT.md "Contracts"), labelled from the game's contract screen
+/// (Vukić: Handgeld 0 €, Grundgehalt 105 000 € p.J., Siegprämie 500 €, Einsatzprämie 650 €; Božić: 0 / 170 000 / 2 000 / 1 200).
 /// </summary>
-public sealed record Contract(DateOnly Start, DateOnly End, double Salary, double Value2, double Value3, double Value4);
+/// <param name="Salary">Basic salary per year ("Grundgehalt … p.J.").</param>
+/// <param name="SigningFee">"Handgeld" paid when signing.</param>
+/// <param name="WinBonus">"Siegprämie" per win.</param>
+/// <param name="AppearanceBonus">"Einsatzprämie" per appearance.</param>
+public sealed record Contract(DateOnly Start, DateOnly End, double Salary, double SigningFee, double WinBonus, double AppearanceBonus);
 
 /// <summary>
 /// Contract records: <c>+0 u32 player ID · +4 u32 club ID · +8 u32 contract no. · +12 u32 start (Julian day) ·

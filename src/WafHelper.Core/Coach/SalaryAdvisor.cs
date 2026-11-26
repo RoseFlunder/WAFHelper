@@ -20,25 +20,26 @@ public sealed record SalaryAssessment(double Salary, double Fair, double Low, do
 /// <para>Market: log-linear fit of salary by level over contracts signed in the last three years by players of the
 /// league's first teams (fixture 3. Liga: ≈ 58 000 at level 5 … 191 000 at level 8, × 1.49 per level); levels below 4 are
 /// paid about the league's minimum.</para>
-/// <para>Game verdict, calibrated on six profiles (26.11.2026): the game judges by the player's <b>strength</b> (Sinn
-/// 68 000 € at 6.2 is underpaid, Welz 70 000 € at 5.6 is fine) against a fair salary of
-/// <see cref="FairFactor"/> × the market at that strength (≈ 79 000 € at 6.0 in the 3. Liga); fair = 91.5 %–109 % of it,
-/// strongly overpaid from 140 % (Božić 170 000 € at 6.7), strongly underpaid below 71 % (Janzen 38 %); goalkeepers
-/// × <see cref="GoalkeeperFactor"/>. Checked on eight profiles: Welz, Schimmelpfennig, Ewers (TW) fair; Sinn under;
-/// Janzen strongly under; Roßmann, Fritsche over; Božić strongly over.</para>
-/// <para>In the game an overpaid player gains satisfaction (+1), an underpaid one loses it (−2).</para>
+/// <para>Game verdict, calibrated on nine player screens (26.11.2026). The game judges by the <b>level</b> (Stufe) and
+/// age: fair salary = <see cref="FairFactor"/> × the league's typical salary at level 6, × <see cref="GamePerLevel"/> per
+/// level (3. Liga ≈ 75 800 € at level 6, 106 900 € at level 7), from age <see cref="VeteranFrom"/> × <see cref="VeteranPerYear"/>
+/// per year. Fair = <see cref="UnderBelow"/>–<see cref="OverAbove"/> of it, strongly overpaid above
+/// <see cref="StronglyOverAbove"/>, strongly underpaid below <see cref="StronglyUnderBelow"/>.
+/// Reproduced: Welz 92 %, Schimmelpfennig 106 % fair; Ewers (34) 98 % fair; Sinn 90 % under; Janzen 36 % strongly
+/// under; Roßmann 112 %, Fritsche 136 %, Vukić 139 % over; Božić 159 % strongly over. Margins are small (Welz/Sinn
+/// 70 000 / 68 000 € on either side of the lower edge); the veteran rate rests on Ewers alone.</para>
+/// <para>In the game an overpaid player gains satisfaction (+1), an underpaid one loses it (−2, strongly −4).</para>
 /// </summary>
 public sealed class SalaryMarket
 {
-    /// <summary>The game's fair salary relative to the league market at the same strength.</summary>
-    public const double FairFactor = 0.915;
-    public const double UnderBelow = 0.915, OverAbove = 1.093, StronglyOverAbove = 1.40, StronglyUnderBelow = 1 / 1.40;
-    /// <summary>
-    /// Goalkeepers are paid less: in the league they earn 0.63 × what field players of the same level earn (median 0.66
-    /// vs. 1.05, contracts of the last three years), and the game agrees – Ewers (TW, 64 000 € at 6.9) has no pay remark.
-    /// </summary>
-    public const double GoalkeeperFactor = 0.63;
-    /// <summary>Levels below this are paid about the league's minimum (3. Liga: levels 2–4 all ≈ 36 000–40 000).</summary>
+    /// <summary>The game's fair salary at level 6 relative to the league's typical salary at level 6.</summary>
+    public const double FairFactor = 0.882;
+    /// <summary>Growth of the game's fair salary per level (the league market grows a little faster, ≈ × 1.49).</summary>
+    public const double GamePerLevel = 1.41;
+    public const double UnderBelow = 0.91, OverAbove = 1.09, StronglyOverAbove = 1.48, StronglyUnderBelow = 1 / 1.48;
+    /// <summary>From this age the fair salary drops by <see cref="VeteranPerYear"/> per year (Ewers, 34: × 0.61).</summary>
+    public const int VeteranFrom = 31;
+    public const double VeteranPerYear = 0.85;    /// <summary>Levels below this are paid about the league's minimum (3. Liga: levels 2–4 all ≈ 36 000–40 000).</summary>
     public const int FitFromLevel = 4;
     private readonly double _a, _b, _floor;
 
@@ -74,20 +75,24 @@ public sealed class SalaryMarket
     /// <summary>Salary growth per level / strength point (e.g. 1.49 = +49 %).</summary>
     public double PerLevel => Math.Exp(_b);
 
-    /// <summary>The game's fair salary at <paramref name="strength"/>.</summary>
-    public double Fair(double strength, bool goalkeeper = false) =>
-        FairFactor * Typical(strength) * (goalkeeper ? GoalkeeperFactor : 1);
-
-    /// <summary>Salary range the game counts as fair at <paramref name="strength"/> (acceptable for both sides).</summary>
-    public (double From, double To) FairRange(double strength, bool goalkeeper = false) =>
-        (RoundUp(Fair(strength, goalkeeper) * UnderBelow), RoundDown(Fair(strength, goalkeeper) * OverAbove));
-
-    /// <param name="strength">The player's strength ("Stärke", e.g. <see cref="PlayerEvaluator.EstimatedStrength"/>).</param>
-    public SalaryAssessment Assess(Player p, Contract? contract, double strength)
+    /// <summary>The game's fair salary per year at <paramref name="level"/> and <paramref name="age"/>.</summary>
+    public double Fair(int level, int? age = null)
     {
-        var goalkeeper = p.MainPosition == Position.TW;
-        var fair = Fair(strength, goalkeeper);
-        var (low, high) = FairRange(strength, goalkeeper);
+        var fair = FairFactor * Typical(6) * Math.Pow(GamePerLevel, level - 6);
+        var minimum = FairFactor * Typical(FitFromLevel - 1); // weakest players: the league's minimum pay
+        var veteran = age is { } a && a > VeteranFrom ? Math.Pow(VeteranPerYear, a - VeteranFrom) : 1; // 34 → 0.85³
+        return Math.Max(fair, minimum) * veteran;
+    }
+
+    /// <summary>Salary range the game counts as fair (acceptable for both sides).</summary>
+    public (double From, double To) FairRange(int level, int? age = null) =>
+        (RoundUp(Fair(level, age) * UnderBelow), RoundDown(Fair(level, age) * OverAbove));
+
+    public SalaryAssessment Assess(Player p, Contract? contract, DateOnly today)
+    {
+        var age = p.Age(today);
+        var fair = Fair(p.Level, age);
+        var (low, high) = FairRange(p.Level, age);
         if (contract is null) return new SalaryAssessment(0, fair, low, high, PayVerdict.Unknown, Loc.F("Pay_NoContract", low, high));
         var ratio = contract.Salary / fair;
         var verdict = ratio < StronglyUnderBelow ? PayVerdict.StronglyUnderpaid

@@ -191,9 +191,13 @@ per contract, not aligned, in one area ordered by contract number (fixture ≈ 0
 | +8 | u32 contract number (ascending) |
 | +12 | u32 start (Julian day) |
 | +16 | u32 end (Julian day, usually 30.06.) |
-| +20 | double **salary** (Božić 170 000, Janzen 27 000; most likely per season – unit still to confirm in the game) |
-| +28 | double – large, often 0 (Tölle 200 000, Kast 180 000): release clause or signing fee? |
-| +36, +44 | double – a few hundred (Božić 2 000 / 1 200): bonuses? |
+| +20 | double **Grundgehalt per year** ("p.J." on the contract screen; Vukić 105 000, Božić 170 000) |
+| +28 | double Handgeld (signing fee; 0 for both, Tölle 200 000, Kast 180 000) |
+| +36 | double Siegprämie (win bonus; Vukić 500, Božić 2 000) |
+| +44 | double Einsatzprämie (appearance bonus; Vukić 650, Božić 1 200) |
+
+Labelled from the contract screens of Vukić and Božić (26.11.2026). Not in the record: Marktwert (Vukić 420 000 €,
+Božić 1.5 Mio €), release clause, extension options, "Vertragsauflösung Abstieg".
 
 Players keep older contracts (other clubs); the newest by start date is the current one.
 Only 30 current contracts name the own club (24 first team + 6 others, e.g. Krasser of the second team); the rest of the
@@ -205,14 +209,15 @@ own squad (14 ms) and, for the salary market, every contract of the league's fir
 ≈ 39 000 (L4), 58 000 (L5), 86 000 (L6), 128 000 (L7), 191 000 (L8) – × 1.49 per level; levels 2–4 are paid about
 the same minimum (≈ 38 000). Age and talent hardly matter.
 
-**The game's pay verdict** (motivation screen: "Ist unterbezahlt" −2 satisfaction, "Ist überbezahlt" +1, "Ist stark
-überbezahlt" +1; not stored – computed) is calibrated on six profiles (26.11.2026): it depends on the player's
-**strength**, not only his level (Sinn 68 000 € at 6.2 underpaid, Welz 70 000 € at 5.6 fine). Fair salary =
-0.915 × league market at that strength (≈ 79 000 € at 6.0 in the 3. Liga, × 1.49 per point); fair = 91.5 %–109 %,
-strongly overpaid above 140 % (Božić 163 %), strongly underpaid below 71 % (Janzen 38 %). **Goalkeepers × 0.63**
-(league: goalkeepers earn 0.63 × field players of the same level; Ewers, TW 34 y, 64 000 € = 92 % → no remark). Age
-does not lower it (older players earn more in the league). Eight profiles reproduced (Welz 104 %, Schimmelpfennig
-101 %, Ewers 92 %, Sinn 81 %, Janzen 38 %, Roßmann 115 %, Fritsche 125 %, Božić 163 %).
+**The game's pay verdict** (motivation screen: "Ist unterbezahlt" −2 satisfaction, "Ist stark unterbezahlt" −4,
+"Ist überbezahlt" / "stark überbezahlt" +1; not stored – computed) is calibrated on nine player screens
+(26.11.2026). It depends on the **level and age**: fair salary = 0.882 × the league's typical salary at level 6
+(3. Liga ≈ 75 800 €), × 1.41 per level (≈ 106 900 € at level 7), from age 31 × 0.85 per year (Ewers, 34: × 0.61).
+Fair = 91–109 %, strongly overpaid above 148 %, strongly underpaid below 68 %. Reproduced: Welz 92 %,
+Schimmelpfennig 106 %, Ewers 97 % fair; Sinn 90 % under; Janzen 36 % strongly under; Roßmann 112 %, Fritsche 136 %,
+Vukić 138 % over; Božić 159 % strongly over. A strength-based model and a goalkeeper factor were tried and
+rejected (Vukić, TW at 5.7, is only "überbezahlt"). Margins are small (Welz 70 000 / Sinn 68 000 € on either side
+of the lower edge), and the veteran rate rests on Ewers alone.
 ## Current game date
 
 **Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts

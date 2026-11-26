@@ -455,9 +455,10 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private void UpdateSalaries()
     {
         Salaries.Clear();
-        _salaryMarket = _save is not null && GameDate is { } today ? SalaryMarket.Build(_save, today) : null;
+        var today = GameDate ?? DateOnly.FromDateTime(DateTime.Today);
+        _salaryMarket = _save is not null ? SalaryMarket.Build(_save, today) : null;
         if (_save is null || _salaryMarket is null) { HasSalaries = false; return; }
-        foreach (var (p, a) in CurrentSquad.Select(p => (p, a: _salaryMarket.Assess(p, _save.Contracts.GetValueOrDefault(p.Id), _evaluator.EstimatedStrength(p))))
+        foreach (var (p, a) in CurrentSquad.Select(p => (p, a: _salaryMarket.Assess(p, _save.Contracts.GetValueOrDefault(p.Id), today)))
                      .OrderByDescending(x => Math.Abs(Math.Log(Math.Max(x.a.Ratio, 0.01)))))
         {
             var end = _save.Contracts.TryGetValue(p.Id, out var c) ? Loc.F("Contract_Line", c.Salary, c.End) : Loc.T("Pay_Unknown");
@@ -548,7 +549,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private void SelectPlayer(Player p)
     {
-        SelectedPlayer = new PlayerDetailViewModel(p, _evaluator, DateOnly.FromDateTime(DateTime.Today),
+        // the game's date, not the computer's: ages (and the veteran pay rule) depend on it
+        SelectedPlayer = new PlayerDetailViewModel(p, _evaluator, GameDate ?? DateOnly.FromDateTime(DateTime.Today),
             CurrentTrainingGoals.GetValueOrDefault(p.Id), _save?.Contracts.GetValueOrDefault(p.Id), _salaryMarket);
         HasSelectedPlayer = true;
         SelectedTab = PlayerTabIndex;

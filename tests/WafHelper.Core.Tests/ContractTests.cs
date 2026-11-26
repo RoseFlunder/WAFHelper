@@ -13,7 +13,7 @@ public class ContractTests(ITestOutputHelper output)
         if (Fixtures.OldenburgSave.Value is not { } s) return;
         foreach (var p in s.Squad.OrderByDescending(p => s.Contracts.GetValueOrDefault(p.Id)?.Salary))
             output.WriteLine(s.Contracts.TryGetValue(p.Id, out var c)
-                ? $"{p.ShortName,-24} L{p.Level} {c.Start:dd.MM.yyyy}–{c.End:dd.MM.yyyy} {c.Salary,9:#,0} | {c.Value2,9:#,0} | {c.Value3,6:#,0} | {c.Value4,6:#,0}"
+                ? $"{p.ShortName,-24} L{p.Level} {c.Start:dd.MM.yyyy}–{c.End:dd.MM.yyyy} {c.Salary,9:#,0} | Handgeld {c.SigningFee,9:#,0} | Sieg {c.WinBonus,6:#,0} | Einsatz {c.AppearanceBonus,6:#,0}"
                 : $"{p.ShortName,-24} –");
         Assert.Equal(s.Squad.Count, s.Contracts.Count);
         Assert.All(s.Contracts.Values, c => Assert.True(c.End > c.Start && c.Salary > 0));
@@ -39,20 +39,30 @@ public class ContractTests(ITestOutputHelper output)
         Assert.NotNull(market);
         output.WriteLine($"league contracts {s.LeagueContracts.Count}, recent {market.SampleSize}, ×{market.PerLevel:0.00} per level");
         for (var l = 4; l <= 9; l++) output.WriteLine($"  level {l}: {market.Typical(l),9:#,0}");
-        var ev = new Coach.PlayerEvaluator();
-        foreach (var p in s.Squad.OrderBy(p => ev.EstimatedStrength(p)))
+        foreach (var p in s.Squad.OrderBy(p => p.Level).ThenBy(p => p.Age(today)))
         {
-            var a = market.Assess(p, s.Contracts.GetValueOrDefault(p.Id), ev.EstimatedStrength(p));
-            output.WriteLine($"{p.ShortName,-24} Stä {ev.EstimatedStrength(p):0.0} {a.Salary,9:#,0} vs fair {a.Fair,9:#,0} ({a.Low:#,0}–{a.High:#,0}) {a.Verdict,-18} {a.Text}");
+            var a = market.Assess(p, s.Contracts.GetValueOrDefault(p.Id), today);
+            output.WriteLine($"{p.ShortName,-24} L{p.Level} {p.Age(today)} J {a.Salary,9:#,0} vs fair {a.Fair,9:#,0} ({a.Low:#,0}–{a.High:#,0}) {a.Verdict,-18} {a.Text}");
         }
         Assert.InRange(s.LeagueContracts.Count, 300, 1000);
         Assert.InRange(market.PerLevel, 1.2, 1.6);             // salaries grow steeply with the level
         Assert.InRange(market.Typical(7), 100_000, 200_000);   // 3. Liga, level 7
-        Assert.Equal(Coach.PayVerdict.StronglyUnderpaid, market.Assess(s.Players[39356], s.Contracts[39356], ev.EstimatedStrength(s.Players[39356])).Verdict); // Janzen 27 000
-        Assert.Equal(Coach.PayVerdict.Unknown, market.Assess(s.Players[39350], null, 6.7).Verdict);
+        Assert.Equal(Coach.PayVerdict.StronglyUnderpaid, market.Assess(s.Players[39356], s.Contracts[39356], today).Verdict); // Janzen 27 000
+        Assert.Equal(Coach.PayVerdict.Unknown, market.Assess(s.Players[39350], null, today).Verdict);
     }
 
     /// <summary>Pay labels from the players' motivation screens in the game (26.11.2026).</summary>
+    [Fact]
+    public void Contract_values_match_the_contract_screen()
+    {
+        if (Fixtures.OldenburgSave.Value is not { } s) return;
+        // Vukić: Handgeld 0 €, Grundgehalt 105 000 € p.J., Siegprämie 500 €, Einsatzprämie 650 €, bis 30.06.2032
+        Assert.Equal(new DateOnly(2032, 6, 30), s.Contracts[39355].End);
+        Assert.Equal((105_000d, 0d, 500d, 650d), (s.Contracts[39355].Salary, s.Contracts[39355].SigningFee, s.Contracts[39355].WinBonus, s.Contracts[39355].AppearanceBonus));
+        // Božić: 0 / 170 000 / 2 000 / 1 200, bis 30.06.2030
+        Assert.Equal((170_000d, 0d, 2_000d, 1_200d), (s.Contracts[39350].Salary, s.Contracts[39350].SigningFee, s.Contracts[39350].WinBonus, s.Contracts[39350].AppearanceBonus));
+    }
+
     [Theory]
     [InlineData(38382u, Coach.PayVerdict.Fair)]              // Welz: no pay remark
     [InlineData(39341u, Coach.PayVerdict.Fair)]              // Schimmelpfennig: no pay remark
@@ -62,12 +72,13 @@ public class ContractTests(ITestOutputHelper output)
     [InlineData(39350u, Coach.PayVerdict.StronglyOverpaid)]  // Božić: "Ist stark überbezahlt."
     [InlineData(39353u, Coach.PayVerdict.Fair)]              // Ewers (TW, 34): no pay remark
     [InlineData(39356u, Coach.PayVerdict.StronglyUnderpaid)] // Janzen: "Ist stark unterbezahlt."
+    [InlineData(39355u, Coach.PayVerdict.Overpaid)]          // Vukić (TW): "Ist überbezahlt." (not strongly)
     public void Pay_verdict_matches_the_game(uint id, Coach.PayVerdict expected)
     {
         if (Fixtures.OldenburgSave.Value is not { GameDate: { } today } s) return;
         var market = Coach.SalaryMarket.Build(s, today)!;
         var p = s.Players[id];
-        var a = market.Assess(p, s.Contracts[id], new Coach.PlayerEvaluator().EstimatedStrength(p));
+        var a = market.Assess(p, s.Contracts[id], today);
         output.WriteLine($"{p.ShortName}: {a.Salary:#,0} / fair {a.Fair:#,0} = {a.Ratio:P0} → {a.Verdict}");
         Assert.Equal(expected, a.Verdict);
     }

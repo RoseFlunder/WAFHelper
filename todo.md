@@ -14,7 +14,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Vertragswerte zuordnen** (M5) – ein Vertragsbildschirm (Gehalt, Prämien, Ausstiegsklausel) als Referenz.
+1. **Veteranenabzug prüfen** (M5) – Motivationsbildschirm von Lühr, Ochs oder Niebuhr.
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Nachfolgende Trainingsziele (2–5)** finden (wie Ziel 1: Ziel im Spiel ändern, Speicher vergleichen).
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -84,8 +84,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] Kaderanalyse: Positionen ohne Backup, Altersstruktur, Spieler mit Potenzial (Talent, höchster Karrierewert).
 - [x] ~~**Vertragsende und Gehalt**~~ – Vertragsdatensätze (Start, Ende, Gehalt, drei weitere Werte); Tab „Verträge“ und Abschnitt „Vertrag & Gehalt“ im Spielerprofil: Gehalt gegen den Markt der eigenen Liga (526 Verträge), Richtwert für ein Angebot.
 - [x] ~~**Gehaltsbewertung des Spiels kalibrieren**~~ – an sechs Spielerprofilen: faires Gehalt = 0,915 × Liga-Markt bei der **Stärke** des Spielers, angemessen 91,5–109 %, stark überbezahlt ab 140 %; alle sechs stimmen. App zeigt „für beide Seiten akzeptabel: von – bis“.
-- [x] ~~Schwelle „stark unterbezahlt“~~ – Janzen (38 %) bestätigt; Torhüter × 0,63 (Ewers ohne Bemerkung). Acht Profile stimmen.
-- [ ] Gehaltseinheit (pro Saison?) und die drei weiteren Vertragswerte (Ausstiegsklausel? Prämien?) im Vertragsbildschirm bestätigen.
+- [x] ~~Gehaltsbewertung neu kalibriert~~ – an neun Profilen: nach **Stufe und Alter** (nicht Stärke, kein Torhüterfaktor – Vukić widerlegt beides); Vertragswerte benannt (Grundgehalt p.J., Handgeld, Sieg-, Einsatzprämie).
+- [ ] Marktwert finden (Vukić 420 000 €, Božić 1,5 Mio €) – nicht im Vertragsdatensatz; Veteranenabzug an weiteren Spielern über 31 prüfen (Lühr 33, Ochs 31, Niebuhr 32).
 - [ ] Rückennummer, Einsätze/Tore der Saison dekodieren (Spielberichte mit Spieler-IDs als mögliche Quelle, Kaderliste vom 26.11.2026 als Referenz).
 
 ## M6 · Komfort & Auslieferung

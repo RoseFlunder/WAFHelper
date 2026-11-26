@@ -80,7 +80,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## M5 · Kader & Nachwuchs
 
-- [ ] **2. Mannschaft, U19, U17** anzeigen (z. B. Krasser, Klatt, Dehn) – Kandidaten für Hochziehen.
+- [ ] **2. Mannschaft, U19, U17** anzeigen (z. B. Krasser, Klatt, Dehn) – Kandidaten für Hochziehen. Stand 26.11.: nicht über Verträge (nur 6 Spieler außerhalb der Profis haben einen mit dem Verein), nicht über den Mannschaftsdatensatz der 2. Mannschaft (Kaderliste leer), nicht über Datensatz-Byte 36 → braucht die Kaderliste der 2. Mannschaft aus dem Spiel als Referenz (siehe SAVEFORMAT.md „Contracts“).
 - [ ] Kaderanalyse: Positionen ohne Backup, Altersstruktur, Spieler mit Potenzial (Talent, höchster Karrierewert).
 - [x] ~~**Vertragsende und Gehalt**~~ – Vertragsdatensätze (Start, Ende, Gehalt, drei weitere Werte); Tab „Verträge“ und Abschnitt „Vertrag & Gehalt“ im Spielerprofil: Gehalt gegen den Markt der eigenen Liga (526 Verträge), Richtwert für ein Angebot.
 - [ ] **Gehaltsbewertung des Spiels kalibrieren**: im Spielerprofil angezeigte Stufe (stark unterbezahlt … stark überbezahlt) für einige Spieler notieren und die Schwellen von `SalaryMarket` anpassen; Einheit (pro Saison?) und die drei weiteren Vertragswerte (Ausstiegsklausel? Prämien?) im Vertragsbildschirm bestätigen.

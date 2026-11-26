@@ -195,7 +195,11 @@ per contract, not aligned, in one area ordered by contract number (fixture ≈ 0
 | +28 | double – large, often 0 (Tölle 200 000, Kast 180 000): release clause or signing fee? |
 | +36, +44 | double – a few hundred (Božić 2 000 / 1 200): bonuses? |
 
-Players keep older contracts (other clubs); the newest by start date is the current one. `ContractReader` reads the
+Players keep older contracts (other clubs); the newest by start date is the current one.
+Only 30 current contracts name the own club (24 first team + 6 others, e.g. Krasser of the second team); the rest of the
+second team and the youth have none with club 22 or the team references 0x01…04000016. The own second team's team record
+(fixture 0x6DD7534) has a lineup with gaps and an empty squad list. Record byte 36 (12 players ≠ 0xFF, values 1–20) is not
+the team either. → The second team / youth squads still need a reference list from the game. `ContractReader` reads the
 own squad (14 ms) and, for the salary market, every contract of the league's first teams in ± 8 MB around them
 (fixture 3. Liga: 526 current contracts). Salary by level (contracts of the last three years, level ≥ 4):
 ≈ 39 000 (L4), 58 000 (L5), 86 000 (L6), 128 000 (L7), 191 000 (L8) – × 1.49 per level; levels 2–4 are paid about

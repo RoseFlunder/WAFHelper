@@ -14,7 +14,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Stark unterbezahlt prüfen** (M5) – Janzen, Ewers oder Pauli im Motivationsbildschirm ansehen.
+1. **Vertragswerte zuordnen** (M5) – ein Vertragsbildschirm (Gehalt, Prämien, Ausstiegsklausel) als Referenz.
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Nachfolgende Trainingsziele (2–5)** finden (wie Ziel 1: Ziel im Spiel ändern, Speicher vergleichen).
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -84,7 +84,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] Kaderanalyse: Positionen ohne Backup, Altersstruktur, Spieler mit Potenzial (Talent, höchster Karrierewert).
 - [x] ~~**Vertragsende und Gehalt**~~ – Vertragsdatensätze (Start, Ende, Gehalt, drei weitere Werte); Tab „Verträge“ und Abschnitt „Vertrag & Gehalt“ im Spielerprofil: Gehalt gegen den Markt der eigenen Liga (526 Verträge), Richtwert für ein Angebot.
 - [x] ~~**Gehaltsbewertung des Spiels kalibrieren**~~ – an sechs Spielerprofilen: faires Gehalt = 0,915 × Liga-Markt bei der **Stärke** des Spielers, angemessen 91,5–109 %, stark überbezahlt ab 140 %; alle sechs stimmen. App zeigt „für beide Seiten akzeptabel: von – bis“.
-- [ ] Schwelle „stark unterbezahlt“ prüfen (angenommen < 71 %; Kandidaten: Janzen 38 %, Ewers 58 %, Pauli 26 %) und Gehaltseinheit sowie die drei weiteren Vertragswerte im Vertragsbildschirm bestätigen.
+- [x] ~~Schwelle „stark unterbezahlt“~~ – Janzen (38 %) bestätigt; Torhüter × 0,63 (Ewers ohne Bemerkung). Acht Profile stimmen.
+- [ ] Gehaltseinheit (pro Saison?) und die drei weiteren Vertragswerte (Ausstiegsklausel? Prämien?) im Vertragsbildschirm bestätigen.
 - [ ] Rückennummer, Einsätze/Tore der Saison dekodieren (Spielberichte mit Spieler-IDs als mögliche Quelle, Kaderliste vom 26.11.2026 als Referenz).
 
 ## M6 · Komfort & Auslieferung

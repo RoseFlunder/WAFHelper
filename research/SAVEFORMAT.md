@@ -209,8 +209,10 @@ the same minimum (≈ 38 000). Age and talent hardly matter.
 überbezahlt" +1; not stored – computed) is calibrated on six profiles (26.11.2026): it depends on the player's
 **strength**, not only his level (Sinn 68 000 € at 6.2 underpaid, Welz 70 000 € at 5.6 fine). Fair salary =
 0.915 × league market at that strength (≈ 79 000 € at 6.0 in the 3. Liga, × 1.49 per point); fair = 91.5 %–109 %,
-strongly overpaid above 140 % (Božić 163 %); strongly underpaid assumed below 71 %. All six reproduced
-(Welz 104 %, Schimmelpfennig 101 %, Sinn 81 %, Roßmann 115 %, Fritsche 125 %, Božić 163 %).
+strongly overpaid above 140 % (Božić 163 %), strongly underpaid below 71 % (Janzen 38 %). **Goalkeepers × 0.63**
+(league: goalkeepers earn 0.63 × field players of the same level; Ewers, TW 34 y, 64 000 € = 92 % → no remark). Age
+does not lower it (older players earn more in the league). Eight profiles reproduced (Welz 104 %, Schimmelpfennig
+101 %, Ewers 92 %, Sinn 81 %, Janzen 38 %, Roßmann 115 %, Fritsche 125 %, Božić 163 %).
 ## Current game date
 
 **Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts

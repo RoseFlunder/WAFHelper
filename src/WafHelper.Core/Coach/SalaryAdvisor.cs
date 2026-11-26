@@ -23,8 +23,9 @@ public sealed record SalaryAssessment(double Salary, double Fair, double Low, do
 /// <para>Game verdict, calibrated on six profiles (26.11.2026): the game judges by the player's <b>strength</b> (Sinn
 /// 68 000 € at 6.2 is underpaid, Welz 70 000 € at 5.6 is fine) against a fair salary of
 /// <see cref="FairFactor"/> × the market at that strength (≈ 79 000 € at 6.0 in the 3. Liga); fair = 91.5 %–109 % of it,
-/// strongly overpaid from 140 % (Božić 170 000 € at 6.7), strongly underpaid assumed below 71 % (symmetric).
-/// Checked: Welz, Schimmelpfennig fair; Sinn under; Roßmann, Fritsche over; Božić strongly over.</para>
+/// strongly overpaid from 140 % (Božić 170 000 € at 6.7), strongly underpaid below 71 % (Janzen 38 %); goalkeepers
+/// × <see cref="GoalkeeperFactor"/>. Checked on eight profiles: Welz, Schimmelpfennig, Ewers (TW) fair; Sinn under;
+/// Janzen strongly under; Roßmann, Fritsche over; Božić strongly over.</para>
 /// <para>In the game an overpaid player gains satisfaction (+1), an underpaid one loses it (−2).</para>
 /// </summary>
 public sealed class SalaryMarket
@@ -32,6 +33,11 @@ public sealed class SalaryMarket
     /// <summary>The game's fair salary relative to the league market at the same strength.</summary>
     public const double FairFactor = 0.915;
     public const double UnderBelow = 0.915, OverAbove = 1.093, StronglyOverAbove = 1.40, StronglyUnderBelow = 1 / 1.40;
+    /// <summary>
+    /// Goalkeepers are paid less: in the league they earn 0.63 × what field players of the same level earn (median 0.66
+    /// vs. 1.05, contracts of the last three years), and the game agrees – Ewers (TW, 64 000 € at 6.9) has no pay remark.
+    /// </summary>
+    public const double GoalkeeperFactor = 0.63;
     /// <summary>Levels below this are paid about the league's minimum (3. Liga: levels 2–4 all ≈ 36 000–40 000).</summary>
     public const int FitFromLevel = 4;
     private readonly double _a, _b, _floor;
@@ -69,17 +75,19 @@ public sealed class SalaryMarket
     public double PerLevel => Math.Exp(_b);
 
     /// <summary>The game's fair salary at <paramref name="strength"/>.</summary>
-    public double Fair(double strength) => FairFactor * Typical(strength);
+    public double Fair(double strength, bool goalkeeper = false) =>
+        FairFactor * Typical(strength) * (goalkeeper ? GoalkeeperFactor : 1);
 
     /// <summary>Salary range the game counts as fair at <paramref name="strength"/> (acceptable for both sides).</summary>
-    public (double From, double To) FairRange(double strength) =>
-        (RoundUp(Fair(strength) * UnderBelow), RoundDown(Fair(strength) * OverAbove));
+    public (double From, double To) FairRange(double strength, bool goalkeeper = false) =>
+        (RoundUp(Fair(strength, goalkeeper) * UnderBelow), RoundDown(Fair(strength, goalkeeper) * OverAbove));
 
     /// <param name="strength">The player's strength ("Stärke", e.g. <see cref="PlayerEvaluator.EstimatedStrength"/>).</param>
     public SalaryAssessment Assess(Player p, Contract? contract, double strength)
     {
-        var fair = Fair(strength);
-        var (low, high) = FairRange(strength);
+        var goalkeeper = p.MainPosition == Position.TW;
+        var fair = Fair(strength, goalkeeper);
+        var (low, high) = FairRange(strength, goalkeeper);
         if (contract is null) return new SalaryAssessment(0, fair, low, high, PayVerdict.Unknown, Loc.F("Pay_NoContract", low, high));
         var ratio = contract.Salary / fair;
         var verdict = ratio < StronglyUnderBelow ? PayVerdict.StronglyUnderpaid

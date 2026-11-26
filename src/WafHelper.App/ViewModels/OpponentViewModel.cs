@@ -13,7 +13,7 @@ public sealed partial class OpponentPlayerViewModel(OpponentPlayer entry, Action
     public string PositionText => entry.Position.Text();
     public string Name => Player.Name;
     public string Detail => $"{Player.MainPosition.Text()} · {Loc.T("Ui_ColLevel")} {Player.Level} · {Loc.T("Ui_ColForm")} {Player.Form} · {Loc.T("Ui_ColFit")} {Player.Fitness}";
-    public string ValueText => entry.Rating.Value.ToString("0.0", Loc.Culture);
+    public string ValueText => entry.Rating.Strength.ToString("0.0", Loc.Culture); // as the game's lineup screen shows it
     public IBrush ValueBrush => entry.Rating.Value >= 6.5 ? Palette.Bad : entry.Rating.Value >= 5.5 ? Palette.Ok : Palette.Good;
     public IBrush TypeBrush => Palette.ForType(PlayerTypeEstimator.Estimate(Player));
     public string TypeGlyph => Palette.GlyphForType(PlayerTypeEstimator.Estimate(Player));

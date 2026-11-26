@@ -89,6 +89,18 @@ public class LiveGameReaderTests(ITestOutputHelper output)
             output.WriteLine($"Kopien {save.Players[id].LastName,-14} {string.Join(" || ", copies)}");
         }
 
+        // strength per squad player: save record vs. live record vs. game table (what the app shows)
+        var ev = new WafHelper.Core.Coach.PlayerEvaluator { GameTables = tables };
+        var model = new WafHelper.Core.Coach.PlayerEvaluator();
+        foreach (var p in first.Squad.OrderBy(p => p.MainPosition))
+        {
+            var saved = save.Players.GetValueOrDefault(p.Id);
+            output.WriteLine($"STÄ {p.ShortName,-24} {p.MainPosition,-3} save L{saved?.Level} live L{p.Level} prog {p.LevelProgress,3} " +
+                             $"model {model.EstimatedStrength(p):0.00} table {(tables.TryGetValue(p.Id, out var t) ? t[p.MainPosition].ToString("0.00") : "-"),5} " +
+                             $"spot {(t is null ? "-" : t.Current.ToString("0.00"))} app {ev.EstimatedStrength(p):0.00} form {p.Form} fit {p.Fitness} sat {p.Satisfaction}");
+        }
+        output.WriteLine($"save file: {newest.Path} ({File.GetLastWriteTime(newest.Path):dd.MM. HH:mm}), save date {save.GameDate:dd.MM.yyyy}, live date {first.GameDate:dd.MM.yyyy}");
+
         var afterScan = GC.GetTotalMemory(true);
         output.WriteLine($"Speicher nach Laden + Vollscan (nach GC): {afterScan / 1_000_000} MB");
 

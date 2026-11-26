@@ -38,7 +38,8 @@ public sealed partial class PitchSlotViewModel(SlotAssignment a, Action<Player> 
     public Player Player => a.Player;
     public string Position => a.Slot.Position.Text();
     public string Name => a.Player.LastName;
-    public string Value => a.Rating.Value.ToString("0.0");
+    /// <summary>Strength as the game shows it (no form, fitness, satisfaction); the match-day value is in the tooltip.</summary>
+    public string Value => a.Rating.Strength.ToString("0.0");
     public int Fitness => a.Player.Fitness;
     public IBrush FitnessBrush => Palette.ForFitness(a.Player.Fitness);
     public int Form => a.Player.Form;
@@ -74,11 +75,11 @@ public sealed partial class BenchItemViewModel(BenchPick b, int number, Action<P
     public string Position => b.CoversPosition.Text();
     public string Name => b.Player.LastName;
     public string Reason => b.Reason;
-    public string Value => b.Rating.Value.ToString("0.0");
+    public string Value => b.Rating.Strength.ToString("0.0");
     public IBrush FitnessBrush => Palette.ForFitness(b.Player.Fitness);
     public string TypeGlyph => Palette.GlyphForType(b.Type);
     public IBrush TypeBrush => Palette.ForType(b.Type);
-    public string Tooltip => Loc.F("Ui_BenchTip", b.Player.Name, b.Reason, b.Player.Fitness, b.Player.Form);
+    public string Tooltip => Loc.F("Ui_BenchTip", b.Player.Name, b.Reason, b.Player.Fitness, b.Player.Form, b.Rating.Strength, b.Rating.Value);
 
     [RelayCommand]
     private void Select() => select(b.Player);

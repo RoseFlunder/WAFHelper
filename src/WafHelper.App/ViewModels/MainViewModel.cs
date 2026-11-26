@@ -558,7 +558,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private PitchViewModel BuildPitch(LineupProposal p, string title, IBrush accent, Func<SlotAssignment, SlotDiff> diff) =>
         new(title,
-            Loc.F("Pitch_Subtitle", p.Formation.Name, p.AverageValue),
+            Loc.F("Pitch_Subtitle", p.Formation.Name, p.AverageValue,
+                p.StartingEleven.Count == 0 ? 0 : p.StartingEleven.Average(x => x.Rating.Strength)),
             p.StartingEleven.Select(a => new PitchSlotViewModel(a, SelectPlayer, diff(a))).ToList(),
             p.Bench.Select((b, i) => new BenchItemViewModel(b, i + 1, SelectPlayer)).ToList(),
             accent);

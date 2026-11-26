@@ -207,6 +207,7 @@ Form {5} · condition {6} · freshness {7} · type {8}</value></data>
 Level {1} · form {2} · condition {3} · freshness {4}
 Type (estimated): {5}</value></data>
   <data name="Ui_BenchTip" xml:space="preserve"><value>{0} · {1}
+Strength {4:0.0} · match-day value {5:0.0}
 Fitness {2} · form {3}</value></data>
   <data name="Status_Loading" xml:space="preserve"><value>Loading {0} …</value></data>
   <data name="Status_Loaded" xml:space="preserve"><value>{0} · {1} · {2} players in squad · saved {3:dd/MM HH:mm} · loaded in {4:0.0} s</value></data>
@@ -232,7 +233,7 @@ Fitness {2} · form {3}</value></data>
   <data name="Cmp_Out" xml:space="preserve"><value>Out</value></data>
   <data name="Pitch_Recommended" xml:space="preserve"><value>Recommended</value></data>
   <data name="Pitch_Current" xml:space="preserve"><value>Current (in game)</value></data>
-  <data name="Pitch_Subtitle" xml:space="preserve"><value>{0} · avg {1:0.00}</value></data>
+  <data name="Pitch_Subtitle" xml:space="preserve"><value>{0} · avg strength {2:0.00} · avg match-day value {1:0.00}</value></data>
   <data name="Bench_InGame" xml:space="preserve"><value>Bench in game</value></data>
   <data name="Inj_Badge" xml:space="preserve"><value>injured · {0} d</value></data>
   <data name="Inj_Tip" xml:space="preserve"><value>Injured / not available until {0:dd/MM/yyyy} – {1} day(s) left.</value></data>

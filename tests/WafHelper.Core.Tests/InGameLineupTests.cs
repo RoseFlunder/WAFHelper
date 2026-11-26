@@ -46,6 +46,9 @@ public class InGameLineupTests(ITestOutputHelper output)
         var r = live.StartingEleven.Last().Rating;
         Assert.Equal(0.7, r.SpotPenalty, 9);
         Assert.Equal(plain.StartingEleven.Last().Rating.Value - 0.7, r.Value, 9);
+        // what the game shows on its lineup screen: the value at the spot, without form, fitness and satisfaction
+        Assert.Equal(ideal - 0.7, r.Strength, 9);
+        Assert.Equal(r.Value - r.FormEffect + r.FitnessPenalty - r.SatisfactionEffect, r.Strength, 9);
         Assert.Contains(live.Notes, n => n.Contains(striker.Player.LastName));
     }
 

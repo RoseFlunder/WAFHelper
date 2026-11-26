@@ -20,6 +20,12 @@ public sealed record PositionRating(
     public string FitText => Loc.T($"Fit_{Fit}");
 
     /// <summary>
+    /// Strength on the position as the game's lineup screen and squad list show it: level, skills, position and spot –
+    /// without form, fitness and satisfaction (those are only in the match-day <see cref="Value"/>).
+    /// </summary>
+    public double Strength => Value - FormEffect + FitnessPenalty - SatisfactionEffect;
+
+    /// <summary>
     /// The same rating for a player standing off the ideal spot of his position, losing <paramref name="loss"/>
     /// (live mode: the game's value at the current spot vs. its table value for the position).
     /// </summary>

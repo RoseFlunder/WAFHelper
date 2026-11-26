@@ -262,7 +262,14 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         var sw = Stopwatch.StartNew();
         try
         {
-            var save = await Task.Run(() => SaveGameReader.Load(file.Path, cts.Token), cts.Token);
+            var save = await Task.Run(() =>
+            {
+                var loaded = SaveGameReader.Load(file.Path, cts.Token);
+                // decoding leaves ~400 MB of garbage (decompressed file on the large object heap) while the save keeps
+                // ~50 MB
+                ReleaseMemory();
+                return loaded;
+            }, cts.Token);
             if (cts.IsCancellationRequested) return;
             _save = save;
             _liveSignature = "";
@@ -617,7 +624,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         var save = _save;
         try
         {
-            var snap = await Task.Run(() => reader.Read(save));
+            var snap = await Task.Run(() =>
+            {
+                var s = reader.Read(save);
+                if (s.FullScan) ReleaseMemory(); // a full heap scan leaves ~150 MB of buffers and candidate lists behind
+                return s;
+            });
             if (!LiveMode || reader != _live) return;
             if (snap.LineupOrder.Count == 0)
             {
@@ -654,6 +666,16 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             _liveBusy = false;
         }
+    }
+
+    /// <summary>
+    /// Collects and compacts (large object heap included) after the two memory-heavy steps, loading a save and a full
+    /// live scan, instead of waiting for memory pressure: the app runs next to the game.
+    /// </summary>
+    private static void ReleaseMemory()
+    {
+        System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
     }
 
     private void SetLiveStatus(string key)

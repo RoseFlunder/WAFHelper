@@ -61,6 +61,13 @@ public class PerformanceTests(ITestOutputHelper output)
         ContractReader.Read(data, s.Squad.Select(p => p.Id).ToList(), s.OwnTeam, out var area); Lap("contracts");
         var clubs = s.LeagueContracts.Select(c => c.Club).ToHashSet();
         ContractReader.ReadMarket(data, clubs, s.Players, area); Lap("league contracts");
-        SaveGameReader.Load(Fixtures.Oldenburg); Lap("full load");
+        data = null!; raw = null!;
+        var before = GC.GetTotalMemory(true);
+        var again = SaveGameReader.Load(Fixtures.Oldenburg); Lap("full load");
+        var peak = GC.GetTotalMemory(false);
+        var kept = GC.GetTotalMemory(true);
+        output.WriteLine($"  managed memory: before {before / 1_000_000} MB, right after load {peak / 1_000_000} MB, after GC {kept / 1_000_000} MB (save object ≈ {(kept - before) / 1_000_000} MB)");
+        GC.KeepAlive(again);
+        Assert.True(kept - before < 300_000_000, "a loaded save should not keep the raw data alive");
     }
 }

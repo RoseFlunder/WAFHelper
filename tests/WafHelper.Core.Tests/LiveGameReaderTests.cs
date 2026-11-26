@@ -17,7 +17,9 @@ public class LiveGameReaderTests(ITestOutputHelper output)
         var newest = SaveGameLocator.List().FirstOrDefault();
         if (newest is null) return;
 
+        var baseline = GC.GetTotalMemory(true);
         var save = SaveGameReader.Load(newest.Path);
+        output.WriteLine($"Speicher: vorher {baseline / 1_000_000} MB, nach Laden (nach GC) {GC.GetTotalMemory(true) / 1_000_000} MB");
         using var reader = LiveGameReader.TryAttach(save.Edition);
         Assert.NotNull(reader);
 
@@ -86,6 +88,9 @@ public class LiveGameReaderTests(ITestOutputHelper output)
             });
             output.WriteLine($"Kopien {save.Players[id].LastName,-14} {string.Join(" || ", copies)}");
         }
+
+        var afterScan = GC.GetTotalMemory(true);
+        output.WriteLine($"Speicher nach Laden + Vollscan (nach GC): {afterScan / 1_000_000} MB");
 
         var second = reader.Read(save);
         output.WriteLine($"Aktualisierung {second.Duration.TotalMilliseconds:0} ms (Vollscan: {second.FullScan})");

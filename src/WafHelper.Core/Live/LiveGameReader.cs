@@ -50,7 +50,11 @@ public sealed record LiveSnapshot(
 [SupportedOSPlatform("windows")]
 public sealed class LiveGameReader : IDisposable
 {
-    private const int Chunk = 16 * 1024 * 1024;
+    /// <summary>
+    /// Read size per call. 4 MB keeps the scan buffers small (one per thread, allocated per full scan and dropped
+    /// afterwards – a pool would keep 16 × 8 MB alive for the whole session; full scans are rare).
+    /// </summary>
+    private const int Chunk = 4 * 1024 * 1024;
     private static readonly int Overlap = Math.Max(RecordLayout.SaveRecordSize, StrengthSize) + 64;
     private const int MinRun = 9, MaxSquad = 40, StartingEleven = 11;
     /// <summary>Bench run starts this many bytes after the end of the starting eleven at most.</summary>
@@ -414,7 +418,7 @@ public sealed class LiveGameReader : IDisposable
         // ReadProcessMemory is ~4-5x faster when several threads read different regions at once
         Parallel.ForEach(_memory.HeapRegions().ToList(),
             new ParallelOptions { MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, 16) },
-            () => (Buffer: ArrayPool<byte>.Shared.Rent(Chunk + Overlap),
+            () => (Buffer: new byte[Chunk + Overlap],
                    Lists: new List<(ulong, uint[])>(),
                    Records: new Dictionary<uint, List<ulong>>(),
                    Strengths: new Dictionary<uint, List<ulong>>(),
@@ -436,7 +440,6 @@ public sealed class LiveGameReader : IDisposable
             },
             local =>
             {
-                ArrayPool<byte>.Shared.Return(local.Buffer);
                 lock (sync)
                 {
                     lists.AddRange(local.Lists);

@@ -211,13 +211,14 @@ the same minimum (≈ 38 000). Age and talent hardly matter.
 
 **The game's pay verdict** (motivation screen: "Ist unterbezahlt" −2 satisfaction, "Ist stark unterbezahlt" −4,
 "Ist überbezahlt" / "stark überbezahlt" +1; not stored – computed) is calibrated on nine player screens
-(26.11.2026). It depends on the **level and age**: fair salary = 0.882 × the league's typical salary at level 6
-(3. Liga ≈ 75 800 €), × 1.41 per level (≈ 106 900 € at level 7), from age 31 × 0.85 per year (Ewers, 34: × 0.61).
-Fair = 91–109 %, strongly overpaid above 148 %, strongly underpaid below 68 %. Reproduced: Welz 92 %,
-Schimmelpfennig 106 %, Ewers 97 % fair; Sinn 90 % under; Janzen 36 % strongly under; Roßmann 112 %, Fritsche 136 %,
-Vukić 138 % over; Božić 159 % strongly over. A strength-based model and a goalkeeper factor were tried and
-rejected (Vukić, TW at 5.7, is only "überbezahlt"). Margins are small (Welz 70 000 / Sinn 68 000 € on either side
-of the lower edge), and the veteran rate rests on Ewers alone.
+(26.11.2026). It depends on the **level**: fair salary = 0.882 × the league's typical salary at level 6
+(3. Liga ≈ 75 800 €), × 1.41 per level (≈ 106 900 € at level 7). Fair = 91–109 %, strongly overpaid above 148 %,
+strongly underpaid below 68 %. **From age 33 there is no pay remark at all**: Ewers (34, 60 % of fair) and Lühr (33,
+177 %) both have none, Janzen (30) is "stark unterbezahlt" – the exact limit (31–33) is open. Reproduced (10):
+Welz 92 %, Schimmelpfennig 106 % fair; Sinn 90 % under; Janzen 36 % strongly under; Roßmann 112 %, Fritsche 136 %,
+Vukić 138 % over; Božić 159 % strongly over; Ewers, Lühr no remark. Tried and rejected: a strength-based model and a
+goalkeeper factor (Vukić, TW at 5.7, is only "überbezahlt"), an age discount (Lühr is far above, Ewers far below).
+Margins are small (Welz 70 000 / Sinn 68 000 € on either side of the lower edge).
 ## Current game date
 
 **Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts

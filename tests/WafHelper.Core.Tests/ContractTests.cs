@@ -70,9 +70,10 @@ public class ContractTests(ITestOutputHelper output)
     [InlineData(41177u, Coach.PayVerdict.Overpaid)]          // Roßmann: "Ist überbezahlt."
     [InlineData(39345u, Coach.PayVerdict.Overpaid)]          // Fritsche: "Ist überbezahlt."
     [InlineData(39350u, Coach.PayVerdict.StronglyOverpaid)]  // Božić: "Ist stark überbezahlt."
-    [InlineData(39353u, Coach.PayVerdict.Fair)]              // Ewers (TW, 34): no pay remark
+    [InlineData(39353u, Coach.PayVerdict.Fair)]              // Ewers (TW, 34): no pay remark (60 % of fair – veterans get none)
     [InlineData(39356u, Coach.PayVerdict.StronglyUnderpaid)] // Janzen: "Ist stark unterbezahlt."
     [InlineData(39355u, Coach.PayVerdict.Overpaid)]          // Vukić (TW): "Ist überbezahlt." (not strongly)
+    [InlineData(39351u, Coach.PayVerdict.Fair)]              // Lühr (33): no pay remark (177 % of fair – veterans get none)
     public void Pay_verdict_matches_the_game(uint id, Coach.PayVerdict expected)
     {
         if (Fixtures.OldenburgSave.Value is not { GameDate: { } today } s) return;

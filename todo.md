@@ -14,7 +14,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Veteranenabzug prüfen** (M5) – Motivationsbildschirm von Lühr, Ochs oder Niebuhr.
+1. **Altersgrenze der Gehaltsbewertung** (M5) – Motivationsbildschirm von Ochs (31) oder Niebuhr (32).
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Nachfolgende Trainingsziele (2–5)** finden (wie Ziel 1: Ziel im Spiel ändern, Speicher vergleichen).
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -84,8 +84,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] Kaderanalyse: Positionen ohne Backup, Altersstruktur, Spieler mit Potenzial (Talent, höchster Karrierewert).
 - [x] ~~**Vertragsende und Gehalt**~~ – Vertragsdatensätze (Start, Ende, Gehalt, drei weitere Werte); Tab „Verträge“ und Abschnitt „Vertrag & Gehalt“ im Spielerprofil: Gehalt gegen den Markt der eigenen Liga (526 Verträge), Richtwert für ein Angebot.
 - [x] ~~**Gehaltsbewertung des Spiels kalibrieren**~~ – an sechs Spielerprofilen: faires Gehalt = 0,915 × Liga-Markt bei der **Stärke** des Spielers, angemessen 91,5–109 %, stark überbezahlt ab 140 %; alle sechs stimmen. App zeigt „für beide Seiten akzeptabel: von – bis“.
-- [x] ~~Gehaltsbewertung neu kalibriert~~ – an neun Profilen: nach **Stufe und Alter** (nicht Stärke, kein Torhüterfaktor – Vukić widerlegt beides); Vertragswerte benannt (Grundgehalt p.J., Handgeld, Sieg-, Einsatzprämie).
-- [ ] Marktwert finden (Vukić 420 000 €, Božić 1,5 Mio €) – nicht im Vertragsdatensatz; Veteranenabzug an weiteren Spielern über 31 prüfen (Lühr 33, Ochs 31, Niebuhr 32).
+- [x] ~~Gehaltsbewertung neu kalibriert~~ – an zehn Profilen: nach **Stufe** (nicht Stärke, kein Torhüterfaktor – Vukić widerlegt beides), ab 33 Jahren keine Bewertung (Ewers, Lühr); Vertragswerte benannt (Grundgehalt p.J., Handgeld, Sieg-, Einsatzprämie).
+- [ ] Marktwert finden (Vukić 420 000 €, Božić 1,5 Mio €) – nicht im Vertragsdatensatz; Altersgrenze ohne Gehaltsbewertung genau bestimmen (31, 32 oder 33 – Ochs 31, Niebuhr 32 ansehen).
 - [ ] Rückennummer, Einsätze/Tore der Saison dekodieren (Spielberichte mit Spieler-IDs als mögliche Quelle, Kaderliste vom 26.11.2026 als Referenz).
 
 ## M6 · Komfort & Auslieferung

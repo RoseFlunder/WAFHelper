@@ -197,6 +197,18 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     public ObservableCollection<BarViewModel> TacticBars { get; } = [];
     public ObservableCollection<BarViewModel> TypeBars { get; } = [];
     public ObservableCollection<string> TypeNotes { get; } = [];
+    /// <summary>Why the game philosophy was chosen (strength comparison, training level, opponent's pressing).</summary>
+    public ObservableCollection<string> PhilosophyReasons { get; } = [];
+    /// <summary>Notes for the next match (duels, opponent's tactics, key player).</summary>
+    public ObservableCollection<string> MatchNotes { get; } = [];
+    [ObservableProperty] public partial bool HasMatchNotes { get; set; }
+    /// <summary>Recommended values for the game's tactics screen (orientation, pressing, sliders, fouls).</summary>
+    public ObservableCollection<SettingAdvice> SettingItems { get; } = [];
+    /// <summary>Five attacking lanes: advantage and recommended share.</summary>
+    public ObservableCollection<BarViewModel> LaneBars { get; } = [];
+    [ObservableProperty] public partial bool HasLanes { get; set; }
+    [ObservableProperty] public partial string SideSwitchText { get; set; } = "";
+    [ObservableProperty] public partial string SideSwitchReason { get; set; } = "";
     public ObservableCollection<TrainingLineViewModel> TeamTraining { get; } = [];
 
     // ---------------------------------------------------------------- player detail
@@ -340,13 +352,15 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         for (var i = 0; i < proposals.Count; i++)
             Formations.Add(new FormationOptionViewModel(proposals[i], i == 0));
         SelectedFormation = Formations.FirstOrDefault(f => f.Proposal.Formation.Name == keepFormation) ?? Formations.FirstOrDefault();
-        if (SelectedFormation is null) { ClearLineup(); UpdateOpponent(null); }
+        if (SelectedFormation is null) { ClearLineup(); UpdateOpponent(Analyze(null)); }
     }
 
-    private void UpdateOpponent(LineupProposal? own) =>
-        Opponent = _save is not null && GameDate is { } today
-            ? new OpponentViewModel(_save, today, _evaluator, own, SelectPlayer)
-            : OpponentViewModel.Empty;
+    /// <summary>Next opponent against the given own XI (null without save, date or fixture).</summary>
+    private OpponentAnalysis? Analyze(LineupProposal? own) =>
+        _save is not null && GameDate is { } today ? OpponentAnalysis.Build(_save, today, _evaluator, own) : null;
+
+    private void UpdateOpponent(OpponentAnalysis? analysis) =>
+        Opponent = analysis is not null ? new OpponentViewModel(analysis, SelectPlayer) : OpponentViewModel.Empty;
 
     private void ClearLineup()
     {
@@ -380,16 +394,42 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             else { row.Role = ""; row.RoleBrush = Brushes.Transparent; }
         }
 
-        var tactic = TacticAdvisor.Advise(proposal);
+        var analysis = Analyze(proposal);
+        var tactic = TacticAdvisor.Advise(proposal, analysis);
         Philosophy = tactic.Philosophy;
         PhilosophyReason = tactic.PhilosophyReason;
+        PhilosophyReasons.Clear();
+        foreach (var r in tactic.GamePhilosophyReasons) PhilosophyReasons.Add(r);
+        MatchNotes.Clear();
+        foreach (var n in tactic.MatchNotes) MatchNotes.Add(n);
+        HasMatchNotes = MatchNotes.Count > 0;
+
+        var outfield = proposal.StartingEleven.Where(a => a.Slot.Position != Position.TW).ToList();
+        var avgFresh = outfield.Count == 0 ? 100 : outfield.Average(a => a.Player.Freshness);
+        var settings = TacticSettingsAdvisor.Advise(proposal, analysis, tactic.GamePhilosophy ?? 5, avgFresh, _evaluator);
+        SettingItems.Clear();
+        foreach (var s in settings.Settings) SettingItems.Add(s);
+        LaneBars.Clear();
+        foreach (var l in settings.Lanes)
+            LaneBars.Add(new BarViewModel(l.Name, Math.Max(3, l.Percent * 2.5),
+                $"{l.Advantage.ToString("+0.0;-0.0;±0", Loc.Culture)} · {l.Percent} %",
+                l.Advantage >= 0.3 ? Palette.Good : l.Advantage <= -0.3 ? Palette.Bad : Palette.Ok));
+        HasLanes = LaneBars.Count > 0;
+        SideSwitchText = Loc.T(settings.SideSwitch ? "Ui_On" : "Ui_Off");
+        SideSwitchReason = settings.SideSwitchReason;
         Pressing = tactic.Pressing;
         Effort = tactic.Einsatz;
         WingPlay = tactic.Fluegelspiel;
         TacticBars.Clear();
-        foreach (var d in tactic.Dimensions)
-            TacticBars.Add(new BarViewModel(d.Name, Math.Clamp((d.Score + 1) * 50, 2, 100), d.Score.ToString("+0.00;-0.00;0.00"),
-                d.Score > 0.1 ? Palette.Good : d.Score < -0.1 ? Palette.Bad : Palette.Ok, d.Description));
+        foreach (var f in tactic.PhilosophyFits.OrderByDescending(f => f.Index == tactic.GamePhilosophy).ThenByDescending(f => f.SkillSum))
+        {
+            var chosen = f.Index == tactic.GamePhilosophy;
+            var trained = f.Trained is { } t ? $" · {t} %" : "";
+            TacticBars.Add(new BarViewModel((chosen ? "▶ " : "") + f.Name, Math.Max(3, f.Score * 100),
+                f.StarText + trained,
+                f.Trained is < TacticAdvisor.MinTrained ? Palette.Neutral : f.Stars >= 3 ? Palette.Good : f.Stars >= 2 ? Palette.Ok : Palette.Bad,
+                Loc.F("Ui_PhilosophyFitTip", string.Join(", ", f.Skills.Select(s => s.Text())), f.SkillSum, f.Effort)));
+        }
         TypeBars.Clear();
         foreach (var t in Enum.GetValues<PlayerType>())
         {
@@ -401,7 +441,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         foreach (var n in tactic.TypeBalanceNotes) TypeNotes.Add(n);
 
         UpdateComparison(proposal);
-        UpdateOpponent(proposal);
+        UpdateOpponent(analysis);
 
         TeamTraining.Clear();
         foreach (var f in TrainingAdvisor.TeamFocus(proposal))

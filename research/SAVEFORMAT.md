@@ -206,3 +206,11 @@ after a game update use `tests/WafHelper.Core.Tests/GameDateProbe.cs` (`WAF_PROB
   in the player record either (brute force over all bit fields for the 24 squad players, see the in-game list of
   26.11.2026). Around 0x11C5_0000–0x11CA_0000 (fixture) are per-match event logs with player IDs (marker
   `4B A0 4D 00`), a possible source for appearances/goals.
+
+### Game rules used by the coach (from the tactics screen, 26.11.2026)
+* Philosophy skill stars = sum of the philosophy's skill values (−2…+2) over the starting eleven / 4 (0–5 stars);
+  skill lists per philosophy from the tactics-screen icons (`GuideData.PhilosophySkills`), effort per philosophy.
+* Lane numbers ("Flügelspiel"): own vs. opponent strength on position (lineup screen, no form/fitness) per lane,
+  opponent mirrored. Oldenburg vs. Preussen Dortmund 2: +0.2 −0.4 −1.6 +0.1 +0.9 (our model: same ranking).
+* Strength on position (lineup screen) = level + skill bonus − position penalty; secondary −0.7, unfamiliar −1.6.
+* Option labels: `ID_AUSRICHTUNG_0…10`, `ID_PRESSING_STATUS_TEXT_0…10`, `ID_FOULS_TAKTIK_0…7`, `ID_SEITENWECHSEL`.

@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:core="using:WafHelper.Core.Coach"
         xmlns:vm="using:WafHelper.App.ViewModels"
         xmlns:c="using:WafHelper.App.Controls"
         xmlns:l="using:WafHelper.App.Localization"
@@ -70,11 +71,21 @@
     </DataTemplate>
     <!-- own : opponent bar with a wider value column -->
     <DataTemplate x:Key="DuelTemplate" x:DataType="vm:BarViewModel">
-      <Grid ColumnDefinitions="128,*,72" Margin="0,3" ToolTip.Tip="{Binding Tooltip}">
+      <Grid ColumnDefinitions="128,*,100" Margin="0,3" ToolTip.Tip="{Binding Tooltip}">
         <TextBlock Text="{Binding Label}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
         <ProgressBar Grid.Column="1" Classes="bar" Value="{Binding Percent}" Foreground="{Binding Brush}" />
         <TextBlock Grid.Column="2" Text="{Binding ValueText}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" />
       </Grid>
+    </DataTemplate>
+    <!-- long label on its own line, bar + value below -->
+    <DataTemplate x:Key="StackedBarTemplate" x:DataType="vm:BarViewModel">
+      <StackPanel Margin="0,2" ToolTip.Tip="{Binding Tooltip}">
+        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        <Grid ColumnDefinitions="*,112">
+          <ProgressBar Classes="bar" Value="{Binding Percent}" Foreground="{Binding Brush}" />
+          <TextBlock Grid.Column="1" Text="{Binding ValueText}" HorizontalAlignment="Right" FontWeight="SemiBold" />
+        </Grid>
+      </StackPanel>
     </DataTemplate>
     <DataTemplate x:Key="TrainingTemplate" x:DataType="vm:TrainingLineViewModel">
       <Border BorderBrush="{Binding Brush}" BorderThickness="3,0,0,0" Padding="8,4" Margin="0,3">
@@ -320,17 +331,59 @@
               <StackPanel Margin="6" Spacing="2">
                 <TextBlock Classes="muted" Text="{l:Tr Ui_Philosophy}" />
                 <TextBlock Text="{Binding Philosophy}" FontSize="22" FontWeight="Bold" />
-                <TextBlock Text="{Binding PhilosophyReason}" TextWrapping="Wrap" Classes="muted" />
+                <ItemsControl ItemsSource="{Binding PhilosophyReasons}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
-                <TextBlock Classes="h2" Text="{l:Tr Ui_Profile}" />
-                <ItemsControl ItemsSource="{Binding TacticBars}" ItemTemplate="{StaticResource BarTemplate}" />
+                <StackPanel IsVisible="{Binding HasMatchNotes}">
+                  <TextBlock Classes="h2" Text="{l:Tr Ui_MatchNotes}" />
+                  <ItemsControl ItemsSource="{Binding MatchNotes}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
 
-                <TextBlock Classes="h2" Text="{l:Tr Ui_Pressing}" />
-                <TextBlock Text="{Binding Pressing}" TextWrapping="Wrap" />
+                <TextBlock Classes="h2" Text="{l:Tr Ui_PhilosophyFit}" />
+                <TextBlock Classes="muted" Text="{l:Tr Ui_PhilosophyFitHint}" TextWrapping="Wrap" FontSize="12" />
+                <ItemsControl ItemsSource="{Binding TacticBars}" ItemTemplate="{StaticResource StackedBarTemplate}" Margin="0,4,0,0" />
+
+                <TextBlock Classes="h2" Text="{l:Tr Ui_Settings}" />
+                <TextBlock Classes="muted" Text="{l:Tr Ui_SettingsHint}" TextWrapping="Wrap" FontSize="12" />
+                <ItemsControl ItemsSource="{Binding SettingItems}" Margin="0,4,0,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="core:SettingAdvice">
+                      <StackPanel Margin="0,3">
+                        <Grid ColumnDefinitions="Auto,*">
+                          <TextBlock Text="{Binding Name}" Opacity="0.8" />
+                          <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                     HorizontalAlignment="Right" TextAlignment="Right" Margin="8,0,0,0" />
+                        </Grid>
+                        <TextBlock Text="{Binding Reason}" Classes="muted" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel IsVisible="{Binding HasLanes}">
+                  <TextBlock Classes="h2" Text="{l:Tr Ui_Lanes}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Ui_LanesHint}" TextWrapping="Wrap" FontSize="12" />
+                  <ItemsControl ItemsSource="{Binding LaneBars}" ItemTemplate="{StaticResource DuelTemplate}" Margin="0,4,0,0" />
+                </StackPanel>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                  <TextBlock Text="{l:Tr Ui_SideSwitch}" Opacity="0.8" />
+                  <TextBlock Grid.Column="1" Text="{Binding SideSwitchText}" FontWeight="SemiBold" />
+                </Grid>
+                <TextBlock Text="{Binding SideSwitchReason}" Classes="muted" TextWrapping="Wrap" />
+
                 <TextBlock Classes="h2" Text="{l:Tr Ui_Effort}" />
                 <TextBlock Text="{Binding Effort}" TextWrapping="Wrap" />
-                <TextBlock Classes="h2" Text="{l:Tr Ui_WingPlay}" />
-                <TextBlock Text="{Binding WingPlay}" TextWrapping="Wrap" />
 
                 <TextBlock Classes="h2" Text="{l:Tr Ui_TypeBalance}" />
                 <ItemsControl ItemsSource="{Binding TypeBars}" ItemTemplate="{StaticResource BarTemplate}" />

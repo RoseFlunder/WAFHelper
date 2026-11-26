@@ -42,8 +42,10 @@ public sealed class PlayerEvaluator
     public int NormalForm { get; init; } = 8;
     public int FitnessOk { get; init; } = 80;
     public double FitnessScale { get; init; } = 0.06;
-    public double SecondaryPenalty { get; init; } = 0.4;
-    public double ForeignPenalty { get; init; } = 2.0;
+    // Position penalties fitted to the game's lineup screen (26.11.2026): secondary positions Punz LA→ST 7.4,
+    // Makowski ZM→LM 6.2; unfamiliar position Loch RA→RAV 6.0.
+    public double SecondaryPenalty { get; init; } = 0.7;
+    public double ForeignPenalty { get; init; } = 1.6;
     public double ForeignGoalkeeperPenalty { get; init; } = 8.0;
 
     public double SkillBonus(Player p, Position pos)
@@ -77,6 +79,13 @@ public sealed class PlayerEvaluator
 
     /// <summary>Estimated in-game "Stärke" on the main position (level + skills).</summary>
     public double EstimatedStrength(Player p) => p.Level + SkillBonus(p, p.MainPosition);
+
+    /// <summary>Estimated in-game "Stärke" on <paramref name="pos"/> as the lineup screen shows it (level, skills, position).</summary>
+    public double StrengthOn(Player p, Position pos)
+    {
+        var r = Rate(p, pos);
+        return p.Level + r.SkillBonus - r.PositionPenalty;
+    }
 
     public static string FitnessTrafficLight(int fitness) => fitness switch
     {

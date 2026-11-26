@@ -52,9 +52,15 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~Nächsten Gegner anzeigen~~ – Kopfzeile: „⚽ Sa, 18.09. · Preussen Dortmund 2 (A) · 5. Spieltag · in 12 Tagen“, Tooltip mit den nächsten 6 Spielen.
 - [x] ~~Gegnerkader dekodieren~~ – Mannschaftsdatensatz: erwartete Aufstellung (wie im Spiel), Bank, Kader, taktisches Profil (Philosophie + 17 Werte). Geprüft an Preussen Dortmund 2 und am eigenen Trainingszustand.
 - [x] ~~Ansicht „Gegner“~~ – Tab mit erwarteter Elf (Klick → Spielerprofil), Kräftevergleich (Angriff : Abwehr, Mittelfeld, Abwehr : Angriff, Torwart), Hinweisen und taktischem Profil.
-- [ ] Taktik-Empfehlung im Tab „Taktik“ **gegnerabhängig** machen (Philosophie/Pressing/Flügelspiel aus dem Kräftevergleich und dem Profil des Gegners ableiten).
+- [x] ~~Taktik-Empfehlung gegnerabhängig~~ – Spielphilosophie aus Kräftevergleich, nur einstudierte Philosophien (≥ 70 %), kein kurzes Aufbauspiel gegen starkes Pressing; Pressing/Gegenpressing nach eigenem Trainingsstand; Angriffsseite gegen die schwächste Stelle der gegnerischen Abwehr; Block „Gegen den nächsten Gegner“ im Taktik-Tab.
+- [x] ~~Spielphilosophien mit Spielnamen und passenden Fähigkeiten~~ – Tab „Taktik“ listet alle 9 Philosophien (Passung der Startelf + Trainingsstand); Fähigkeiten fließen in die Empfehlung ein.
+- [x] ~~Zuordnung Philosophie ↔ Fähigkeiten wie im Spiel~~ – Fähigkeiten aus den Icons des Taktikbildschirms, Sterne = Summe der Fähigkeitswerte der Startelf / 4 (alle 9 Philosophien geprüft), Aufwand je Philosophie; Trainingsstände der Philosophien bestätigt.
+- [x] ~~Einstellungen des Taktikbildschirms~~ – Ausrichtung (0–10), Pressing/Gegenpressing-Häufigkeit (0–10, nach Trainingsstand und Frische), Flanken flach↔hoch, Ecken kurz/Rückraum, Konter, Distanzschüsse, Abseitsfalle, Dribblings, Schwalben, Fouls (0–7), Flügelspiel (5 Bereiche, Reihenfolge wie im Spiel), regelmäßige Seitenwechsel.
+- [x] ~~Stärke auf Position kalibriert~~ – Aufstellungsbildschirm beider Teams (22 Spieler, Ø-Fehler 0,07): Nebenposition −0,7, fremde Position −1,6.
+- [ ] Flügelspiel-Werte genauer an die Zahlen im Spiel angleichen (Rangfolge stimmt, Beträge weichen ab: z. B. Zentral −1,1 statt −1,6); Ayden/Oseguera (HS) und Keitel (IV) werden ~0,4 zu stark bewertet.
+- [ ] **Aufstellung gegnerabhängig** (Schritt 2): unter fast gleich starken Grundordnungen die wählen, die das schwache Duell absichert bzw. die Schwäche des Gegners ausnutzt; später Duelle nach Fähigkeiten (schnelle Flügel gegen langsame Außenverteidiger).
 - [ ] Spieltagswert mit den Stärkewerten der Aufstellungsansicht im Spiel abgleichen (Preussen Dortmund 2: Loch auf RAV im Spiel 6,0, bei uns 4,5 – Strafe für fremde Position wohl zu hoch; Skorupski 6,7 vs. 6,2).
-- [ ] Eigenen Trainingszustand (Pressing, Gegenpressing, Flanken …) in die Taktik-Empfehlung einbeziehen.
+- [x] ~~Eigenen Trainingszustand in die Taktik-Empfehlung einbeziehen~~ – Philosophien und Pressing/Gegenpressing (Flanken, Standards noch offen).
 
 ## M4 · Taktik & Training ausbauen
 

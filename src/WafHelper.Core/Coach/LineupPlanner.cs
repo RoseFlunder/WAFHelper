@@ -35,8 +35,8 @@ public sealed class LineupPlanner(PlayerEvaluator evaluator)
     /// </summary>
     public static double MinutesNeed(Player p) => p.MainPosition == Position.TW ? 0 : p.Satisfaction switch
     {
-        Satisfaction.WillWeg => 1.0,
-        Satisfaction.Unzufrieden => 0.6,
+        Satisfaction.WillWeg => 1.5,
+        Satisfaction.Unzufrieden => 1.0,
         Satisfaction.Zufrieden => 0.2,
         _ => 0,
     };

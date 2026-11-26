@@ -3,30 +3,28 @@ using CommunityToolkit.Mvvm.Input;
 using WafHelper.Core.Coach;
 using WafHelper.Core.Localization;
 using WafHelper.Core.Model;
-using WafHelper.Core.Save;
 
 namespace WafHelper.App.ViewModels;
 
 /// <summary>A player of the opponent's expected lineup.</summary>
-public sealed partial class OpponentPlayerViewModel(Player player, Position position, PositionRating rating, Action<Player> select)
+public sealed partial class OpponentPlayerViewModel(OpponentPlayer entry, Action<Player> select)
 {
-    public string PositionText => position.Text();
-    public string Name => player.Name;
-    public string Detail => $"{player.MainPosition.Text()} · {Loc.T("Ui_ColLevel")} {player.Level} · {Loc.T("Ui_ColForm")} {player.Form} · {Loc.T("Ui_ColFit")} {player.Fitness}";
-    public string ValueText => rating.Value.ToString("0.0", Loc.Culture);
-    public IBrush ValueBrush => rating.Value >= 6.5 ? Palette.Bad : rating.Value >= 5.5 ? Palette.Ok : Palette.Good;
-    public IBrush TypeBrush => Palette.ForType(PlayerTypeEstimator.Estimate(player));
-    public string TypeGlyph => Palette.GlyphForType(PlayerTypeEstimator.Estimate(player));
+    private Player Player => entry.Player;
+    public string PositionText => entry.Position.Text();
+    public string Name => Player.Name;
+    public string Detail => $"{Player.MainPosition.Text()} · {Loc.T("Ui_ColLevel")} {Player.Level} · {Loc.T("Ui_ColForm")} {Player.Form} · {Loc.T("Ui_ColFit")} {Player.Fitness}";
+    public string ValueText => entry.Rating.Value.ToString("0.0", Loc.Culture);
+    public IBrush ValueBrush => entry.Rating.Value >= 6.5 ? Palette.Bad : entry.Rating.Value >= 5.5 ? Palette.Ok : Palette.Good;
+    public IBrush TypeBrush => Palette.ForType(PlayerTypeEstimator.Estimate(Player));
+    public string TypeGlyph => Palette.GlyphForType(PlayerTypeEstimator.Estimate(Player));
 
     [RelayCommand]
-    private void Select() => select(player);
+    private void Select() => select(Player);
 }
 
-/// <summary>Everything the "Gegner" tab shows about the next opponent.</summary>
+/// <summary>Everything the "Gegner" tab shows about the next opponent (see <see cref="OpponentAnalysis"/>).</summary>
 public sealed class OpponentViewModel
 {
-    private const double NoteThreshold = 0.4;
-
     public bool HasOpponent { get; }
     public string Title { get; } = "";
     public string Subtitle { get; } = "";
@@ -42,33 +40,19 @@ public sealed class OpponentViewModel
 
     private OpponentViewModel() { }
 
-    public OpponentViewModel(SaveGame save, DateOnly today, PlayerEvaluator evaluator, LineupProposal? own, Action<Player> select)
+    public OpponentViewModel(OpponentAnalysis analysis, Action<Player> select)
     {
-        if (save.NextMatch(today) is not { } match) return;
-        var team = match.Opponent(save.OwnTeam);
         HasOpponent = true;
-        Title = save.Clubs.TeamName(team);
-        Subtitle = Loc.F("Opp_Sub", match.Date, Loc.T(match.IsHome(save.OwnTeam) ? "Opp_Home" : "Opp_Away"), match.Matchday);
-        if (!save.TeamSheets.TryGetValue(team, out var sheet)) return;
+        Title = analysis.OpponentName;
+        Subtitle = Loc.F("Opp_Sub", analysis.Match.Date, Loc.T(analysis.IsHome ? "Opp_Home" : "Opp_Away"), analysis.Match.Matchday);
+        if (analysis.Lineup.Count == 0) return;
 
-        // expected lineup at the game's own pitch positions
-        var lineup = new List<(Position Pos, Player Player, PositionRating Rating)>();
-        for (var i = 0; i < sheet.Lineup.Count && i < sheet.LineupPositions.Count; i++)
-        {
-            if (!save.Players.TryGetValue(sheet.Lineup[i], out var p)) continue;
-            var (across, depth) = sheet.LineupPositions[i];
-            var pos = PitchZones.PositionAt(across, depth);
-            lineup.Add((pos, p, evaluator.Rate(p, pos)));
-        }
-        Lineup = lineup.OrderBy(x => x.Pos).Select(x => new OpponentPlayerViewModel(x.Player, x.Pos, x.Rating, select)).ToList();
-        var oppAvg = lineup.Count > 0 ? lineup.Average(x => x.Rating.Value) : 0;
-        LineupHeader = Loc.F("Opp_Lineup", PitchZones.FormationName(sheet.LineupPositions.Skip(1)), oppAvg);
+        Lineup = analysis.Lineup.Select(p => new OpponentPlayerViewModel(p, select)).ToList();
+        LineupHeader = Loc.F("Opp_Lineup", analysis.Formation, analysis.OpponentAverage);
+        Comparison = analysis.Duels.Select(d => Duel(Loc.T(d.Key), d.Own, d.Opponent)).ToList();
+        Notes = TacticAdvisor.MatchNotes(analysis);
 
-        var notes = new List<string>();
-        if (own is not null && lineup.Count == 11)
-            Comparison = Compare(own, lineup, oppAvg, notes);
-
-        if (sheet.Tactics is { } t)
+        if (analysis.OpponentTactics is { } t)
         {
             HasTactics = true;
             PhilosophyText = Loc.F("Opp_Philosophy", GameTerms.Philosophy(t.Philosophy), t.PhilosophyLevel);
@@ -80,45 +64,7 @@ public sealed class OpponentViewModel
                 Bar("Tac_Offside", t.OffsideTrap), Bar("Tac_LongShots", t.LongShots), Bar("Tac_Dribbling", t.Dribbling),
                 Bar("Tac_FreeKicks", t.FreeKicks),
             ];
-            if (t.Pressing >= 75 || t.CounterPressing >= 80) notes.Add(Loc.F("Opp_NotePress", t.Pressing, t.CounterPressing));
-            if (t.Counter >= 70) notes.Add(Loc.F("Opp_NoteCounter", t.Counter));
-            if (Math.Max(t.Crosses, t.LowCrosses) >= 75) notes.Add(Loc.F("Opp_NoteCrosses", Math.Max(t.Crosses, t.LowCrosses)));
-            if (t.OffsideTrap >= 70) notes.Add(Loc.F("Opp_NoteOffside", t.OffsideTrap));
         }
-        Notes = notes;
-    }
-
-    /// <summary>Own recommended XI against the opponent's expected XI: attack vs defence, midfield vs midfield, defence vs attack.</summary>
-    private static List<BarViewModel> Compare(LineupProposal own, List<(Position Pos, Player Player, PositionRating Rating)> opp,
-        double oppAvg, List<string> notes)
-    {
-        double Avg(IEnumerable<double> v) => v.DefaultIfEmpty(0).Average();
-        double OwnLine(Line l) => Avg(own.StartingEleven.Where(a => a.Slot.Position.LineOf() == l).Select(a => a.Rating.Value));
-        double OppLine(Line l) => Avg(opp.Where(x => x.Pos.LineOf() == l).Select(x => x.Rating.Value));
-
-        var ownAvg = own.StartingEleven.Average(a => a.Rating.Value);
-        if (ownAvg - oppAvg >= 0.3) notes.Add(Loc.F("Opp_NoteWeaker", ownAvg, oppAvg));
-        else if (oppAvg - ownAvg >= 0.3) notes.Add(Loc.F("Opp_NoteStronger", oppAvg, ownAvg));
-
-        var bars = new List<BarViewModel> { Duel(Loc.T("Opp_Cmp_Total"), ownAvg, oppAvg) };
-        foreach (var (key, mine, theirs) in new[]
-                 {
-                     ("Opp_Cmp_Attack", Line.Angriff, Line.Abwehr),
-                     ("Opp_Cmp_Midfield", Line.Mittelfeld, Line.Mittelfeld),
-                     ("Opp_Cmp_Defence", Line.Abwehr, Line.Angriff),
-                     ("Opp_Cmp_Keeper", Line.Tor, Line.Tor),
-                 })
-        {
-            var a = OwnLine(mine);
-            var b = OppLine(theirs);
-            if (a == 0 || b == 0) continue;
-            var label = Loc.T(key);
-            bars.Add(Duel(label, a, b));
-            if (key == "Opp_Cmp_Keeper") continue;
-            if (a - b >= NoteThreshold) notes.Add(Loc.F("Opp_NoteAdvantage", label, a - b));
-            else if (b - a >= NoteThreshold) notes.Add(Loc.F("Opp_NoteDisadvantage", label, a - b));
-        }
-        return bars;
     }
 
     /// <summary>Bar filled by the own share of both values; green when the own side is ahead.</summary>

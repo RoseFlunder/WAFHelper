@@ -49,6 +49,36 @@ public static class GuideData
     /// <summary>Set-piece skills: no position weight, but useful for "Aufgaben verteilen".</summary>
     public static readonly Skill[] SetPieceSkills = [Skill.Ecken, Skill.Freistoesse, Skill.Elfmeter, Skill.Einwuerfe];
 
+    /// <summary>
+    /// Skills that support each game philosophy (index = <c>ID_SPIELPHILOSOPHIE_n</c>), as shown with icons on the
+    /// game's tactics screen ("Spielerfähigkeiten passend zur Spielphilosophie", icons from <c>skills1</c> imageset).
+    /// </summary>
+    public static readonly IReadOnlyList<Skill[]> PhilosophySkills =
+    [
+        /* 0 Bus vor dem Tor parken */            [Skill.LangePaesse, Skill.Schnelligkeit, Skill.Antritt, Skill.Schusskraft, Skill.Zweikampf],
+        /* 1 Spiel zerstören, direkte Pässe */    [Skill.Antritt, Skill.Schusskraft, Skill.Schnelligkeit, Skill.Zweikampf],
+        /* 2 Defensiv mit langen Bällen */        [Skill.LangePaesse, Skill.Antritt, Skill.Kopfball, Skill.Schnelligkeit, Skill.Schusskraft, Skill.Zweikampf],
+        /* 3 Abgesichertes Aufbauspiel */         [Skill.Kopfball, Skill.Stellungsspiel, Skill.Technik, Skill.Antritt, Skill.Aufbauspiel],
+        /* 4 Ballbesitzfußball */                 [Skill.KurzePaesse, Skill.Technik, Skill.Kopfball, Skill.Stellungsspiel, Skill.Antritt, Skill.Aufbauspiel, Skill.Kreativitaet],
+        /* 5 Kontrollierte Offensive */           [Skill.KurzePaesse, Skill.Technik, Skill.Kopfball, Skill.Stellungsspiel, Skill.Antritt, Skill.Aufbauspiel, Skill.Kreativitaet],
+        /* 6 Angriffsfußball mit kurzen Pässen */ [Skill.KurzePaesse, Skill.Stellungsspiel, Skill.Technik, Skill.Antritt, Skill.Schnelligkeit, Skill.Kreativitaet],
+        /* 7 Direkter Angriffsfußball */          [Skill.KurzePaesse, Skill.Stellungsspiel, Skill.Technik, Skill.Antritt, Skill.Schnelligkeit, Skill.Kreativitaet],
+        /* 8 Volle Attacke */                     [Skill.KurzePaesse, Skill.Schnelligkeit, Skill.Antritt, Skill.Zweikampf, Skill.Kreativitaet],
+    ];
+
+    /// <summary>
+    /// The game's star rating of a philosophy's skills: sum of the matching skill values (−2…+2) over the starting
+    /// eleven, 4 points per star, 0–5 (all 9 philosophies verified against the tactics screen, 26.11.2026).
+    /// </summary>
+    public const int PointsPerPhilosophyStar = 4;
+
+    /// <summary>
+    /// Effort ("Aufwand") of each philosophy as shown on the tactics screen, 1 (low) … 5 (maximum):
+    /// green Abgesichert, yellow lange Bälle/Ballbesitz/Kontr. Offensive/kurze Pässe, orange Bus/Spiel zerstören/
+    /// direkter Angriff, red Volle Attacke.
+    /// </summary>
+    public static readonly IReadOnlyList<int> PhilosophyEffort = [4, 4, 3, 2, 3, 3, 3, 4, 5];
+
     private static readonly Dictionary<(Position, Skill), double> Weights = Build();
 
     private static Dictionary<(Position, Skill), double> Build()

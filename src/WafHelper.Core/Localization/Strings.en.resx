@@ -218,6 +218,109 @@ Fitness {2} · form {3}</value></data>
   <data name="Opp_NoteCounter" xml:space="preserve"><value>Strong on the counter ({0}) – keep cover behind the ball.</value></data>
   <data name="Opp_NoteCrosses" xml:space="preserve"><value>Dangerous crosses ({0}) – full-backs tight on the wingers.</value></data>
   <data name="Opp_NoteOffside" xml:space="preserve"><value>Uses the offside trap ({0}) – runs in behind, mind the timing.</value></data>
+  <data name="TPhil_Stronger" xml:space="preserve"><value>Your XI is stronger than {2} (avg {0:0.0} : {1:0.0}) – play more offensively.</value></data>
+  <data name="TPhil_Weaker" xml:space="preserve"><value>{2} is stronger (avg {0:0.0} : {1:0.0}) – play more defensively, on the counter.</value></data>
+  <data name="TPhil_Even" xml:space="preserve"><value>Evenly matched against {2} (avg {0:0.0} : {1:0.0}).</value></data>
+  <data name="TPhil_Trained" xml:space="preserve"><value>Your team has trained this philosophy to {0} %.</value></data>
+  <data name="TPhil_AvoidBuildUp" xml:space="preserve"><value>{0} presses hard – avoid short build-up from the back.</value></data>
+  <data name="TPhil_NotTrained" xml:space="preserve"><value>"{0}" would suit the balance of strength but is only trained to {1} %.</value></data>
+  <data name="Press_On" xml:space="preserve"><value>Pressing: yes (training {0})</value></data>
+  <data name="Press_Some" xml:space="preserve"><value>Pressing: only at times (training {0})</value></data>
+  <data name="Press_Off" xml:space="preserve"><value>Pressing: no (training {0})</value></data>
+  <data name="CPress_On" xml:space="preserve"><value>Counter-pressing: yes (training {0})</value></data>
+  <data name="CPress_Some" xml:space="preserve"><value>Counter-pressing: only at times (training {0})</value></data>
+  <data name="CPress_Off" xml:space="preserve"><value>Counter-pressing: no (training {0})</value></data>
+  <data name="Effort_StrongerOpponent" xml:space="preserve"><value>Against the stronger opponent a little more effort pays off.</value></data>
+  <data name="Wing_VsTheirLeft" xml:space="preserve"><value>Attack down the right – their left back {0} is the weak spot ({1:0.0}, centre-backs avg {2:0.0}).</value></data>
+  <data name="Wing_VsTheirRight" xml:space="preserve"><value>Attack down the left – their right back {0} is the weak spot ({1:0.0}, centre-backs avg {2:0.0}).</value></data>
+  <data name="Wing_VsTheirCentre" xml:space="preserve"><value>Attack through the middle – their centre-backs are weaker (avg {0:0.0}) than the full-backs ({1:0.0}).</value></data>
+  <data name="Opp_NoteKeyPlayer" xml:space="preserve"><value>Most dangerous player: {0} ({1}, {2:0.0}) – mark tightly.</value></data>
+  <data name="Ui_MatchNotes" xml:space="preserve"><value>Against the next opponent</value></data>
+  <data name="TPhil_Skills" xml:space="preserve"><value>Matching skills of your XI: {0} of 5 stars ({1}).</value></data>
+  <data name="TPhil_SkillsWeak" xml:space="preserve"><value>Your XI's skills only partly suit it: {0} of 5 stars ({1}).</value></data>
+  <data name="Ui_PhilosophyFit" xml:space="preserve"><value>Game philosophies</value></data>
+  <data name="Ui_PhilosophyFitHint" xml:space="preserve"><value>Stars as in the game (sum of matching skills, 4 points per star) – here for the recommended XI; the game rates the XI set there. Right: trained (%).</value></data>
+  <data name="Ui_PhilosophyFitTip" xml:space="preserve"><value>Matching skills: {0}
+Sum {1} · effort {2}/5</value></data>
+  <data name="TPhil_Tired" xml:space="preserve"><value>Your XI isn't fresh (avg freshness {0:0}) – high-effort philosophies are avoided.</value></data>
+  <data name="Orient_0" xml:space="preserve"><value>Extremely defensive</value></data>
+  <data name="Press_Freq_0" xml:space="preserve"><value>No pressing.</value></data>
+  <data name="Orient_1" xml:space="preserve"><value>Exceptionally defensive</value></data>
+  <data name="Press_Freq_1" xml:space="preserve"><value>Once per half-time.</value></data>
+  <data name="Orient_2" xml:space="preserve"><value>Very defensive</value></data>
+  <data name="Press_Freq_2" xml:space="preserve"><value>Sporadically as a surprise.</value></data>
+  <data name="Orient_3" xml:space="preserve"><value>Defensive</value></data>
+  <data name="Press_Freq_3" xml:space="preserve"><value>Selective.</value></data>
+  <data name="Orient_4" xml:space="preserve"><value>Cautiously defensive</value></data>
+  <data name="Press_Freq_4" xml:space="preserve"><value>Targeted.</value></data>
+  <data name="Orient_5" xml:space="preserve"><value>Neutral</value></data>
+  <data name="Press_Freq_5" xml:space="preserve"><value>Variable.</value></data>
+  <data name="Orient_6" xml:space="preserve"><value>Cautiously offensive</value></data>
+  <data name="Press_Freq_6" xml:space="preserve"><value>Periodic.</value></data>
+  <data name="Orient_7" xml:space="preserve"><value>Offensive</value></data>
+  <data name="Press_Freq_7" xml:space="preserve"><value>Frequently.</value></data>
+  <data name="Orient_8" xml:space="preserve"><value>Very offensive</value></data>
+  <data name="Press_Freq_8" xml:space="preserve"><value>Tenacious.</value></data>
+  <data name="Orient_9" xml:space="preserve"><value>Exceptionally offensive</value></data>
+  <data name="Press_Freq_9" xml:space="preserve"><value>Permanent with small breaks.</value></data>
+  <data name="Orient_10" xml:space="preserve"><value>All-out attack</value></data>
+  <data name="Press_Freq_10" xml:space="preserve"><value>Day and night.</value></data>
+  <data name="Fouls_0" xml:space="preserve"><value>We're fair sportspeople. I don't want to see a yellow card.</value></data>
+  <data name="Fouls_1" xml:space="preserve"><value>I don't want to see unnecessary yellow cards.</value></data>
+  <data name="Fouls_2" xml:space="preserve"><value>Avoid fouls in front of the penalty area.</value></data>
+  <data name="Fouls_3" xml:space="preserve"><value>Better a yellow card than a counterattack.</value></data>
+  <data name="Fouls_4" xml:space="preserve"><value>Today I need tough guys.</value></data>
+  <data name="Fouls_5" xml:space="preserve"><value>They can't deal with tight reins. Earn some respect!</value></data>
+  <data name="Fouls_6" xml:space="preserve"><value>Knock them down. But I don't want to see you sent off.</value></data>
+  <data name="Fouls_7" xml:space="preserve"><value>Without regard to losses!</value></data>
+  <data name="Lane_0" xml:space="preserve"><value>Left wing</value></data>
+  <data name="Lane_1" xml:space="preserve"><value>Left</value></data>
+  <data name="Lane_2" xml:space="preserve"><value>Centre</value></data>
+  <data name="Lane_3" xml:space="preserve"><value>Right</value></data>
+  <data name="Lane_4" xml:space="preserve"><value>Right wing</value></data>
+  <data name="Set_Orientation" xml:space="preserve"><value>Orientation</value></data>
+  <data name="Set_Pressing" xml:space="preserve"><value>Pressing – frequency</value></data>
+  <data name="Set_CounterPressing" xml:space="preserve"><value>Counter-pressing – frequency</value></data>
+  <data name="Set_Crosses" xml:space="preserve"><value>Crosses (low ↔ high)</value></data>
+  <data name="Set_CornersShort" xml:space="preserve"><value>Short corners</value></data>
+  <data name="Set_CornersEdge" xml:space="preserve"><value>Corners to the edge of the box</value></data>
+  <data name="Set_Counter" xml:space="preserve"><value>Counter-attacks</value></data>
+  <data name="Set_LongShots" xml:space="preserve"><value>Long shots</value></data>
+  <data name="Set_Offside" xml:space="preserve"><value>Offside trap</value></data>
+  <data name="Set_Dribbling" xml:space="preserve"><value>Dribbling</value></data>
+  <data name="Set_Diving" xml:space="preserve"><value>Diving</value></data>
+  <data name="Set_Fouls" xml:space="preserve"><value>Fouls</value></data>
+  <data name="Amount_0" xml:space="preserve"><value>off</value></data>
+  <data name="Amount_1" xml:space="preserve"><value>low</value></data>
+  <data name="Amount_2" xml:space="preserve"><value>medium</value></data>
+  <data name="Amount_3" xml:space="preserve"><value>high</value></data>
+  <data name="Cross_High" xml:space="preserve"><value>rather high</value></data>
+  <data name="Cross_Low" xml:space="preserve"><value>rather low</value></data>
+  <data name="Cross_Mixed" xml:space="preserve"><value>balanced</value></data>
+  <data name="SetR_Orient" xml:space="preserve"><value>Strength difference {0:+0.0;-0.0;±0} on average, avg freshness {1:0} (neutral against equals, more offensive against weaker teams).</value></data>
+  <data name="SetR_OrientNoOpp" xml:space="preserve"><value>No opponent known – neutral.</value></data>
+  <data name="SetR_Press" xml:space="preserve"><value>Training {0}, avg freshness {1:0} (costs stamina like extra effort).</value></data>
+  <data name="SetR_Crosses" xml:space="preserve"><value>Forwards avg {0:0} cm vs. centre-backs avg {1:0} cm; trained high {2}, low {3}.</value></data>
+  <data name="SetR_Trained" xml:space="preserve"><value>Training {0}.</value></data>
+  <data name="SetR_NotTrained" xml:space="preserve"><value>Only {0} % trained – better not use it.</value></data>
+  <data name="SetR_CounterUp" xml:space="preserve"><value>Suits this opponent (stronger or pressing high).</value></data>
+  <data name="SetR_LongShotsUp" xml:space="preserve"><value>The XI has good shooters.</value></data>
+  <data name="SetR_OffsideFast" xml:space="preserve"><value>Training {0}; the opponent has fast forwards – risky.</value></data>
+  <data name="SetR_DribblingUp" xml:space="preserve"><value>Against the weaker opponent more risk pays off.</value></data>
+  <data name="SetR_Diving" xml:space="preserve"><value>Training {0}; risks cards.</value></data>
+  <data name="SetR_FoulsCounter" xml:space="preserve"><value>The opponent is strong on the counter ({0}) – a tactical foul beats a counter-attack.</value></data>
+  <data name="SetR_FoulsDefault" xml:space="preserve"><value>No particular danger – avoid needless fouls in front of the box.</value></data>
+  <data name="SetR_SwitchWing" xml:space="preserve"><value>Best wing {0:+0.0;-0.0} vs. centre {1:+0.0;-0.0} – long diagonal balls to the strong side (long passes sum {2:+0;-0}).</value></data>
+  <data name="SetR_SwitchPress" xml:space="preserve"><value>The opponent presses hard ({0}) – switching play releases the pressure (long passes sum {1:+0;-0}).</value></data>
+  <data name="SetR_SwitchNo" xml:space="preserve"><value>No clear advantage on a wing (long passes sum {0:+0;-0}).</value></data>
+  <data name="SetR_SwitchNoPasses" xml:space="preserve"><value>The XI can't play good long passes (sum {0:+0;-0}).</value></data>
+  <data name="Ui_Settings" xml:space="preserve"><value>In-game settings</value></data>
+  <data name="Ui_SettingsHint" xml:space="preserve"><value>Recommended values for the "Allgemeine Taktik" screen.</value></data>
+  <data name="Ui_Lanes" xml:space="preserve"><value>Wing play – attack distribution</value></data>
+  <data name="Ui_LanesHint" xml:space="preserve"><value>Number: your advantage in the lane (as in the game); percent: recommended share of attacks.</value></data>
+  <data name="Ui_SideSwitch" xml:space="preserve"><value>Regular switches of play</value></data>
+  <data name="Ui_On" xml:space="preserve"><value>on</value></data>
+  <data name="Ui_Off" xml:space="preserve"><value>off</value></data>
   <data name="Diff_In" xml:space="preserve"><value>Recommended to come into the starting eleven.</value></data>
   <data name="Diff_Out" xml:space="preserve"><value>Not in the recommended starting eleven.</value></data>
 </root>

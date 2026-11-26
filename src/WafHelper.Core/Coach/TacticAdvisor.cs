@@ -1,5 +1,6 @@
 using WafHelper.Core.Localization;
 using WafHelper.Core.Model;
+using WafHelper.Core.Save;
 
 namespace WafHelper.Core.Coach;
 
@@ -11,6 +12,23 @@ public sealed record TacticDimension(TacticStyle Style, double Score)
     public string Description => Loc.T($"Dim_{Style}_Desc");
 }
 
+/// <summary>How well the starting eleven's skills suit one game philosophy, and how well the team has trained it.</summary>
+/// <param name="SkillSum">Sum of the philosophy's skill values (−2…+2) over the starting eleven, as the game counts it.</param>
+/// <param name="Trained">Training level 0–100, null when unknown.</param>
+public sealed record PhilosophyFit(int Index, int SkillSum, int? Trained)
+{
+    public string Name => GameTerms.Philosophy(Index);
+    public IReadOnlyList<Skill> Skills => GuideData.PhilosophySkills[Index];
+    /// <summary>The game's 0–5 star rating ("Spielerfähigkeiten passend zur Spielphilosophie").</summary>
+    public int Stars => Math.Clamp(SkillSum / GuideData.PointsPerPhilosophyStar, 0, 5);
+    /// <summary>Skill fit as a fraction of five stars (0…1, continuous).</summary>
+    public double Score => Math.Clamp(SkillSum / (5.0 * GuideData.PointsPerPhilosophyStar), 0, 1);
+    /// <summary>Effort 1–5 (tactics screen "Aufwand").</summary>
+    public int Effort => GuideData.PhilosophyEffort[Index];
+    /// <summary>"★★" (filled stars only – the UI font draws ☆ like ★), "–" for none.</summary>
+    public string StarText => Stars == 0 ? "–" : new string('★', Stars);
+}
+
 public sealed record TacticAdvice(
     IReadOnlyList<TacticDimension> Dimensions,
     string Philosophy,
@@ -18,10 +36,21 @@ public sealed record TacticAdvice(
     string Pressing,
     string Einsatz,
     string Fluegelspiel,
-    IReadOnlyList<string> TypeBalanceNotes);
+    IReadOnlyList<string> TypeBalanceNotes)
+{
+    /// <summary>Recommended game philosophy (0–8, <c>ID_SPIELPHILOSOPHIE_n</c>).</summary>
+    public int? GamePhilosophy { get; init; }
+    /// <summary>All 9 game philosophies: skill fit of the XI and training level.</summary>
+    public IReadOnlyList<PhilosophyFit> PhilosophyFits { get; init; } = [];
+    /// <summary>Why: strength comparison, training level, opponent's pressing.</summary>
+    public IReadOnlyList<string> GamePhilosophyReasons { get; init; } = [];
+    /// <summary>Notes for the next match (duels, the opponent's tactics, key player).</summary>
+    public IReadOnlyList<string> MatchNotes { get; init; } = [];
+}
 
 /// <summary>
-/// Suggests a playing style from the starting eleven's skill profile, fitness and player-type mix.
+/// Suggests a playing style from the starting eleven's skill profile, fitness and player-type mix and – when the
+/// next opponent is known – a game philosophy, pressing and direction of attack against it.
 /// Scores are the average skill value (−2..+2) weighted by how much the skill matters on each player's slot.
 /// </summary>
 public static class TacticAdvisor
@@ -36,7 +65,19 @@ public static class TacticAdvisor
         [TacticStyle.Creative] = [Skill.Kreativitaet, Skill.Dribbling, Skill.Schusstechnik, Skill.Torriecher, Skill.Schusskraft],
     };
 
-    public static TacticAdvice Advise(LineupProposal lineup)
+    /// <summary>Philosophies count as trained from this level on (0–100).</summary>
+    public const int MinTrained = 70;
+
+    /// <summary>How offensive each game philosophy is (0 = Bus vor dem Tor parken … 8 = Volle Attacke).</summary>
+    private static readonly double[] Offensiveness = [0, 1, 1.5, 3, 4.5, 5, 6.5, 7, 8];
+
+    /// <summary>Philosophies built on short passing out of the back (risky against heavy pressing).</summary>
+    private static readonly int[] ShortBuildUp = [4, 6];
+
+    private const double DuelThreshold = 0.4;
+
+    /// <param name="match">Next opponent and own training state; null → advice from the own lineup only.</param>
+    public static TacticAdvice Advise(LineupProposal lineup, OpponentAnalysis? match = null)
     {
         var xi = lineup.StartingEleven.Where(a => a.Slot.Position != Position.TW).ToList();
         var dims = StyleSkills.Select(kv =>
@@ -57,7 +98,10 @@ public static class TacticAdvisor
         var avgCond = xi.Count == 0 ? 100 : xi.Average(a => a.Player.Condition);
         var pressingScore = dims.First(d => d.Style == TacticStyle.Pressing).Score;
 
+        var own = match?.OwnTactics;
+        var opp = match?.OpponentTactics;
         var pressing = avgFresh < 75 ? Loc.F("Press_Tired", avgFresh)
+            : own is not null ? TrainedPressing(own)
             : pressingScore > 0.15 ? Loc.T("Press_High")
             : Loc.T("Press_Mid");
 
@@ -68,11 +112,13 @@ public static class TacticAdvisor
             _ => Loc.T("Effort_High"),
         };
         if (avgCond < 85) einsatz += Loc.F("Effort_Condition", avgCond);
+        if (match?.Duel(OpponentAnalysis.DuelTotal) is { Difference: <= -0.3 } && avgFresh >= 70)
+            einsatz += " " + Loc.T("Effort_StrongerOpponent");
 
         var left = xi.Where(a => a.Slot.X < 0.35).Sum(a => a.Player.SkillValue(Skill.Flanken) + a.Player.SkillValue(Skill.Dribbling));
         var right = xi.Where(a => a.Slot.X > 0.65).Sum(a => a.Player.SkillValue(Skill.Flanken) + a.Player.SkillValue(Skill.Dribbling));
         var centre = xi.Where(a => a.Slot.X is >= 0.35 and <= 0.65).Sum(a => a.Player.SkillValue(Skill.KurzePaesse) + a.Player.SkillValue(Skill.Kreativitaet));
-        var fluegel = Loc.T(
+        var fluegel = AgainstDefence(match) ?? Loc.T(
             left > right + 1 && left >= centre ? "Wing_Left"
             : right > left + 1 && right >= centre ? "Wing_Right"
             : centre > Math.Max(left, right) ? "Wing_Centre"
@@ -87,8 +133,133 @@ public static class TacticAdvisor
         if (counts.GetValueOrDefault(PlayerType.Analytiker) >= 5) typeNotes.Add(Loc.T("Type_TooManyAnalysts"));
         if (typeNotes.Count == 0) typeNotes.Add(Loc.T("Type_Balanced"));
 
-        return new TacticAdvice(dims, Loc.T($"Phil_{best.Style}"),
+        var fits = Enumerable.Range(0, GuideData.PhilosophySkills.Count)
+            .Select(i => new PhilosophyFit(i, SkillSum(lineup.StartingEleven, GuideData.PhilosophySkills[i]), own?.PhilosophyLevels[i]))
+            .ToList();
+        var (philosophy, reasons) = ChoosePhilosophy(fits, opp, match, avgFresh);
+        return new TacticAdvice(dims, GameTerms.Philosophy(philosophy),
             Loc.F("Phil_Reason", best.Name, best.Score, best.Description),
-            pressing, einsatz, fluegel, typeNotes);
+            pressing, einsatz, fluegel, typeNotes)
+        {
+            GamePhilosophy = philosophy,
+            GamePhilosophyReasons = reasons,
+            PhilosophyFits = fits,
+            MatchNotes = match is null ? [] : MatchNotes(match),
+        };
+    }
+
+    /// <summary>Sum of the skill values (−2…+2) of <paramref name="skills"/> over the whole starting eleven.</summary>
+    internal static int SkillSum(IEnumerable<SlotAssignment> eleven, Skill[] skills) =>
+        eleven.Sum(a => skills.Sum(s => a.Player.SkillValue(s)));
+
+    /// <summary>
+    /// Game philosophy: the strength comparison sets how offensive to play, only philosophies the team has trained
+    /// (≥ <see cref="MinTrained"/>) are eligible, short build-up is avoided against heavy pressing and the XI's
+    /// strongest style tips the balance.
+    /// </summary>
+    /// <summary>Weight of the skill fit (0…1 = 0…5 stars) against the distance in offensiveness (0…8).</summary>
+    private const double SkillFitWeight = 2.0;
+
+    /// <summary>Below this average freshness, high-effort philosophies are penalised.</summary>
+    private const double FreshForEffort = 85;
+
+    internal static (int Philosophy, List<string> Reasons) ChoosePhilosophy(
+        IReadOnlyList<PhilosophyFit> fits, TacticalProfile? opp, OpponentAnalysis? match, double avgFresh = 100)
+    {
+        var tired = avgFresh < FreshForEffort;
+        var diff = match?.Duel(OpponentAnalysis.DuelTotal)?.Difference ?? 0;
+        var target = 5 + Math.Clamp(diff * 4, -4, 3);
+        var oppPresses = opp is not null && (opp.Pressing >= 75 || opp.CounterPressing >= 80);
+        var trainingKnown = fits.All(f => f.Trained is not null);
+
+        var eligible = trainingKnown ? fits.Where(f => f.Trained >= MinTrained).ToList() : fits.ToList();
+        if (eligible.Count == 0) eligible = [fits.MaxBy(f => f.Trained ?? 0)!];
+
+        double Score(PhilosophyFit f) =>
+            -Math.Abs(Offensiveness[f.Index] - target)
+            + (f.Trained ?? 0) / 200.0
+            + (oppPresses && ShortBuildUp.Contains(f.Index) ? -1.0 : 0)
+            + (tired ? -0.4 * Math.Max(0, f.Effort - 3) : 0)
+            + SkillFitWeight * f.Score;
+        var choice = eligible.MaxBy(Score)!;
+
+        var reasons = new List<string>();
+        if (match?.Duel(OpponentAnalysis.DuelTotal) is { } total)
+        {
+            var key = total.Difference >= 0.3 ? "TPhil_Stronger" : total.Difference <= -0.3 ? "TPhil_Weaker" : "TPhil_Even";
+            reasons.Add(Loc.F(key, total.Own, total.Opponent, match.OpponentName));
+        }
+        reasons.Add(Loc.F(choice.Stars >= 2 ? "TPhil_Skills" : "TPhil_SkillsWeak", choice.Stars,
+            string.Join(", ", choice.Skills.Select(s => s.Text()))));
+        if (tired && choice.Effort <= 3 && fits.Any(f => f.Effort > 3 && f.Stars > choice.Stars))
+            reasons.Add(Loc.F("TPhil_Tired", avgFresh));
+        if (choice.Trained is { } level) reasons.Add(Loc.F("TPhil_Trained", level));
+        if (oppPresses && eligible.Any(f => ShortBuildUp.Contains(f.Index)))
+            reasons.Add(Loc.F("TPhil_AvoidBuildUp", match!.OpponentName));
+        if (trainingKnown)
+        {
+            // the best fit by strength and skills alone, if the team hasn't trained it enough
+            var ideal = fits.MaxBy(f => -Math.Abs(Offensiveness[f.Index] - target) + SkillFitWeight * f.Score)!;
+            if (ideal.Index != choice.Index && ideal.Trained < MinTrained)
+                reasons.Add(Loc.F("TPhil_NotTrained", ideal.Name, ideal.Trained));
+        }
+        return (choice.Index, reasons);
+    }
+
+    private static string TrainedPressing(TacticalProfile own)
+    {
+        static string Level(int v, string on, string some, string off) =>
+            Loc.F(v >= MinTrained ? on : v >= 50 ? some : off, v);
+        return Level(own.Pressing, "Press_On", "Press_Some", "Press_Off") + " · "
+             + Level(own.CounterPressing, "CPress_On", "CPress_Some", "CPress_Off");
+    }
+
+    /// <summary>Direction of attack against the opponent's weakest part of the defence.</summary>
+    private static string? AgainstDefence(OpponentAnalysis? match)
+    {
+        if (match?.DefenceShape is not { } shape) return null;
+        var sides = new List<(bool Left, double Value)>();
+        if (!double.IsNaN(shape.Left)) sides.Add((true, shape.Left));
+        if (!double.IsNaN(shape.Right)) sides.Add((false, shape.Right));
+        if (sides.Count == 0) return null;
+        var weakest = sides.MinBy(x => x.Value);
+        if (weakest.Value <= shape.Centre - DuelThreshold)
+        {
+            // their left side faces our right wing and vice versa
+            var defender = match.Lineup
+                .Where(p => p.Position.LineOf() == Line.Abwehr && (weakest.Left ? p.Across < 300 : p.Across > 700))
+                .MinBy(p => p.Rating.Value)!;
+            return Loc.F(weakest.Left ? "Wing_VsTheirLeft" : "Wing_VsTheirRight",
+                defender.Player.ShortName, defender.Rating.Value, shape.Centre);
+        }
+        var bestWide = sides.MaxBy(x => x.Value).Value;
+        if (shape.Centre <= bestWide - DuelThreshold) return Loc.F("Wing_VsTheirCentre", shape.Centre, bestWide);
+        return null;
+    }
+
+    /// <summary>Concrete notes for the next match: duels, the opponent's tactics and its key player.</summary>
+    public static List<string> MatchNotes(OpponentAnalysis match)
+    {
+        var notes = new List<string>();
+        if (match.Duel(OpponentAnalysis.DuelTotal) is { } total)
+        {
+            if (total.Difference >= 0.3) notes.Add(Loc.F("Opp_NoteWeaker", total.Own, total.Opponent));
+            else if (total.Difference <= -0.3) notes.Add(Loc.F("Opp_NoteStronger", total.Opponent, total.Own));
+        }
+        foreach (var d in match.Duels.Where(d => d.Key is not (OpponentAnalysis.DuelTotal or OpponentAnalysis.DuelKeeper)))
+        {
+            if (d.Difference >= DuelThreshold) notes.Add(Loc.F("Opp_NoteAdvantage", Loc.T(d.Key), d.Difference));
+            else if (d.Difference <= -DuelThreshold) notes.Add(Loc.F("Opp_NoteDisadvantage", Loc.T(d.Key), d.Difference));
+        }
+        if (match.KeyPlayer is { Rating.Value: >= 6.5 } key)
+            notes.Add(Loc.F("Opp_NoteKeyPlayer", key.Player.ShortName, key.Position.Text(), key.Rating.Value));
+        if (match.OpponentTactics is { } t)
+        {
+            if (t.Pressing >= 75 || t.CounterPressing >= 80) notes.Add(Loc.F("Opp_NotePress", t.Pressing, t.CounterPressing));
+            if (t.Counter >= 70) notes.Add(Loc.F("Opp_NoteCounter", t.Counter));
+            if (Math.Max(t.Crosses, t.LowCrosses) >= 75) notes.Add(Loc.F("Opp_NoteCrosses", Math.Max(t.Crosses, t.LowCrosses)));
+            if (t.OffsideTrap >= 70) notes.Add(Loc.F("Opp_NoteOffside", t.OffsideTrap));
+        }
+        return notes;
     }
 }

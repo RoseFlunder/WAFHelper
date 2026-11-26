@@ -46,6 +46,15 @@ read the running game (~10 s) and skip when it is not running.
 The test fixture `tests/Fixtures/*.bin` is stored with **Git LFS** (`git lfs install` once per machine).
 Tests skip silently when the fixture is missing.
 
+### Release (single file)
+
+```powershell
+.\tools\publish.ps1
+```
+
+Builds `publish\WafHelper.App.exe` (≈ 48 MB, self-contained, no .NET installation needed). Copy it anywhere and
+start it next to the running game; it finds the save folder and the game on its own.
+
 ## Localisation
 
 - UI and advice texts: edit `tools/gen_resx.py`, then run `python tools/gen_resx.py`.

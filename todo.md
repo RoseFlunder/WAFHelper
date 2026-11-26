@@ -88,7 +88,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 ## M6 · Komfort & Auslieferung
 
 - [ ] Eigenes **App-Icon** statt Avalonia-Logo.
-- [ ] **Release als Single-File-EXE** (`dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true`) + kurze Anleitung im README.
+- [x] ~~**Release als Single-File-EXE**~~ – `tools\publish.ps1` → `publish\WafHelper.App.exe` (≈ 48 MB, eigenständig), Anleitung im README; Starttest erfolgreich.
+- [ ] Speicherbedarf nach dem Laden prüfen (≈ 1,3 GB kurz nach dem Start – entpackter Spielstand 319 MB; Rohdaten nach dem Laden freigeben?).
 - [ ] **Einstellungsdialog**: Spielordner, Spielstandordner, Sprache, Aktualisierungsintervall.
 - [x] ~~Ladezeit im Debug-Build~~ – 8 s → 1,2 s: Kader aus dem eigenen Mannschaftsdatensatz statt Suche über die ganze Datei (Suche bleibt als Rückfall), Namenslisten/Spielplan/Trainingstabelle per vektorisiertem `IndexOf`, Datumsschätzung nur noch ohne Datum im Header. Tests: 93 in 3 s (Release) / 9 s (Debug).
 - [ ] Optional: Empfehlung als **`.lineup`-Datei** exportieren, die das Spiel laden kann (Format von `<Manager>.lineup` dekodieren). Achtung: Das wäre der erste Schreibzugriff in den Spielordner – vorher bewusst entscheiden.

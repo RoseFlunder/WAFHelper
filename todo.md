@@ -16,7 +16,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 1. **Gehaltsbewertung kalibrieren** (M5) – braucht die Stufe „unter-/überbezahlt“ aus einigen Spielerprofilen.
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
-3. **Duelle nach Fähigkeiten** (M3) für die gegnerabhängige Aufstellung.
+3. **Nachfolgende Trainingsziele (2–5)** finden (wie Ziel 1: Ziel im Spiel ändern, Speicher vergleichen).
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
 
 ---
@@ -63,7 +63,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] Idealpunkte je Position bestimmen (Koordinaten), um die Empfehlung direkt mit „wohin ziehen“ zu versehen.
 - [ ] Flügelspiel-Werte genauer an die Zahlen im Spiel angleichen (Rangfolge stimmt, Beträge weichen ab: z. B. Zentral −1,1 statt −1,6) – mit der neuen Positionsstrafe und dem Idealpunkt neu prüfen.
 - [x] ~~**Aufstellung gegnerabhängig** (Schritt 2)~~ – `MatchupAdvisor`: Duelle je Seite (links/Mitte/rechts, Gegner gespiegelt) – unsere Abwehr gegen seine Stürmer/Außen, unser Angriff gegen seine Abwehr; unter Grundordnungen bis 1,5 Gesamtwert hinter der besten zählt Gesamtwert + negative Abwehrduelle + 0,5 × bestes Angriffsduell, Begründung als Hinweis. Gewichte sind Heuristik. Gegen Preussen Dortmund 2 bleibt es bei 4-2-3-1 (alle Viererketten haben dieselben Abwehrduelle).
-- [ ] Duelle nach Fähigkeiten (schnelle Flügel gegen langsame Außenverteidiger, Kopfball gegen große Innenverteidiger) und Sechser als Absicherung der Mitte berücksichtigen.
+- [x] ~~Duelle nach Fähigkeiten~~ – Flügel: Tempo (Schnelligkeit + Antritt) und Dribbling gegen Zweikampf; Mitte: Kopfball, Zweikampf gegen Dribbling bzw. Schusstechnik gegen Stellungsspiel; 0,15 je Fähigkeitspunkt.
+- [ ] Sechser als Absicherung der Mitte in den Abwehrduellen berücksichtigen.
 - [x] ~~Spieltagswert mit den Stärkewerten der Aufstellungsansicht abgleichen~~ – Loch RAV 6,03 (Spiel 6,0), Skorupski 6,70 (6,7).
 - [x] ~~Eigenen Trainingszustand in die Taktik-Empfehlung einbeziehen~~ – Philosophien und Pressing/Gegenpressing (Flanken, Standards noch offen).
 

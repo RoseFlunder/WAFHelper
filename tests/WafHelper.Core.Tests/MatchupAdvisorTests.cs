@@ -1,5 +1,6 @@
 using WafHelper.Core.Coach;
 using WafHelper.Core.Localization;
+using WafHelper.Core.Model;
 using Xunit.Abstractions;
 
 namespace WafHelper.Core.Tests;
@@ -45,6 +46,28 @@ public class MatchupAdvisorTests(ITestOutputHelper output)
         Assert.True(ordered[0].TotalValue >= proposals[0].TotalValue - MatchupAdvisor.Tolerance);
         Assert.Equal(ordered[0] != proposals[0], reason is not null);                    // a change is explained
         Assert.Equal(proposals.Skip(1).Where(p => p != ordered[0]), ordered.Skip(1).Where(p => p != proposals[0]));
+    }
+
+    private static Player P(uint id, params (Skill Skill, int Value)[] skills) => new()
+    {
+        Id = id, FirstName = "X", LastName = $"P{id}", MainPosition = Position.ST, Level = 6,
+        Skills = skills.ToDictionary(s => s.Skill, s => s.Value),
+    };
+
+    [Fact]
+    public void Skill_edge_rewards_pace_on_the_wings_and_heading_in_the_centre()
+    {
+        var slowBack = P(1, (Skill.Schnelligkeit, -1));
+        var fastWinger = P(2, (Skill.Schnelligkeit, 2), (Skill.Antritt, 1), (Skill.Dribbling, 1));
+        // defending on the wing against a fast, dribbling winger: clearly negative
+        Assert.Equal(-5, MatchupAdvisor.SkillEdge([slowBack], [fastWinger], 0, defending: true));
+        // the same pair with us attacking: our winger against their slow back – positive
+        Assert.Equal(5, MatchupAdvisor.SkillEdge([fastWinger], [slowBack], 2, defending: false));
+        // pace does not count in the centre, heading does
+        var header = P(3, (Skill.Kopfball, 2));
+        Assert.Equal(2, MatchupAdvisor.SkillEdge([header], [P(4)], 1, defending: true));
+        Assert.Equal(0, MatchupAdvisor.SkillEdge([P(5, (Skill.Schnelligkeit, 2))], [P(6)], 1, defending: true));
+        Assert.Equal(0, MatchupAdvisor.SkillEdge([], [fastWinger], 0, defending: true));
     }
 
     [Fact]

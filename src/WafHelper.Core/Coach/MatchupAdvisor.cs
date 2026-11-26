@@ -24,7 +24,9 @@ public sealed record MatchupRating(LineupProposal Proposal, IReadOnlyList<SideDu
 /// Opponent-aware formation choice (todo M3 step 2). Among formations whose total is close to the best one, it
 /// prefers the one that covers the weakest duel against the opponent's forwards and exploits his weakest defensive
 /// side. Score = total + <see cref="DefenceWeight"/> × Σ negative defensive duels + <see cref="AttackWeight"/> ×
-/// best positive attacking duel. Heuristic weights: the game's duel rules are unknown.
+/// best positive attacking duel. A duel is the difference of the average match-day values plus
+/// <see cref="SkillWeight"/> × the skill advantage (<see cref="SkillEdge"/>: pace and dribbling vs. tackling on the wings,
+/// heading, tackling and shooting vs. positioning in the centre). Heuristic weights: the game's duel rules are unknown.
 /// </summary>
 public static class MatchupAdvisor
 {
@@ -35,6 +37,33 @@ public static class MatchupAdvisor
 
     public static int SideOf(double x) => x < 0.3 ? 0 : x > 0.7 ? 2 : 1;
 
+    /// <summary>Duel value per skill point of advantage (skills −2…+2, averaged per side of the duel).</summary>
+    public const double SkillWeight = 0.15;
+
+    /// <summary>
+    /// Skill advantage of <paramref name="ours"/> in a duel on <paramref name="side"/>, in skill points (averages):
+    /// on the wings pace (Schnelligkeit + Antritt) on both sides plus tackling against dribbling; in the centre
+    /// heading on both sides plus tackling against dribbling (defending) or shooting technique against positioning
+    /// (attacking). Defending: ours are the defenders; attacking: ours are the forwards.
+    /// </summary>
+    public static double SkillEdge(IEnumerable<Player> ours, IEnumerable<Player> theirs, int side, bool defending)
+    {
+        var o = ours.ToList();
+        var t = theirs.ToList();
+        if (o.Count == 0 || t.Count == 0) return 0;
+        double Avg(List<Player> ps, params Skill[] skills) => ps.Average(p => skills.Sum(p.SkillValue));
+        var (defenders, forwards) = defending ? (o, t) : (t, o);
+        var sign = defending ? 1 : -1; // positive = advantage for us
+        var edge = side == 1
+            ? Avg(defenders, Skill.Kopfball) - Avg(forwards, Skill.Kopfball)
+              + (defending
+                  ? Avg(defenders, Skill.Zweikampf) - Avg(forwards, Skill.Dribbling)
+                  : Avg(defenders, Skill.Stellungsspiel) - Avg(forwards, Skill.Schusstechnik))
+            : Avg(defenders, Skill.Schnelligkeit, Skill.Antritt) - Avg(forwards, Skill.Schnelligkeit, Skill.Antritt)
+              + Avg(defenders, Skill.Zweikampf) - Avg(forwards, Skill.Dribbling);
+        return sign * edge;
+    }
+
     private static bool IsForward(Position p) => p.LineOf() == Line.Angriff || p is Position.LM or Position.RM or Position.OM;
     private static bool IsWideMidfield(Position p) => p is Position.LM or Position.RM;
 
@@ -42,29 +71,35 @@ public static class MatchupAdvisor
     {
         // opponent mirrored: his left side faces our right side
         var theirs = match.Lineup.Where(p => p.Position != Position.TW)
-            .Select(p => (Side: SideOf(1 - p.Across / 1000.0), p.Position, p.Rating.Value, p.Player.LastName)).ToList();
+            .Select(p => (Side: SideOf(1 - p.Across / 1000.0), p.Position, p.Rating.Value, p.Player)).ToList();
         var mine = own.StartingEleven.Where(a => a.Slot.Position != Position.TW)
-            .Select(a => (Side: SideOf(a.Slot.X), a.Slot.Position, a.Rating.Value)).ToList();
+            .Select(a => (Side: SideOf(a.Slot.X), a.Slot.Position, a.Rating.Value, a.Player)).ToList();
 
         var sides = new List<SideDuel>();
         for (var side = 0; side < 3; side++)
         {
             var s = side;
             // defence: our defenders there (wide midfielders when no defender covers that side)
-            var ownBack = mine.Where(m => m.Side == s && m.Position.LineOf() == Line.Abwehr).Select(m => m.Value).ToList();
-            if (ownBack.Count == 0) ownBack = mine.Where(m => m.Side == s && IsWideMidfield(m.Position)).Select(m => m.Value).ToList();
+            var ownBack = mine.Where(m => m.Side == s && m.Position.LineOf() == Line.Abwehr).ToList();
+            if (ownBack.Count == 0) ownBack = mine.Where(m => m.Side == s && IsWideMidfield(m.Position)).ToList();
             var theirFront = theirs.Where(t => t.Side == s && IsForward(t.Position)).ToList();
-            double? defence = ownBack.Count > 0 && theirFront.Count > 0 ? ownBack.Average() - theirFront.Average(t => t.Value) : null;
+            double? defence = ownBack.Count > 0 && theirFront.Count > 0
+                ? ownBack.Average(m => m.Value) - theirFront.Average(t => t.Value)
+                  + SkillWeight * SkillEdge(ownBack.Select(m => m.Player), theirFront.Select(t => t.Player), s, defending: true)
+                : null;
 
             // attack: our forwards there vs. their defenders (their wide midfielders when no defender is there)
-            var ownFront = mine.Where(m => m.Side == s && IsForward(m.Position)).Select(m => m.Value).ToList();
+            var ownFront = mine.Where(m => m.Side == s && IsForward(m.Position)).ToList();
             var theirBack = theirs.Where(t => t.Side == s && t.Position.LineOf() == Line.Abwehr).ToList();
             if (theirBack.Count == 0) theirBack = theirs.Where(t => t.Side == s && IsWideMidfield(t.Position)).ToList();
-            double? attack = ownFront.Count > 0 && theirBack.Count > 0 ? ownFront.Average() - theirBack.Average(t => t.Value) : null;
+            double? attack = ownFront.Count > 0 && theirBack.Count > 0
+                ? ownFront.Average(m => m.Value) - theirBack.Average(t => t.Value)
+                  + SkillWeight * SkillEdge(ownFront.Select(m => m.Player), theirBack.Select(t => t.Player), s, defending: false)
+                : null;
 
             sides.Add(new SideDuel(s, defence, attack,
-                theirFront.Count > 0 ? theirFront.MaxBy(t => t.Value).LastName : null,
-                theirBack.Count > 0 ? theirBack.MinBy(t => t.Value).LastName : null));
+                theirFront.Count > 0 ? theirFront.MaxBy(t => t.Value).Player.LastName : null,
+                theirBack.Count > 0 ? theirBack.MinBy(t => t.Value).Player.LastName : null));
         }
 
         var penalty = sides.Sum(x => Math.Min(0, x.Defence ?? 0));

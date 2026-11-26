@@ -14,9 +14,9 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## ▶ Als Nächstes (Empfehlung)
 
-1. **Aufstellung gegnerabhängig** (M3, Schritt 2) – jetzt mit den exakten Stärken aus dem Spiel.
+1. **Standards/Aufgaben vorschlagen** (M4) – Daten liegen vor, schneller sichtbarer Gewinn.
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
-3. **Standards/Aufgaben vorschlagen** (M4) – Daten liegen vor, schneller sichtbarer Gewinn.
+3. **Duelle nach Fähigkeiten** (M3) für die gegnerabhängige Aufstellung.
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
 
 ---
@@ -62,7 +62,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~**Genaue Position auf dem Feld**~~ – „Aktuell im Spiel“ rechnet mit dem Wert an der tatsächlichen Stelle (live), Hinweis „steht nicht ideal auf …: x statt y“ ab 0,1 Verlust. App aktualisiert jetzt auch, wenn nur ein Spieler auf dem Feld verschoben wird. HS-Grenze auf Tiefe 695 korrigiert.
 - [ ] Idealpunkte je Position bestimmen (Koordinaten), um die Empfehlung direkt mit „wohin ziehen“ zu versehen.
 - [ ] Flügelspiel-Werte genauer an die Zahlen im Spiel angleichen (Rangfolge stimmt, Beträge weichen ab: z. B. Zentral −1,1 statt −1,6) – mit der neuen Positionsstrafe und dem Idealpunkt neu prüfen.
-- [ ] **Aufstellung gegnerabhängig** (Schritt 2): unter fast gleich starken Grundordnungen die wählen, die das schwache Duell absichert bzw. die Schwäche des Gegners ausnutzt; später Duelle nach Fähigkeiten (schnelle Flügel gegen langsame Außenverteidiger).
+- [x] ~~**Aufstellung gegnerabhängig** (Schritt 2)~~ – `MatchupAdvisor`: Duelle je Seite (links/Mitte/rechts, Gegner gespiegelt) – unsere Abwehr gegen seine Stürmer/Außen, unser Angriff gegen seine Abwehr; unter Grundordnungen bis 1,5 Gesamtwert hinter der besten zählt Gesamtwert + negative Abwehrduelle + 0,5 × bestes Angriffsduell, Begründung als Hinweis. Gewichte sind Heuristik. Gegen Preussen Dortmund 2 bleibt es bei 4-2-3-1 (alle Viererketten haben dieselben Abwehrduelle).
+- [ ] Duelle nach Fähigkeiten (schnelle Flügel gegen langsame Außenverteidiger, Kopfball gegen große Innenverteidiger) und Sechser als Absicherung der Mitte berücksichtigen.
 - [x] ~~Spieltagswert mit den Stärkewerten der Aufstellungsansicht abgleichen~~ – Loch RAV 6,03 (Spiel 6,0), Skorupski 6,70 (6,7).
 - [x] ~~Eigenen Trainingszustand in die Taktik-Empfehlung einbeziehen~~ – Philosophien und Pressing/Gegenpressing (Flanken, Standards noch offen).
 

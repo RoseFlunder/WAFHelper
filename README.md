@@ -6,6 +6,7 @@ following the rules from *"WAF2024 – Der ultimative Guide"*. UI in German and 
 
 ## Features
 
+- **Opponent-aware lineup:** among nearly equal formations the one that covers the weakest duel against the next opponent's XI or attacks his weakest side comes first, with the reason as a note.
 - **Live mode:** reads form, fitness and your current lineup straight from the running game (read-only, every 3 s) and compares your starting eleven with the recommendation.
 - Reads the newest save game automatically (`%USERPROFILE%\Saved Games\We Are Football\saves_waf2024`) and reloads when the game autosaves.
 - Prepared for later releases (e.g. We Are Football 2027): release-specific values are bundled in `GameEdition` (`src/WafHelper.Core/Games`); adding a release means adding one entry there and, where a data format changed, a branch in the affected reader.

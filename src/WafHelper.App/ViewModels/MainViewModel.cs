@@ -350,6 +350,9 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         var available = Squad.Where(r => r.IsAvailable).Select(r => r.Player).ToList();
         var keepFormation = SelectedFormation?.Proposal.Formation.Name;
         var proposals = available.Count >= 11 ? _planner.PlanAll(available) : [];
+        // opponent-aware: among nearly equal formations prefer the one that fits the next opponent's XI
+        var (ordered, reason, _) = MatchupAdvisor.Order(proposals, proposals.Count > 0 ? Analyze(null) : null);
+        proposals = reason is null ? ordered : [ordered[0] with { Notes = [reason, .. ordered[0].Notes] }, .. ordered.Skip(1)];
 
         Formations.Clear();
         for (var i = 0; i < proposals.Count; i++)

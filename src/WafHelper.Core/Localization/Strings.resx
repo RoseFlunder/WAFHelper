@@ -13,6 +13,15 @@
   <data name="Explain_Rating" xml:space="preserve"><value>Stufe + Fähigkeiten {0} · Form {1} · Fitness {2} · Position {3} · Zufriedenheit {4}</value></data>
   <data name="Explain_FromGame" xml:space="preserve"><value> · Positionswert aus dem Spiel</value></data>
   <data name="Explain_Spot" xml:space="preserve"><value> · Standort {0}</value></data>
+  <data name="Matchup_Choice" xml:space="preserve"><value>Gegen {2} {0} statt {1} (Gesamtwert −{3:0.0}): {4}</value></data>
+  <data name="Matchup_Defence" xml:space="preserve"><value>sichert die {0} Seite gegen {1} ab (Duell {2:+0.0;−0.0} → {3:+0.0;−0.0})</value></data>
+  <data name="Matchup_Attack" xml:space="preserve"><value>greift {0} gegen {1} an (Duell {2:+0.0;−0.0} statt {3:+0.0;−0.0})</value></data>
+  <data name="SideAt_0" xml:space="preserve"><value>links</value></data>
+  <data name="SideAt_1" xml:space="preserve"><value>durch die Mitte</value></data>
+  <data name="SideAt_2" xml:space="preserve"><value>rechts</value></data>
+  <data name="Side_0" xml:space="preserve"><value>linke</value></data>
+  <data name="Side_1" xml:space="preserve"><value>mittlere</value></data>
+  <data name="Side_2" xml:space="preserve"><value>rechte</value></data>
   <data name="Note_Spot" xml:space="preserve"><value>{0} steht nicht ideal auf {1}: {2:0.0} statt {3:0.0} – im Spiel näher an die Mitte der Position ziehen</value></data>
   <data name="Sat_WillWeg" xml:space="preserve"><value>will weg</value></data>
   <data name="Sat_Unzufrieden" xml:space="preserve"><value>unzufrieden</value></data>

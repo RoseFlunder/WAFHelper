@@ -328,6 +328,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             Squad.Add(row);
         }
         _suppressAvailability = false;
+        UpdateSalaries();
         Recalculate();
         SelectedPlayer = null;
         if (selectedId is { } id && CurrentSquad.FirstOrDefault(p => p.Id == id) is { } sel) SelectPlayer(sel);
@@ -435,6 +436,29 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         HasGoalsInGame = GoalsInGame.Count > 0;
     }
 
+    /// <summary>Index of the "Spieler" tab (Taktik, Training, Verträge, Spieler, Gegner).</summary>
+    private const int PlayerTabIndex = 3;
+
+    private SalaryMarket? _salaryMarket;
+
+    /// <summary>Squad salaries against the league market, most notable first.</summary>
+    public ObservableCollection<TrainingLineViewModel> Salaries { get; } = [];
+    [ObservableProperty] public partial bool HasSalaries { get; set; }
+
+    private void UpdateSalaries()
+    {
+        Salaries.Clear();
+        _salaryMarket = _save is not null && GameDate is { } today ? SalaryMarket.Build(_save, today) : null;
+        if (_save is null || _salaryMarket is null) { HasSalaries = false; return; }
+        foreach (var (p, a) in CurrentSquad.Select(p => (p, a: _salaryMarket.Assess(p, _save.Contracts.GetValueOrDefault(p.Id))))
+                     .OrderByDescending(x => Math.Abs(Math.Log(Math.Max(x.a.Ratio, 0.01)))))
+        {
+            var end = _save.Contracts.TryGetValue(p.Id, out var c) ? Loc.F("Contract_Line", c.Salary, c.End) : Loc.T("Pay_Unknown");
+            Salaries.Add(new TrainingLineViewModel($"{p.ShortName} (L{p.Level}) · {end}", a.Text, PlayerDetailViewModel.PayBrush(a.Verdict)));
+        }
+        HasSalaries = Salaries.Count > 0;
+    }
+
     /// <summary>Every squad player's training goal in the game, compared with the recommendation.</summary>
     public ObservableCollection<TrainingLineViewModel> GoalsInGame { get; } = [];
     [ObservableProperty] public partial bool HasGoalsInGame { get; set; }
@@ -518,9 +542,9 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private void SelectPlayer(Player p)
     {
         SelectedPlayer = new PlayerDetailViewModel(p, _evaluator, DateOnly.FromDateTime(DateTime.Today),
-            CurrentTrainingGoals.GetValueOrDefault(p.Id));
+            CurrentTrainingGoals.GetValueOrDefault(p.Id), _save?.Contracts.GetValueOrDefault(p.Id), _salaryMarket);
         HasSelectedPlayer = true;
-        SelectedTab = 2;
+        SelectedTab = PlayerTabIndex;
     }
 
     private PitchViewModel BuildPitch(LineupProposal p, string title, IBrush accent, Func<SlotAssignment, SlotDiff> diff) =>

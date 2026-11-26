@@ -8,8 +8,10 @@ namespace WafHelper.App.ViewModels;
 /// <summary>Details of the selected player (Spieler tab).</summary>
 public sealed class PlayerDetailViewModel
 {
-    public PlayerDetailViewModel(Player p, PlayerEvaluator evaluator, DateOnly today, Core.Save.CurrentTrainingGoal? gameGoal = null)
+    public PlayerDetailViewModel(Player p, PlayerEvaluator evaluator, DateOnly today, Core.Save.CurrentTrainingGoal? gameGoal = null,
+        Core.Save.Contract? contract = null, SalaryMarket? market = null)
     {
+        Contract = ContractLines(p, contract, market);
         Player = p;
         var type = PlayerTypeEstimator.Estimate(p);
         Header = p.Name;
@@ -75,6 +77,38 @@ public sealed class PlayerDetailViewModel
             GoalVerdict.Switch => Palette.Bad,
             _ => Palette.Neutral,
         });
+
+    /// <summary>Salary, contract end, market comparison and a guide value for an offer.</summary>
+    public IReadOnlyList<TrainingLineViewModel> Contract { get; }
+    public bool HasContract => Contract.Count > 0;
+
+    public static IBrush PayBrush(PayVerdict v) => v switch
+    {
+        PayVerdict.Fair => Palette.Good,
+        PayVerdict.Underpaid or PayVerdict.Overpaid => Palette.Ok,
+        PayVerdict.StronglyUnderpaid or PayVerdict.StronglyOverpaid => Palette.Bad,
+        _ => Palette.Neutral,
+    };
+
+    private static List<TrainingLineViewModel> ContractLines(Player p, Core.Save.Contract? contract, SalaryMarket? market)
+    {
+        var lines = new List<TrainingLineViewModel>();
+        if (contract is null && market is null) return lines;
+        var a = market?.Assess(p, contract);
+        if (contract is not null)
+            lines.Add(new TrainingLineViewModel(Loc.F("Contract_Line", contract.Salary, contract.End), a?.Text ?? "",
+                a is null ? Palette.Neutral : PayBrush(a.Verdict)));
+        if (market is not null && a is not null)
+        {
+            var (from, to) = market.OfferRange(p);
+            lines.Add(new TrainingLineViewModel(Loc.F("Contract_Offer", from, to),
+                Loc.F("Contract_Market", p.Level, SalaryMarket.Round(a.Market), SalaryMarket.Round(a.Low), SalaryMarket.Round(a.High), market.SampleSize),
+                Palette.Analytiker));
+        }
+        if (contract is { } c && (c.Value2 > 0 || c.Value3 > 0 || c.Value4 > 0))
+            lines.Add(new TrainingLineViewModel(Loc.F("Contract_Extras", c.Value2, c.Value3, c.Value4), "", Palette.Neutral));
+        return lines;
+    }
 
     public Player Player { get; }
     public string Header { get; }

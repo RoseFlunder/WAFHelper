@@ -29,6 +29,22 @@
   <data name="Goal_InGame" xml:space="preserve"><value>Im Spiel: {0} · {1} %</value></data>
   <data name="Ui_GoalsInGame" xml:space="preserve"><value>Trainingsziele im Spiel</value></data>
   <data name="Ui_GoalsInGameHint" xml:space="preserve"><value>Aktuelles Ziel und Fortschritt aus dem Spiel, verglichen mit unserer Empfehlung für die Hauptposition. Nachfolgende Ziele (2–5) sind noch nicht lesbar.</value></data>
+  <data name="Ui_Contract" xml:space="preserve"><value>Vertrag &amp; Gehalt</value></data>
+  <data name="Contract_Line" xml:space="preserve"><value>Gehalt {0:#,0} € / Saison · bis {1:dd.MM.yyyy}</value></data>
+  <data name="Contract_Market" xml:space="preserve"><value>Marktüblich für Stufe {0} in dieser Liga: {1:#,0} € (übliche Spanne {2:#,0} – {3:#,0} €, {4} Verträge der letzten 3 Jahre)</value></data>
+  <data name="Contract_Offer" xml:space="preserve"><value>Richtwert für ein Angebot: {0:#,0} – {1:#,0} € (Marktmitte bis obere übliche Spanne; Schätzung aus den Verträgen der Liga, nicht die Formel des Spiels)</value></data>
+  <data name="Contract_Extras" xml:space="preserve"><value>weitere Vertragswerte (noch nicht zugeordnet): {0:#,0} · {1:#,0} · {2:#,0}</value></data>
+  <data name="Pay_NoContract" xml:space="preserve"><value>kein Vertrag gefunden – übliche Spanne {0:#,0} – {1:#,0} €</value></data>
+  <data name="Pay_Unknown" xml:space="preserve"><value>Gehalt unbekannt</value></data>
+  <data name="Pay_StronglyUnderpaid" xml:space="preserve"><value>deutlich unter Markt ({3:P0} von {0:#,0} €) – wird wohl bald mehr fordern</value></data>
+  <data name="Pay_Underpaid" xml:space="preserve"><value>unter Markt ({3:P0} von {0:#,0} €)</value></data>
+  <data name="Pay_Fair" xml:space="preserve"><value>marktüblich ({3:P0} von {0:#,0} €)</value></data>
+  <data name="Pay_Overpaid" xml:space="preserve"><value>über Markt ({3:P0} von {0:#,0} €)</value></data>
+  <data name="Pay_StronglyOverpaid" xml:space="preserve"><value>deutlich über Markt ({3:P0} von {0:#,0} €)</value></data>
+  <data name="Ui_TabContracts" xml:space="preserve"><value>Verträge</value></data>
+  <data name="Ui_NoContracts" xml:space="preserve"><value>Keine Vertragsdaten im Spielstand gefunden.</value></data>
+  <data name="Ui_Salaries" xml:space="preserve"><value>Gehälter im Kader</value></data>
+  <data name="Ui_SalariesHint" xml:space="preserve"><value>Gehalt pro Saison gegen den Markt der eigenen Liga (Verträge aller Erstligateams der Liga, letzte 3 Jahre, nach Stufe). Die Schwellen des Spiels für „unter-/überbezahlt“ sind noch nicht bekannt.</value></data>
   <data name="Ui_Tasks" xml:space="preserve"><value>Aufgaben verteilen</value></data>
   <data name="Ui_TasksHint" xml:space="preserve"><value>Vorschlag für die empfohlene Startelf. Das Spiel nennt keine Regeln – Reihenfolge nach passenden Fähigkeiten, Fuß und Charakter.</value></data>
   <data name="Task_Line" xml:space="preserve"><value>{0}: {1}</value></data>

@@ -74,7 +74,7 @@ Not stored in the player record: shirt number, appearances/goals (season stats),
 (computed: level ± skills/position, + satisfaction bonus). Skill 14 (`SKILL_GK_PENALTYTAKING`) shows up on some
 field players — enum/slot mapping for 14/15 still to double-check against the in-game icons.
 
-**Still unknown:** Biss (hunger), injury status/type, suspensions, contract, following training goals (2–5), player type
+**Still unknown:** Biss (hunger), injury status/type, suspensions, the game's fair-pay value, following training goals (2–5), player type
 (Anführer/Künstler/…, derived in-game from character + skills), shirt number.
 
 ### Enums (from `Editor.exe`)
@@ -179,6 +179,29 @@ Verified against the profiles of Božić (Kreativität 82 %), Ilić (Kurze Päss
 The following goals 2–5 and the "Lernt Position" progress are not in it. Readers: `TrainingTable` (save: the 64 KB
 window with the most squad entries; 37 ms in Release) and `LiveGameReader` (same rule over the RAM candidates;
 stale copies with old dates exist).
+## Contracts
+
+Found 26.11.2026 by looking for 30 June dates near the squad's player IDs (all 24 at the same distance). One record
+per contract, not aligned, in one area ordered by contract number (fixture ≈ 0x0C24_2BFD…0x0C77_258D):
+
+| Offset | Content |
+|---|---|
+| +0 | u32 player ID |
+| +4 | u32 club ID (low 24 bits of a team reference; the record does not say first or second team) |
+| +8 | u32 contract number (ascending) |
+| +12 | u32 start (Julian day) |
+| +16 | u32 end (Julian day, usually 30.06.) |
+| +20 | double **salary** (Božić 170 000, Janzen 27 000; most likely per season – unit still to confirm in the game) |
+| +28 | double – large, often 0 (Tölle 200 000, Kast 180 000): release clause or signing fee? |
+| +36, +44 | double – a few hundred (Božić 2 000 / 1 200): bonuses? |
+
+Players keep older contracts (other clubs); the newest by start date is the current one. `ContractReader` reads the
+own squad (14 ms) and, for the salary market, every contract of the league's first teams in ± 8 MB around them
+(fixture 3. Liga: 526 current contracts). Salary by level (contracts of the last three years, level ≥ 4):
+≈ 39 000 (L4), 58 000 (L5), 86 000 (L6), 128 000 (L7), 191 000 (L8) – × 1.49 per level; levels 2–4 are paid about
+the same minimum (≈ 38 000). Age and talent hardly matter. The game's own "fair pay" (profile: stark unterbezahlt …
+stark überbezahlt, `ID_PL_*BEZAHLT`) and its thresholds are not decoded yet – `SalaryMarket` estimates them from the
+league (outside the 25–75 % range = under/overpaid, beyond × 0.6 / × 1.6 = strongly).
 ## Current game date
 
 **Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts

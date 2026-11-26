@@ -39,6 +39,12 @@ public sealed class SaveGame
     /// <summary>Current training goal of each squad player (the game's training table), by player ID.</summary>
     public IReadOnlyDictionary<uint, CurrentTrainingGoal> TrainingGoals { get; init; } = new Dictionary<uint, CurrentTrainingGoal>();
 
+    /// <summary>Contract of each squad player with the own club, by player ID.</summary>
+    public IReadOnlyDictionary<uint, Contract> Contracts { get; init; } = new Dictionary<uint, Contract>();
+
+    /// <summary>Current contracts of all players of the league's first teams (salary market).</summary>
+    public IReadOnlyList<(uint PlayerId, uint Club, Contract Contract)> LeagueContracts { get; init; } = [];
+
     /// <summary>Next match on or after <paramref name="today"/>.</summary>
     public Fixture? NextMatch(DateOnly today) => Fixtures.FirstOrDefault(f => f.Date >= today);
 
@@ -110,6 +116,10 @@ public static class SaveGameReader
             foreach (var team in fixtures.Take(3).Select(f => f.Opponent(ownTeam)).Prepend(ownTeam).Distinct())
                 if (TeamSheet.Read(data, team, players.ContainsKey) is { } sheet) sheets[team] = sheet;
         }
+        var contracts = ContractReader.Read(data, squadIds.Where(players.ContainsKey).ToList(), ownTeam, out var contractArea);
+        // the league's first teams (team number 0) from the fixtures: their contracts are the salary market
+        var leagueClubs = fixtures.Select(f => f.Opponent(ownTeam)).Append(ownTeam)
+            .Where(t => t != 0 && t >> 24 == 0).Select(t => t & 0xFFFFFF).ToHashSet();
         return new SaveGame
         {
             FilePath = path,
@@ -127,6 +137,9 @@ public static class SaveGameReader
             Fixtures = fixtures,
             TeamSheets = sheets,
             TrainingGoals = TrainingTable.Read(data, squadIds.Where(players.ContainsKey).ToList()),
+            Contracts = contracts,
+            LeagueContracts = leagueClubs.Count == 0 ? [] : ContractReader.ReadMarket(data, leagueClubs, players, contractArea)
+                .Where(c => gameDate is not { } today || c.Contract.End >= today).ToList(),
             FirstNames = first,
             LastNames = last,
             NameBlocks = nameBlocks,

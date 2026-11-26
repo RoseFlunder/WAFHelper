@@ -428,6 +428,17 @@
             </ScrollViewer>
           </TabItem>
 
+          <TabItem Header="{l:Tr Ui_TabContracts}">
+            <ScrollViewer>
+              <StackPanel Margin="6">
+                <TextBlock Classes="h2" Text="{l:Tr Ui_Salaries}" />
+                <TextBlock Classes="muted" Text="{l:Tr Ui_SalariesHint}" TextWrapping="Wrap" FontSize="12" />
+                <TextBlock Classes="muted" Text="{l:Tr Ui_NoContracts}" IsVisible="{Binding !HasSalaries}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Salaries}" ItemTemplate="{StaticResource TrainingTemplate}" Margin="0,4,0,0" />
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
           <TabItem Header="{l:Tr Ui_TabPlayer}">
             <ScrollViewer>
               <Panel Margin="6">
@@ -456,6 +467,11 @@
 
                   <TextBlock Classes="h2" Text="{l:Tr Ui_TrainingGoals}" />
                   <ItemsControl ItemsSource="{Binding SelectedPlayer.Training}" ItemTemplate="{StaticResource TrainingTemplate}" />
+
+                  <StackPanel IsVisible="{Binding SelectedPlayer.HasContract}">
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_Contract}" />
+                    <ItemsControl ItemsSource="{Binding SelectedPlayer.Contract}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                  </StackPanel>
 
                   <TextBlock Classes="h2" Text="{l:Tr Ui_Hints}" />
                   <ItemsControl ItemsSource="{Binding SelectedPlayer.Hints}">

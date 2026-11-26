@@ -13,6 +13,7 @@ following the rules from *"WAF2024 – Der ultimative Guide"*. UI in German and 
 - Squad overview: level (Stufe), estimated strength, form, fitness (Kondition × Frische), player type; untick players who are injured/suspended.
 - Lineup proposal for 8 formations (optimal assignment), respecting the guide's rule *"at least one Leader, Artist, Analyst and Team player on the pitch"*.
 - Bench of 9: backup keeper, cover per line, alternatives per position.
+- Contracts: salary and contract end per player, compared with the salary market of the own league (all first-team contracts in the save), with a guide value for offers.
 - Task suggestions (captain, defensive leader, penalties, free kicks and corners left/right, throw-ins, emergency keeper) from skills, foot and character.
 - Tactics: style profile of the eleven, pressing / effort / wing-play advice, player-type balance.
 - Training: team focus and per-player goals (weaknesses first, learning speed and age from the guide).

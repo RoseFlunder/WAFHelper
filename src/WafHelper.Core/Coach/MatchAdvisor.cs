@@ -18,7 +18,9 @@ public sealed record MatchSituation(MatchMoment Moment, int OwnGoals, int Oppone
 public enum MatchAdviceKind { Tactic, Effort, Substitution }
 
 /// <summary>One suggestion for the break or the 70th minute.</summary>
-public sealed record MatchAdvice(MatchAdviceKind Kind, string Title, string Detail, Player? Out = null, Player? In = null);
+/// <param name="Orientation">For the tactic suggestion: the suggested Ausrichtung (0–10).</param>
+public sealed record MatchAdvice(MatchAdviceKind Kind, string Title, string Detail, Player? Out = null, Player? In = null,
+    int? Orientation = null);
 
 /// <summary>
 /// Suggestions at half time and around the 70th minute from the score, the players' fitness and satisfaction and the
@@ -96,7 +98,7 @@ public static class MatchAdvisor
         }
         else if (wanted < min)
             why += " " + Loc.F("Match_OrientFloor", Loc.T($"Orient_{min}"));
-        advice.Add(new MatchAdvice(MatchAdviceKind.Tactic, title, why));
+        advice.Add(new MatchAdvice(MatchAdviceKind.Tactic, title, why, Orientation: target));
 
         // ---------------------------------------------------------------- Einsatz
         var outfield = starters.Where(a => a.Slot.Position != Position.TW).ToList();

@@ -112,7 +112,13 @@ nur durch die eine Änderung verändern.
 
 ## 6. Stand des Codes
 
-- `MatchAdvisor` (Core) ist als **Entwurf** vorhanden und kompiliert; Texte DE/EN in `tools/gen_resx.py`
-  (`Match_*`, `Ui_Match*`). Noch **nicht** in der Oberfläche und **noch ohne Tests**.
-- Morgen: Tests für die Regeln, Tab „Spiel“ mit Handeingabe, dann gemeinsam im laufenden Spiel Minute, Spielstand
-  und Fitness suchen.
+- `MatchAdvisor` (Core) mit Texten DE/EN in `tools/gen_resx.py` (`Match_*`, `Ui_Match*`); die vorgeschlagene
+  Ausrichtung steht zusätzlich als Zahl in `MatchAdvice.Orientation`. Noch **nicht** in der Oberfläche.
+- **37 Regeltests** (`MatchAdvisorTests.Rules.cs`) mit selbst gebauten Kadern: Ausrichtung je Spielstand und immer im
+  Bereich der Philosophie, Alternative Philosophie nur wenn einstudiert, Einsatz nach Spielstand/Frische, platte
+  Spieler raus (Halbzeit ≤ 60, 70. ≤ 70), Torhüter nur für Torhüter, keine verletzten/müden Einwechsler, höchstens
+  2 / 3 Wechsel, niemand doppelt, Angreifer bei Rückstand, Bollwerk bei knapper Führung, Einsatzzeit für
+  Unzufriedene > Junge > Formtief, Bollwerk-Punkte laut Guide. Gegenprobe: zwei absichtlich eingebaute Regelfehler
+  werden von 1 bzw. 3 Tests erkannt.
+- Nächster Schritt: Tab „Spiel“ mit Handeingabe, dann gemeinsam im laufenden Spiel Minute, Spielstand und Fitness
+  suchen.

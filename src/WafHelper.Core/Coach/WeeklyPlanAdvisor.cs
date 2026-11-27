@@ -17,6 +17,8 @@ public enum TrainingUnit
     Pressing, Gegenpressing, KonterPass, Abseitsfalle, Freistoesse, EckenKurz, EckenStrafraum, EckenRueckraum,
     FlacheHereingaben, Flanken, AngriffeMitte, AngriffeAussen, UeberUnterzahl, Distanzschuesse,
     Dribbling, Kopfbaelle, Zweikaempfe, Paesse, Technik, Torabschluesse, IndividuelleFaehigkeiten, Einwuerfe, Elfmeter,
+    /// <summary>Not a training unit: the game fills the second slot of the day before an away match with the travel.</summary>
+    Anreise,
 }
 
 /// <summary>Who takes part in a unit (game: "Alle" / "Erste 11" / "Reservisten").</summary>
@@ -45,7 +47,9 @@ public sealed record WeekInput(
     TacticalProfile? Tactics = null,
     int? Philosophy = null,
     IReadOnlyList<TeamTrainingFocus>? Focus = null,
-    IReadOnlyDictionary<uint, CurrentTrainingGoal>? Goals = null);
+    IReadOnlyDictionary<uint, CurrentTrainingGoal>? Goals = null,
+    IReadOnlyList<StyleFit>? SceneFits = null,
+    IReadOnlySet<DateOnly>? AwayMatches = null);
 
 /// <summary>
 /// Suggests the training days until the next match, following the game's own day types (Regeneration – Frei –
@@ -88,6 +92,20 @@ public static class WeeklyPlanAdvisor
     public static readonly TrainingUnit[] PreparationUnits =
         [TrainingUnit.Zweikaempfe, TrainingUnit.Einwuerfe, TrainingUnit.Freistoesse, TrainingUnit.EckenStrafraum, TrainingUnit.Elfmeter];
 
+    /// <summary>
+    /// The only units the game offers in the second slot of the day before a match (the first one is the video
+    /// analysis; unit list of the training screen, 27.11.2026): recovery, gymnastics and the set pieces. Before an
+    /// away match the game puts the travel ("Anreise") there instead.
+    /// </summary>
+    public static readonly TrainingUnit[] PreMatchUnits =
+    [
+        TrainingUnit.AktiveErholung, TrainingUnit.EckenRueckraum, TrainingUnit.EckenStrafraum, TrainingUnit.EckenKurz,
+        TrainingUnit.Elfmeter, TrainingUnit.Freistoesse, TrainingUnit.Gymnastik,
+    ];
+
+    /// <summary>Average freshness of the eleven from which a set piece may replace the recovery the day before a match.</summary>
+    public const int PreMatchSetPieceFreshness = 90;
+
     private static bool IsCorner(TrainingUnit u) => u is TrainingUnit.EckenKurz or TrainingUnit.EckenStrafraum or TrainingUnit.EckenRueckraum;
 
     /// <summary>Monday of the game week (the training screen shows Monday–Sunday) that contains <paramref name="d"/>.</summary>
@@ -129,9 +147,11 @@ public static class WeeklyPlanAdvisor
 
         var prepMissing = new List<TrainingUnit>(PreparationUnits);
         void Used(TrainingUnit u) => prepMissing.RemoveAll(x => x == u || (IsCorner(x) && IsCorner(u)));
+        // set pieces can still be trained the day before the match, so earlier days take the other preparation units first
         PlannedUnit? TakePrep(int maxLoad, ICollection<PlannedUnit> already)
         {
-            var u = prepMissing.FirstOrDefault(x => Load(x) <= maxLoad && already.All(a => a.Unit != x), (TrainingUnit)(-1));
+            var u = prepMissing.OrderBy(x => PreMatchUnits.Contains(x))
+                .FirstOrDefault(x => Load(x) <= maxLoad && already.All(a => a.Unit != x), (TrainingUnit)(-1));
             return (int)u < 0 ? null : new PlannedUnit(u, Loc.T("Unit_Prep"));
         }
         // a slot is only left empty when nothing at all fits
@@ -182,7 +202,12 @@ public static class WeeklyPlanAdvisor
             {
                 // like the game's tapering day: video analysis of the opponent plus one light (yellow) unit
                 var units = new List<PlannedUnit> { new(TrainingUnit.VideoNaechsterGegner, Loc.T("Unit_Video")) };
-                var second = TakePrep(3, units) ?? TakeNeed(3, units) ?? new(TrainingUnit.Paesse, Loc.T("Unit_Light"));
+                // the day right before the match: the game allows only a few units in the second slot, or the travel
+                var second = k == 1
+                    ? input.AwayMatches?.Contains(next) == true
+                        ? new PlannedUnit(TrainingUnit.Anreise, Loc.T("Unit_Travel"))
+                        : PreMatchUnit(input, fresh, afterAMatch, prepMissing)
+                    : TakePrep(3, units) ?? TakeNeed(3, units) ?? new(TrainingUnit.Paesse, Loc.T("Unit_Light"));
                 units.Add(second);
                 Used(second.Unit);
                 days.Add(new PlanDay(d, DayKind.Tapering, 1, units, Loc.T(englishWeek ? "Week_TaperShort" : "Week_Taper")));
@@ -221,6 +246,27 @@ public static class WeeklyPlanAdvisor
     }
 
     /// <summary>
+    /// The second unit of the day before a home match (one of <see cref="PreMatchUnits"/>): "Aktive Erholung" by
+    /// default – the only recovering one there; a set piece of the opponent preparation that is still missing when the
+    /// eleven is fresh (<see cref="PreMatchSetPieceFreshness"/>) and no other match comes before in the plan (freshness
+    /// unknown then).
+    /// Corners: short only when they fit the eleven clearly better than corners into the box (<see cref="SceneFit"/>).
+    /// </summary>
+    private static PlannedUnit PreMatchUnit(WeekInput input, double fresh, bool afterAMatch, IReadOnlyList<TrainingUnit> prepMissing)
+    {
+        var setPiece = prepMissing.FirstOrDefault(u => PreMatchUnits.Contains(u) && u != TrainingUnit.AktiveErholung, (TrainingUnit)(-1));
+        if (afterAMatch || fresh < PreMatchSetPieceFreshness || (int)setPiece < 0)
+            return new PlannedUnit(TrainingUnit.AktiveErholung,
+                afterAMatch ? Loc.T("Unit_PreMatchRecoveryLater") : Loc.F("Unit_PreMatchRecovery", fresh));
+        if (IsCorner(setPiece) && input.SceneFits is { } fits
+            && fits.FirstOrDefault(f => f.Style == EngineStyle.CornersShort) is { } shortFit
+            && fits.FirstOrDefault(f => f.Style == EngineStyle.CornersBox) is { } boxFit
+            && shortFit.Fit - boxFit.Fit >= TacticSettingsAdvisor.FitThreshold)
+            return new PlannedUnit(TrainingUnit.EckenKurz, Loc.F("Unit_PreMatchShortCorners", shortFit.KeyChecks));
+        return new PlannedUnit(setPiece, Loc.F("Unit_PreMatchSetPiece", fresh));
+    }
+
+    /// <summary>
     /// Load of a unit as the game's unit list shows it (dots, read from the training screen 27.11.2026):
     /// −1 green (recovery, guide: +1 freshness), 0 none (video analysis), 3 yellow, 4 orange, 5 red. The guide's
     /// freshness cost per symbol is 10/6/3/2 points; the intensity multiplies it by 0.8/1/1.2.
@@ -228,7 +274,7 @@ public static class WeeklyPlanAdvisor
     public static int Load(TrainingUnit u) => u switch
     {
         TrainingUnit.AktiveErholung or TrainingUnit.Auslaufen => -1,
-        TrainingUnit.VideoNaechsterGegner => 0,
+        TrainingUnit.VideoNaechsterGegner or TrainingUnit.Anreise => 0,
         TrainingUnit.Gymnastik or TrainingUnit.Freistoesse or TrainingUnit.EckenKurz or TrainingUnit.EckenStrafraum
             or TrainingUnit.EckenRueckraum or TrainingUnit.Distanzschuesse or TrainingUnit.Paesse or TrainingUnit.Technik
             or TrainingUnit.Torabschluesse or TrainingUnit.Einwuerfe or TrainingUnit.Elfmeter => 3,

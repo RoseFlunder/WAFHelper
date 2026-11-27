@@ -57,6 +57,35 @@ public class WeeklyPlanTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void Day_before_a_home_match_uses_only_the_units_the_game_allows()
+    {
+        var match = Sunday.AddDays(6);
+        foreach (var fresh in new[] { 95, 82 })
+        {
+            var (squad, starters) = Squad(fresh);
+            var plan = WeeklyPlanAdvisor.Plan(new WeekInput(Sunday, [Sunday.AddDays(-1), match], squad, starters, Tactics()));
+            var before = plan.Days.Single(d => d.Date == match.AddDays(-1));
+            Assert.Equal(TrainingUnit.VideoNaechsterGegner, before.Units[0].Unit);
+            Assert.Contains(before.Units[1].Unit, WeeklyPlanAdvisor.PreMatchUnits);
+            if (fresh < WeeklyPlanAdvisor.PreMatchSetPieceFreshness)
+                Assert.Equal(TrainingUnit.AktiveErholung, before.Units[1].Unit);   // tired: recover instead of a set piece
+        }
+    }
+
+    [Fact]
+    public void Day_before_an_away_match_is_taken_by_the_travel()
+    {
+        var (squad, starters) = Squad();
+        var match = Sunday.AddDays(6);
+        var plan = WeeklyPlanAdvisor.Plan(new WeekInput(Sunday, [Sunday.AddDays(-1), match], squad, starters, Tactics(),
+            AwayMatches: new HashSet<DateOnly> { match }));
+        Dump(plan);
+        var before = plan.Days.Single(d => d.Date == match.AddDays(-1));
+        Assert.Equal([TrainingUnit.VideoNaechsterGegner, TrainingUnit.Anreise], before.Units.Select(u => u.Unit));
+        Assert.Empty(plan.Days.Single(d => d.Date == match).Units);   // the match day itself has no training slot
+    }
+
+    [Fact]
     public void English_week_has_no_strain_between_the_matches()
     {
         var (squad, starters) = Squad();
@@ -106,7 +135,8 @@ public class WeeklyPlanTests(ITestOutputHelper output)
         Assert.Contains(TrainingUnit.Gegenpressing, units);
         Assert.Contains(TrainingUnit.Kopfbaelle, units);
         Assert.DoesNotContain(TrainingUnit.Zweikaempfe, units);  // preparation only fills what the needs leave
-        Assert.Contains(plan.Days.Single(d => d.Kind == DayKind.Tapering).Units, u => u.Unit == TrainingUnit.Einwuerfe);
+        // the day before the match: a set piece of the preparation (Einwürfe is not offered in that slot)
+        Assert.Equal(TrainingUnit.Freistoesse, plan.Days.Single(d => d.Kind == DayKind.Tapering).Units[1].Unit);
         Assert.Equal([squad[3]], plan.Groups.Single(g => g.Kind == GroupKind.Skills).Players);
         Assert.Contains(plan.Hints, h => h.Contains("60 %"));   // philosophy 6 trained to 60 %
     }
@@ -130,7 +160,8 @@ public class WeeklyPlanTests(ITestOutputHelper output)
         var analysis = OpponentAnalysis.Build(save, today, new PlayerEvaluator(), best);
         var plan = WeeklyPlanAdvisor.Plan(new WeekInput(today, save.Fixtures.Select(f => f.Date).ToList(), save.Squad,
             best.StartingEleven.Select(a => a.Player.Id).ToHashSet(), analysis?.OwnTactics,
-            TacticAdvisor.Advise(best, analysis).GamePhilosophy, TrainingAdvisor.TeamFocus(best), save.TrainingGoals));
+            TacticAdvisor.Advise(best, analysis).GamePhilosophy, TrainingAdvisor.TeamFocus(best), save.TrainingGoals,
+            AwayMatches: save.Fixtures.Where(f => f.Involves(save.OwnTeam) && !f.IsHome(save.OwnTeam)).Select(f => f.Date).ToHashSet()));
         output.WriteLine($"Heute {today:ddd dd.MM.yyyy}, nächstes Spiel {save.NextMatch(today)?.Date:ddd dd.MM.}");
         Dump(plan);
         var next = save.NextMatch(today.AddDays(1));

@@ -115,6 +115,7 @@ public static partial class GameTerms
     /// <summary>A training unit of the game's training screen (<c>ID_TRE_…</c>).</summary>
     public static string TrainingUnit(Coach.TrainingUnit u)
     {
+        if (u == Coach.TrainingUnit.Anreise) return Get("ID_ANREISE", "Anreise", "Travel");
         var (key, de, en) = Coach.WeeklyPlanAdvisor.UnitKey(u);
         return Get("ID_TRE_" + key, de, en);
     }

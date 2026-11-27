@@ -88,7 +88,10 @@ public partial class MainViewModel
             analysis?.OwnTactics ?? _save.TeamSheets.GetValueOrDefault(_save.OwnTeam)?.Tactics,
             TacticAdvisor.Advise(proposal, analysis).GamePhilosophy,
             TrainingAdvisor.TeamFocus(proposal, philosophy: _trainingPhilosophy),
-            goals);
+            goals,
+            SceneFit.All(proposal.StartingEleven.Where(a => a.Slot.Position != Position.TW).Select(a => (a.Player, a.Slot.Position)).ToList(),
+                analysis?.Lineup.Where(p => p.Position != Position.TW).Select(p => (p.Player, p.Position)).ToList()),
+            _save.Fixtures.Where(f => f.Involves(_save.OwnTeam) && !f.IsHome(_save.OwnTeam)).Select(f => f.Date).ToHashSet());
         var plan = WeeklyPlanAdvisor.Plan(input);
         if (_weekPlan is null || _weekToday != today) _weekPage = 0;
         _weekPlan = plan;

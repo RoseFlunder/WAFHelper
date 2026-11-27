@@ -175,6 +175,11 @@
   <data name="Train_Weakness" xml:space="preserve"><value>Remove weakness ({0}), strength on {2} {1:0.##}, checked in match scenes {3:P0}</value></data>
   <data name="Train_Normal" xml:space="preserve"><value>strength on {1} {0:0.##}, checked in match scenes {3:P0}, learning time {2}</value></data>
   <data name="Train_Philosophy" xml:space="preserve"><value> · fits the philosophy “{0}”</value></data>
+  <data name="Unit_Travel" xml:space="preserve"><value>Away match – the game uses this slot for the travel.</value></data>
+  <data name="Unit_PreMatchRecovery" xml:space="preserve"><value>Last unit before the match: recover freshness (starters avg {0:0}).</value></data>
+  <data name="Unit_PreMatchRecoveryLater" xml:space="preserve"><value>Last unit before the match: recover freshness (after the previous match).</value></data>
+  <data name="Unit_PreMatchSetPiece" xml:space="preserve"><value>Preparation for the opponent – the XI is fresh enough (avg {0:0}).</value></data>
+  <data name="Unit_PreMatchShortCorners" xml:space="preserve"><value>Preparation for the opponent – short corners suit the XI better ({0}).</value></data>
   <data name="Learn_1" xml:space="preserve"><value>fast</value></data>
   <data name="Learn_2" xml:space="preserve"><value>medium</value></data>
   <data name="Learn_3" xml:space="preserve"><value>slow</value></data>

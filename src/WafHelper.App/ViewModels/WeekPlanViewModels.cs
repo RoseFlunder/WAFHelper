@@ -42,14 +42,15 @@ public sealed class WeekSlotViewModel
             _ => (5, Palette.Brush("#E5484D")),
         };
         var isVideo = unit.Unit == TrainingUnit.VideoNaechsterGegner;
+        var noLoad = isVideo || unit.Unit == TrainingUnit.Anreise; // no dots, no intensity
         return new WeekSlotViewModel
         {
             Name = GameTerms.TrainingUnit(unit.Unit),
             Subtitle = isVideo ? opponent : "",
             Reason = unit.Reason,
-            Group = GameTerms.TrainingParticipants(unit.Who),
-            Dots = isVideo ? [] : Enumerable.Range(0, 5).Select(i => new WeekDotViewModel(i < count ? on : DotOff)).ToList(),
-            Bars = isVideo ? [] : Enumerable.Range(0, 3).Select(i => new WeekBarViewModel(i < intensity ? BarOn : BarOff, 6 + i * 5)).ToList(),
+            Group = unit.Unit == TrainingUnit.Anreise ? "" : GameTerms.TrainingParticipants(unit.Who),
+            Dots = noLoad ? [] : Enumerable.Range(0, 5).Select(i => new WeekDotViewModel(i < count ? on : DotOff)).ToList(),
+            Bars = noLoad ? [] : Enumerable.Range(0, 3).Select(i => new WeekBarViewModel(i < intensity ? BarOn : BarOff, 6 + i * 5)).ToList(),
         };
     }
 }

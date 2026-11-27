@@ -175,6 +175,11 @@
   <data name="Train_Weakness" xml:space="preserve"><value>Schwäche abbauen ({0}), Stärke auf {2} {1:0.##}, in Spielszenen geprüft {3:P0}</value></data>
   <data name="Train_Normal" xml:space="preserve"><value>Stärke auf {1} {0:0.##}, in Spielszenen geprüft {3:P0}, Lerndauer {2}</value></data>
   <data name="Train_Philosophy" xml:space="preserve"><value> · passt zur Spielphilosophie „{0}“</value></data>
+  <data name="Unit_Travel" xml:space="preserve"><value>Auswärtsspiel – das Spiel belegt diesen Platz mit der Anreise.</value></data>
+  <data name="Unit_PreMatchRecovery" xml:space="preserve"><value>Letzte Einheit vor dem Spiel: Frische tanken (Startelf Ø {0:0}).</value></data>
+  <data name="Unit_PreMatchRecoveryLater" xml:space="preserve"><value>Letzte Einheit vor dem Spiel: Frische tanken (nach dem Spiel davor).</value></data>
+  <data name="Unit_PreMatchSetPiece" xml:space="preserve"><value>Vorbereitung auf den Gegner – die Elf ist frisch genug (Ø {0:0}).</value></data>
+  <data name="Unit_PreMatchShortCorners" xml:space="preserve"><value>Vorbereitung auf den Gegner – kurze Ecken passen besser zur Elf ({0}).</value></data>
   <data name="Learn_1" xml:space="preserve"><value>schnell</value></data>
   <data name="Learn_2" xml:space="preserve"><value>mittel</value></data>
   <data name="Learn_3" xml:space="preserve"><value>langsam</value></data>

@@ -54,6 +54,13 @@ public sealed class SaveGame
     /// <summary>The game's latest yearly market value per player (see <see cref="MarketValueTable"/>).</summary>
     public IReadOnlyDictionary<uint, (int Year, double Value)> MarketValues { get; init; } = new Dictionary<uint, (int, double)>();
 
+    /// <summary>Country and league of every team (first and second teams), by team reference.</summary>
+    public IReadOnlyDictionary<uint, TeamInfo> Teams { get; init; } = new Dictionary<uint, TeamInfo>();
+
+    /// <summary>Country and league of a club's first or second team.</summary>
+    public TeamInfo? TeamOf(int club, SquadTeam team = SquadTeam.First) =>
+        Teams.GetValueOrDefault((uint)club | (team == SquadTeam.Second ? 1u << 24 : 0));
+
     /// <summary>The manager's person record (languages, nationality); null if not found.</summary>
     public ManagerRecord? Manager { get; init; }
 
@@ -166,6 +173,7 @@ public static class SaveGameReader
                 .Select(kv => (kv.Key, kv.Value.Club, kv.Value.Contract)).ToList(),
             AllContracts = allContracts,
             Manager = ManagerRecord.Find(data, ReadCString(header, 0x14, 0x40), first, last),
+            Teams = TeamDirectory.Read(data, ownTeam),
             Roster = roster,
             MarketValues = marketValues,
             FirstNames = first,

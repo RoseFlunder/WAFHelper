@@ -116,3 +116,27 @@ public class LanguageTests
         Assert.Equal(CountryLanguages.German, CountryLanguages.ClubLanguage(s.Squad));
     }
 }
+
+/// <summary>League tiers per country from the leagues' club strength.</summary>
+public class LeagueTableTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    [Fact]
+    public void German_regional_leagues_share_the_fourth_tier()
+    {
+        if (Fixtures.OldenburgSave.Value is not { } s) return;
+        var strengths = s.Roster.ByPlayer.Where(kv => kv.Value.Team == SquadTeam.First && s.Players.ContainsKey(kv.Key))
+            .GroupBy(kv => kv.Value.Club)
+            .ToDictionary(g => g.Key, g =>
+            {
+                var top = g.Select(kv => s.Players[kv.Key].Level).OrderDescending().Take(14).ToList();
+                return (top.Average(), (double)top[Math.Min(10, top.Count - 1)]);
+            });
+        var table = LeagueTable.Build(s, strengths);
+        foreach (var l in table.All.Where(l => l.Country == 43).OrderBy(l => l.Number))
+            output.WriteLine($"{l.Number} tier {l.Tier} Ø {l.Strength:0.00} clubs {l.Clubs}");
+        Assert.Equal(1, table.Of(0x2B000000)!.Tier);
+        Assert.Equal(2, table.Of(0x2B000001)!.Tier);
+        Assert.Equal(3, table.Of(0x2B000002)!.Tier); // 3. Liga, Oldenburg
+        Assert.All(Enumerable.Range(3, 5), n => Assert.Equal(4, table.Of(0x2B000000 | (uint)n)!.Tier));
+    }
+}

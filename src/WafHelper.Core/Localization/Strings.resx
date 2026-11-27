@@ -529,4 +529,5 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Hint_MatrixNothing" xml:space="preserve"><value>Die Entwicklungsmatrix bietet für diese Position gerade kein sinnvolles Ziel – Schwächen gibt es keine; ggf. Lernmöglichkeiten im Spiel neu auswürfeln (3 Aktionspunkte).</value></data>
   <data name="Hint_MatrixWeakness" xml:space="preserve"><value>Schwächen auf einer Kante sperren den Weg dahinter – das Beheben von {0} kann gesperrte Knoten freigeben.</value></data>
   <data name="Ui_PlannerCoachLanguagesSaveHint" xml:space="preserve"><value>Aus deinem Trainerprofil im Spielstand. Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch.</value></data>
+  <data name="League_Line" xml:space="preserve"><value>Liga: {0} · {1}. Liga (Ø Stufe {2:0.0})</value></data>
 </root>

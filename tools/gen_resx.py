@@ -573,6 +573,7 @@ TABLE = [
     ("Hint_MatrixNothing", "Die Entwicklungsmatrix bietet für diese Position gerade kein sinnvolles Ziel – Schwächen gibt es keine; ggf. Lernmöglichkeiten im Spiel neu auswürfeln (3 Aktionspunkte).", "The development matrix offers no useful goal for this position right now and there are no weaknesses – consider re-rolling the options in the game (3 action points)."),
     ("Hint_MatrixWeakness", "Schwächen auf einer Kante sperren den Weg dahinter – das Beheben von {0} kann gesperrte Knoten freigeben.", "Weaknesses on an edge block the way beyond – removing {0} may unlock nodes."),
     ("Ui_PlannerCoachLanguagesSaveHint", "Aus deinem Trainerprofil im Spielstand. Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch.", "From your manager profile in the save. Players who only share your language are a little less of a problem."),
+    ("League_Line", "Liga: {0} · {1}. Liga (Ø Stufe {2:0.0})", "League: {0} · tier {1} (avg level {2:0.0})"),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

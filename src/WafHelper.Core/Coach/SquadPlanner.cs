@@ -287,6 +287,8 @@ public sealed class SquadPlanner(PlayerEvaluator evaluator)
         if (needs.Count == 0) return result;
         var clubStrength = ClubStrengths(save);
         var own = clubStrength.GetValueOrDefault(save.OwnClub);
+        var leagues = LeagueTable.Build(save, clubStrength);
+        var ownCountry = save.TeamOf(save.OwnClub)?.Country ?? 0;
         var typeCount = proposal.TypeCounts;
         var picked = new HashSet<uint>();
         var squadAverageLevel = save.Squad.Count > 0 ? save.Squad.Average(p => p.Level) : 5;
@@ -329,7 +331,13 @@ public sealed class SquadPlanner(PlayerEvaluator evaluator)
                 var peak = PeakLevel(p, today);
                 var type = PlayerTypeEstimator.Estimate(p);
                 var language = Language(p, save.Squad);
-                var notes = new List<string> { $"{GameTerms.Country(p.Nationality)}: {language.Text}" };
+                var team = membership is { } tm ? save.TeamOf(tm.Club, tm.Team) : null;
+                var league = team is { League: not 0 } ? leagues.Describe(team.League) : null;
+                var notes = new List<string>();
+                if (league is not null) notes.Add(league);
+                notes.Add($"{GameTerms.Country(p.Nationality)}: {language.Text}");
+                // players from the own country's leagues are easier to scout and to judge; abroad needs a network
+                var countryEffect = team is null || ownCountry == 0 ? 0 : team.Country == ownCountry ? 0.3 : -0.3;
                 var typeBonus = 0.0;
                 if (typeCount.GetValueOrDefault(type) == 0) { typeBonus = 0.5; notes.Add(Loc.F("Target_TypeMissing", type.Text())); }
                 else if (typeCount.GetValueOrDefault(type) == 1) { typeBonus = 0.25; notes.Add(Loc.F("Target_TypeFew", type.Text())); }
@@ -343,7 +351,7 @@ public sealed class SquadPlanner(PlayerEvaluator evaluator)
                 var score = gain - overMedian
                             + (age <= 24 ? Math.Clamp(peak - p.Level, 0, 4) * 0.25 : 0)
                             - (age >= 30 ? (age - 29) * 0.2 : 0)
-                            + typeBonus - CharacterPenalty(p) + language.ScoreEffect
+                            + typeBonus - CharacterPenalty(p) + language.ScoreEffect + countryEffect
                             - (options.TransferBudget > 0 ? fee / options.TransferBudget * 0.5 : 0)
                             - salaryAsk / Math.Max(options.MaxSalary, 1) * 0.3
                             - (will == Willingness.Medium ? 0.3 : 0)

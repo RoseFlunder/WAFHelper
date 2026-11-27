@@ -315,6 +315,25 @@ after a game update use `tests/WafHelper.Core.Tests/GameDateProbe.cs` (`WAF_PROB
   0x5795883). Header pattern `[id][0][id][?][FFFFFFFF][stadium]…`; the record also holds the squad ID lists
   (that's what `SquadLocator` finds for the own club = record 22).
 
+### Country and league of each team (`TeamDirectory`)
+* Team records start `[u32 team ref][u32 0][u32 team ref][u8 country]` (+12 = `ID_LAND_n`; the next bytes vary, +16 is
+  often but not always `FFFFFFFF`). Records have different lengths (22 → 23: 13 013 bytes, ≈ 11 800 on average), so
+  they are found by scanning for the header around the own team's record (first and second teams lie in one area,
+  fixture ≈ 0x5000000…0x7200000).
+* **+368 u32 league key** = country << 24 | league number within the country (0 = top league); +372 holds the same key
+  (next season?). Oldenburg 0x2B000002 = 3. Liga, Preussen Dortmund 2 the same. Matches the fixtures' competition for
+  1 483 of 1 493 first teams; the country matches the editor database for 1 719 of 1 728 clubs.
+* League numbers are not tiers: Germany 0 (Ø top-14 level 10.5), 1 (8.6), 2 (7.1), 3–7 (≈ 6.0, the five
+  Regionalligen). `LeagueTable` derives tiers per country (a new tier when a league is > 0.4 weaker than the tier above).
+* Match records (see Fixtures) hold the same key at **D+40** (0x2B000002 for the 3. Liga); D+56 is a larger
+  competition group (249 = German league system, 121 teams).
+
+### Scouting network (not found yet)
+"Persönliches → Netzwerk" (27.11.2026): flags by level – large Deutschland, Frankreich; medium Dänemark, Österreich;
+small Italien, Belgien, Marokko (game texts `ID_NETZWERKSTUFE_1…3_BENOETIGT`). Not found as a country-indexed array
+(u8…f64, by ID or name-pool index, exact levels or "these seven on top") nor as (country, level) pairs. Next: diff two
+saves around "Spielermarkt sondieren" for a new country.
+
 ### Club names
 * Name pool at the very start of the raw data: `[u64 byte size = 0x12570][strings, NUL-terminated, 4-byte aligned]`.
   Sections: 0…1758 club names, 1759…1762 `ownteam1…4`, then country names, short names, 3-letter codes

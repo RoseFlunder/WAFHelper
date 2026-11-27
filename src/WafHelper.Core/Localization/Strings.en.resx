@@ -529,4 +529,5 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Hint_MatrixNothing" xml:space="preserve"><value>The development matrix offers no useful goal for this position right now and there are no weaknesses – consider re-rolling the options in the game (3 action points).</value></data>
   <data name="Hint_MatrixWeakness" xml:space="preserve"><value>Weaknesses on an edge block the way beyond – removing {0} may unlock nodes.</value></data>
   <data name="Ui_PlannerCoachLanguagesSaveHint" xml:space="preserve"><value>From your manager profile in the save. Players who only share your language are a little less of a problem.</value></data>
+  <data name="League_Line" xml:space="preserve"><value>League: {0} · tier {1} (avg level {2:0.0})</value></data>
 </root>

@@ -94,7 +94,9 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~Sprache im Kaderplaner~~ – gesprochene Sprachen aus dem Spielstand (Länder-Tabelle nur als Rückfall); Kandidaten mit Vereinssprache bevorzugt (Deutschland, Österreich, Schweiz, Liechtenstein, Luxemburg optimal), Abzug bei „Wenige Kollegen mit gleicher Sprache“ / „Kaum Verständigung“ (eigene Trainersprachen im Tab mildern), Hinweis für eigene Spieler ohne Sprachpartner, Lernfortschritt („lernt Deutsch (45 %)“).
 - [x] ~~Gesprochene/gelernte Sprachen~~ – Spielerdatensatz Bytes 100–104 (Sprachen), 105/106 (lernt gerade, %); geprüft an 7 Spielerprofilen.
 - [x] ~~Sprachen des Trainers aus dem Spielstand lesen~~ – Personendatensatz des Trainers (`ManagerRecord`, über den Namen im Header); Eingabe im Tab nur noch als Rückfall.
-- [ ] Liga/Land der Vereine bestimmen (Vorschläge bevorzugt aus Deutschland, Sprache/Scouting-Netzwerk) und die Transferliste des Spiels (Spieler „auf TL“) finden.
+- [x] ~~Land und Liga der Vereine~~ – Teamdatensatz +12 (Land), +368 (Liga-Schlüssel), Liga-Stufen je Land aus der Stärke; Scouting zeigt die Liga und bevorzugt Spieler aus dem eigenen Land.
+- [ ] **Scouting-Netzwerk** finden (Persönliches → Netzwerk: Stufen je Land) – Vorher/Nachher-Spielstand um „Spielermarkt sondieren“ für ein neues Land vergleichen; dann Ligen mit schwachem Netzwerk ausblenden.
+- [ ] Transferliste des Spiels (Spieler „auf TL“) finden.
 - [ ] „Schwieriger Spieler“ und andere Spezialstatus (Positiver Typ, Träumt von großem Club …) dekodieren – bisher nur Hinweis aus Charakterwerten = 0.
 - [ ] Vereinsbudget (Transfer-/Gehaltsbudget) aus dem Spielstand lesen statt Eingabe im Tab.
 - [x] ~~**Vertragsende und Gehalt**~~ – Vertragsdatensätze (Start, Ende, Gehalt, drei weitere Werte); Tab „Verträge“ und Abschnitt „Vertrag & Gehalt“ im Spielerprofil: Gehalt gegen den Markt der eigenen Liga (526 Verträge), Richtwert für ein Angebot.

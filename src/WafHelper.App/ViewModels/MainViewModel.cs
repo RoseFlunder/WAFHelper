@@ -310,7 +310,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         // the game's date, not the computer's: ages (and the veteran pay rule) depend on it
         SelectedPlayer = new PlayerDetailViewModel(p, _evaluator, GameDate ?? DateOnly.FromDateTime(DateTime.Today),
-            CurrentTrainingGoals.GetValueOrDefault(p.Id), _save?.Contracts.GetValueOrDefault(p.Id), _salaryMarket);
+            CurrentTrainingGoals.GetValueOrDefault(p.Id), _save?.Contracts.GetValueOrDefault(p.Id), _salaryMarket, _trainingPhilosophy);
         HasSelectedPlayer = true;
         if (switchTab) SelectedTab = PlayerTabIndex;
     }

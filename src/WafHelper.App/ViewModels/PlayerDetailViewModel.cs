@@ -9,7 +9,7 @@ namespace WafHelper.App.ViewModels;
 public sealed class PlayerDetailViewModel
 {
     public PlayerDetailViewModel(Player p, PlayerEvaluator evaluator, DateOnly today, Core.Save.CurrentTrainingGoal? gameGoal = null,
-        Core.Save.Contract? contract = null, SalaryMarket? market = null)
+        Core.Save.Contract? contract = null, SalaryMarket? market = null, int? philosophy = null)
     {
         Contract = ContractLines(p, contract, market, today);
         Player = p;
@@ -55,7 +55,7 @@ public sealed class PlayerDetailViewModel
                 r.Fit == PositionFit.Haupt ? Palette.Good : r.Fit == PositionFit.Neben ? Palette.Analytiker : Palette.Neutral, r.Explain()))
             .ToList();
 
-        var plan = TrainingAdvisor.ForPlayer(p, today: today);
+        var plan = TrainingAdvisor.ForPlayer(p, today: today, philosophy: philosophy);
         var recommended = plan.Goals
             .Select((g, i) => new TrainingLineViewModel($"{i + 1}. {g.Skill.Text()} {Names.SkillLevel(g.Current)} → {Names.SkillLevel(g.Target)}",
                 g.Reason, g.Current < 0 ? Palette.Bad : Palette.Good));

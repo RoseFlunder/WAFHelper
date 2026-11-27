@@ -211,6 +211,7 @@ TABLE = [
      "Remove weakness ({0}), strength on {2} {1:0.##}, checked in match scenes {3:P0}"),
     ("Train_Normal", "Stärke auf {1} {0:0.##}, in Spielszenen geprüft {3:P0}, Lerndauer {2}",
      "strength on {1} {0:0.##}, checked in match scenes {3:P0}, learning time {2}"),
+    ("Train_Philosophy", " · passt zur Spielphilosophie „{0}“", " · fits the philosophy “{0}”"),
     ("Learn_1", "schnell", "fast"),
     ("Learn_2", "mittel", "medium"),
     ("Learn_3", "langsam", "slow"),

@@ -38,11 +38,24 @@ public partial class MainViewModel
     [RelayCommand] private void PreviousWeek() { if (_weekPage > 0) { _weekPage--; ShowWeek(); } }
     [RelayCommand] private void NextWeek() { if (_weekPage < 1) { _weekPage++; ShowWeek(); } }
 
+    /// <summary>
+    /// Philosophy whose skills get the training bonus: the one set in the game (the team drills it), else our
+    /// recommendation. Null before the first training update.
+    /// </summary>
+    private int? _trainingPhilosophy;
+
+    private int? TrainingPhilosophy(LineupProposal proposal, OpponentAnalysis? analysis)
+    {
+        var played = (analysis?.OwnTactics ?? _save?.TeamSheets.GetValueOrDefault(_save.OwnTeam)?.Tactics)?.Philosophy;
+        return played is >= 0 and < TacticalProfile.PhilosophyCount ? played : TacticAdvisor.Advise(proposal, analysis).GamePhilosophy;
+    }
+
     /// <summary>Team training focus and the game's training goals against our recommendation.</summary>
     private void UpdateTraining(LineupProposal proposal)
     {
+        _trainingPhilosophy = TrainingPhilosophy(proposal, Analyze(proposal));
         TeamTraining.Clear();
-        foreach (var f in TrainingAdvisor.TeamFocus(proposal))
+        foreach (var f in TrainingAdvisor.TeamFocus(proposal, philosophy: _trainingPhilosophy))
             TeamTraining.Add(new TrainingLineViewModel(f.Skill.Text(), f.Reason, Palette.Ok));
 
         // goals set in the game vs. our recommendation, players to switch first
@@ -50,7 +63,7 @@ public partial class MainViewModel
         var goals = CurrentTrainingGoals;
         var today = GameDate ?? DateOnly.FromDateTime(DateTime.Today);
         foreach (var (p, goal, check) in CurrentSquad.Where(p => goals.ContainsKey(p.Id))
-                     .Select(p => (p, goal: goals[p.Id], check: TrainingAdvisor.Check(TrainingAdvisor.ForPlayer(p, today: today), goals[p.Id])))
+                     .Select(p => (p, goal: goals[p.Id], check: TrainingAdvisor.Check(TrainingAdvisor.ForPlayer(p, today: today, philosophy: _trainingPhilosophy), goals[p.Id])))
                      .OrderByDescending(x => x.check.Verdict).ThenBy(x => x.p.MainPosition))
         {
             var line = PlayerDetailViewModel.GoalLine(p, goal, check);
@@ -74,7 +87,7 @@ public partial class MainViewModel
             proposal.StartingEleven.Select(a => a.Player.Id).ToHashSet(),
             analysis?.OwnTactics ?? _save.TeamSheets.GetValueOrDefault(_save.OwnTeam)?.Tactics,
             TacticAdvisor.Advise(proposal, analysis).GamePhilosophy,
-            TrainingAdvisor.TeamFocus(proposal),
+            TrainingAdvisor.TeamFocus(proposal, philosophy: _trainingPhilosophy),
             goals);
         var plan = WeeklyPlanAdvisor.Plan(input);
         if (_weekPlan is null || _weekToday != today) _weekPage = 0;

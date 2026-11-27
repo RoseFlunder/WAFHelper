@@ -64,6 +64,12 @@ tracked duel on top – effect unknown.
   the strength formula itself (`GuideData`, calibrated against the game) is unchanged. Effect on the Oldenburg fixture:
   team focus Übersicht, Kopfball, Lange Pässe, Manndeckung, Schusskraft (was Ballbehauptung, Ballgewinne, Lange
   Pässe, Übersicht, Ausdauer); keeper goals now include Paraden.
+- Philosophy stars: skills of the philosophy set in the game (else the recommended one) get +0.15 training weight
+  (`TrainingAdvisor.PhilosophyBonus`), only where the skill already has ≥ 0.3 on the position. A tie-breaker: one level
+  = ¼ star, and neither the game files nor the guide say how much the stars count (guide p. 60: the philosophy enters
+  team strength; "Was ist gut/schlecht" lists "Spielerfähigkeiten passen zur Spielphilosophie"). On the fixture it
+  lifts Kopfball to the top of the team focus and changes none of the starters' top-3 goals. The real effect could be
+  measured with the game's "Einzelnes Spiel simulieren" (result distribution).
 
 ## Open
 

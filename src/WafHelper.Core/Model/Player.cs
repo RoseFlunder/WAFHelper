@@ -13,6 +13,13 @@ public sealed class Player
     public int HeightCm { get; init; }
     /// <summary>Country ID (<c>ID_LAND_n</c>: 43 Deutschland, 139 Österreich, 162 Schweiz).</summary>
     public int Nationality { get; init; }
+
+    /// <summary>Languages the player speaks fully (<c>ID_SPRACHEN_n</c>, up to five; Ilić: Deutsch, Bosn./Serb./Kroat.).</summary>
+    public IReadOnlyList<int> Languages { get; init; } = [];
+
+    /// <summary>Language the player is learning (0 = none) and its progress in %.</summary>
+    public int LearningLanguage { get; init; }
+    public int LearningProgress { get; init; }
     public int Talent { get; init; }
     public int Foot { get; init; }
 

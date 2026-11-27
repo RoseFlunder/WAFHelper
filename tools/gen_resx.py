@@ -561,8 +561,11 @@ TABLE = [
     ("Plan_LanguageOk", "Sprache: alle Spieler finden Gesprächspartner (Vereinssprache {0}).", "Language: every player has someone to talk to (club language {0})."),
     ("Plan_LanguageIssues", "Sprachprobleme im Kader: {0} – ein Neuzugang mit derselben Sprache oder Geduld beim Sprachenlernen hilft.", "Language problems in the squad: {0} – a signing with the same language or patience while he learns helps."),
     ("Ui_PlannerCoachLanguages", "Deine Sprachen", "Your languages"),
-    ("Ui_PlannerCoachLanguagesHint", "Kommagetrennt, wie im Spiel (z. B. Deutsch, Englisch, Französisch). Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch. Sprachen der Spieler = Sprachen ihres Heimatlands; im Spiel dazugelernte Sprachen sind noch nicht lesbar.",
-     "Comma-separated, as in the game (e.g. German, English, French). Players who only share your language are a little less of a problem. Players' languages = their home country's languages; languages learned in the game can't be read yet."),
+    ("Ui_PlannerCoachLanguagesHint", "Kommagetrennt, wie im Spiel (z. B. Deutsch, Englisch, Französisch). Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch. Die Sprachen der Spieler (inkl. dazugelernter und gerade gelernter) kommen aus dem Spielstand.",
+     "Comma-separated, as in the game (e.g. German, English, French). Players who only share your language are a little less of a problem. Players' languages (including learned ones and the one being learned) come from the save."),
+    ("Lang_Also", " (außerdem {0})", " (also {0})"),
+    ("Lang_Learning", " · lernt {0} ({1} %)", " · learning {0} ({1} %)"),
+    ("Lang_LearningLocal", " · lernt {0} ({1} %) – das Problem erledigt sich mit der Zeit", " · learning {0} ({1} %) – the problem fades over time"),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

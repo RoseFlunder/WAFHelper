@@ -18,7 +18,8 @@ public class SquadPlannerProbe(ITestOutputHelper output)
     public void Probe()
     {
         var mode = Environment.GetEnvironmentVariable("WAF_PROBE");
-        if (mode is not ("kader" or "mv" or "mvnear" or "rec")) return;
+        if (mode is not ("kader" or "mv" or "mvnear" or "rec" or "lang")) return;
+        if (mode == "lang") { LanguageWindows(); return; }
         if (mode == "rec") { RecordTail(); return; }
         if (mode == "mvnear") { NearValues(); return; }
         if (mode == "mv") { LiveMarketValues(); return; }
@@ -35,6 +36,38 @@ public class SquadPlannerProbe(ITestOutputHelper output)
                 p.BirthDate, p.MainPosition, c?.End, c?.Salary, p.Form, p.Experience, 0));
         }
         output.WriteLine($"{today} {save.Squad.Count} → {outFile}");
+    }
+
+    /// <summary>Windows around a player ID in RAM that hold language IDs 13 and 1 together with a 100 % value.</summary>
+    private void LanguageWindows()
+    {
+        var save = SaveGameReader.Load(SaveGameLocator.List().First().Path);
+        using var reader = WafHelper.Core.Live.LiveGameReader.TryAttach(save.Edition)!;
+        var m = reader.Memory;
+        var id = uint.Parse(Environment.GetEnvironmentVariable("WAF_PROBE_IDS") ?? "39362");
+        var buf = new byte[16 * 1024 * 1024];
+        const int W = 256;
+        var shown = 0;
+        foreach (var (b, s, _) in m.WritableRegions())
+            for (ulong o = 0; o < s; o += (ulong)buf.Length - 2 * W)
+            {
+                var n = m.Read(b + o, buf.AsSpan(0, (int)Math.Min((ulong)buf.Length, s - o)));
+                for (var i = W; i + W <= n; i += 4)
+                {
+                    if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(buf.AsSpan(i)) != id) continue;
+                    var win = buf.AsSpan(i - W, 2 * W);
+                    // WAF_PROBE_PCT: a distinctive learning progress (David Junge: Dänisch 45 %)
+                    var pct = double.Parse(Environment.GetEnvironmentVariable("WAF_PROBE_PCT") ?? "45", System.Globalization.CultureInfo.InvariantCulture);
+                    var hit = win.IndexOf(BitConverter.GetBytes(pct)) >= 0 || win.IndexOf(BitConverter.GetBytes((float)pct)) >= 0
+                              || win.IndexOf(BitConverter.GetBytes(pct / 100)) >= 0 || win.IndexOf(BitConverter.GetBytes((float)(pct / 100))) >= 0
+                              || win.IndexOf((ReadOnlySpan<byte>)[6, (byte)pct]) >= 0 || win.IndexOf((ReadOnlySpan<byte>)[(byte)pct, 0, 0, 0, 6, 0, 0, 0]) >= 0
+                              || win.IndexOf((ReadOnlySpan<byte>)[6, 0, 0, 0, (byte)pct, 0, 0, 0]) >= 0;
+                    if (!hit || shown++ > 40) continue;
+                    output.WriteLine($"{b + o + (ulong)i:X}");
+                    for (var r = -64; r < 128; r += 32) output.WriteLine($"  {r,4} {Convert.ToHexString(buf.AsSpan(i + r, 32))}");
+                }
+            }
+        output.WriteLine($"shown {shown}");
     }
 
     /// <summary>Doubles in the RAM-only tail (bytes 353..415) of the squad's live player records.</summary>

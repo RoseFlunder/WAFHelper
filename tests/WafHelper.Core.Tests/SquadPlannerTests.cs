@@ -93,13 +93,26 @@ public class LanguageTests
         Assert.Equal(LanguageFit.Teammates, CountryLanguages.Assess(P(99, 28), two, 1, [1]).Fit);
     }
 
+    /// <summary>Languages from the player profiles in the game (27.11.2026): record bytes 100–104 spoken, 105/106 learning.</summary>
     [Fact]
-    public void Croats_in_the_fixture_squad_have_one_partner_each()
+    public void Reads_spoken_and_learning_languages()
     {
         if (Fixtures.OldenburgSave.Value is not { } s) return;
-        Assert.Equal(43, s.Players[43104].Nationality);  // Bluhm: Deutschland
-        Assert.Equal(139, s.Players[21213].Nationality); // Brunner: Österreich
+        Model.Player ByName(string first, string last) => s.Players.Values.Single(p => p.FirstName == first && p.LastName == last);
+        Assert.Equal([1, 13], s.Players[39362].Languages);        // Ilić: Deutsch, Bosn./Serb./Kroat.
+        Assert.Equal([1, 13], s.Players[39350].Languages);        // Božić
+        Assert.Equal([1, 2], s.Players[39363].Languages);         // Schröter: Deutsch, Englisch
+        Assert.Equal([1], s.Players[21213].Languages);            // Brunner: Deutsch
+        Assert.Equal([1, 2, 3], ByName("Justus", "Schaefer").Languages);
+        var junge = ByName("David", "Junge");
+        Assert.Equal([1, 2], junge.Languages);
+        Assert.Equal(6, junge.LearningLanguage);                  // Dänisch (45 % on 27.11.2026)
+        var matthias = ByName("Ricardo", "Matthias");
+        Assert.Equal([1, 2], matthias.Languages);
+        Assert.Equal(13, matthias.LearningLanguage);              // Bosn./Serb./Kroat. (28 %)
+        Assert.Equal(0, s.Players[39350].LearningProgress);       // Božić learns nothing (byte 106 is stale)
+        // the Croats speak German: no language problem
+        Assert.Equal(LanguageFit.Speaks, CountryLanguages.Assess(s.Players[39362], s.Squad, 1, [1]).Fit);
         Assert.Equal(CountryLanguages.German, CountryLanguages.ClubLanguage(s.Squad));
-        Assert.Equal(LanguageFit.FewTeammates, CountryLanguages.Assess(s.Players[39362], s.Squad, 1, [1]).Fit); // Ilić (Kroatien) – nur Božić
     }
 }

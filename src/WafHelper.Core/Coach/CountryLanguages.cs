@@ -25,10 +25,10 @@ public sealed record LanguageAssessment(LanguageFit Fit, int Language, int Teamm
 }
 
 /// <summary>
-/// Languages spoken in each country (game country IDs = player record byte 56 = <c>ID_LAND_n</c>; language IDs =
-/// <c>ID_SPRACHEN_n</c>). The save keeps no per-player language list in the player record, and the editor database
-/// has country languages only for a few countries, so this is a hand-made table of the official / widely spoken
-/// languages, main language first. Languages a player learns during the game are not known.
+/// Fallback languages per country (game country IDs = player record byte 56 = <c>ID_LAND_n</c>; language IDs =
+/// <c>ID_SPRACHEN_n</c>) and the language check. A player's own languages come from the save (record bytes 100–104,
+/// <see cref="Player.Languages"/>); this hand-made table of official / widely spoken languages (main language first) is
+/// used only when a record has none, and for the mother tongue.
 /// </summary>
 public static class CountryLanguages
 {
@@ -70,9 +70,16 @@ public static class CountryLanguages
     /// <summary>Languages of a country, main language first (empty if unknown).</summary>
     public static IReadOnlyList<int> Of(int country) => Table.TryGetValue(country, out var l) ? l : [];
 
-    public static IReadOnlyList<int> Of(Player p) => Of(p.Nationality);
+    /// <summary>Languages the player speaks: from the save (record bytes 100–104), the home country's otherwise.</summary>
+    public static IReadOnlyList<int> Of(Player p) => p.Languages.Count > 0 ? p.Languages : Of(p.Nationality);
 
-    public static int MainLanguage(Player p) => Of(p).FirstOrDefault();
+    /// <summary>Mother tongue: the home country's main language if he speaks it, else the first he speaks.</summary>
+    public static int MainLanguage(Player p)
+    {
+        var home = Of(p.Nationality).FirstOrDefault();
+        var spoken = Of(p);
+        return home != 0 && spoken.Contains(home) ? home : spoken.FirstOrDefault(home);
+    }
 
     /// <summary>The club's language: the main language of the squad's most common nationality (Oldenburg: Deutsch).</summary>
     public static int ClubLanguage(IEnumerable<Player> squad) =>
@@ -83,21 +90,27 @@ public static class CountryLanguages
     {
         var langs = Of(p);
         if (langs.Count == 0) return new LanguageAssessment(LanguageFit.Speaks, 0, 0, Loc.T("Lang_Unknown"));
-        var main = langs[0];
+        var main = MainLanguage(p);
+        var also = string.Join(", ", langs.Where(l => l != clubLanguage).Select(GameTerms.Language));
+        var learning = p.LearningLanguage != 0 ? Loc.F("Lang_Learning", GameTerms.Language(p.LearningLanguage), p.LearningProgress) : "";
         if (main == clubLanguage)
-            return new LanguageAssessment(LanguageFit.Native, main, 0, Loc.F("Lang_Native", GameTerms.Language(main)));
+            return new LanguageAssessment(LanguageFit.Native, main, 0, Loc.F("Lang_Native", GameTerms.Language(main))
+                + (also.Length > 0 ? Loc.F("Lang_Also", also) : "") + learning);
         if (langs.Contains(clubLanguage))
-            return new LanguageAssessment(LanguageFit.Speaks, clubLanguage, 0, Loc.F("Lang_Speaks", GameTerms.Language(clubLanguage)));
+            return new LanguageAssessment(LanguageFit.Speaks, clubLanguage, 0, Loc.F("Lang_Speaks", GameTerms.Language(clubLanguage))
+                + (also.Length > 0 ? Loc.F("Lang_Also", also) : "") + learning);
+        // learning the club language: the problem shrinks with his progress (text only)
+        if (p.LearningLanguage == clubLanguage) learning = Loc.F("Lang_LearningLocal", GameTerms.Language(clubLanguage), p.LearningProgress);
         // best shared language with the squad (players of other countries count when they share any official language)
         var (lang, mates) = langs
             .Select(l => (l, n: squad.Count(o => o.Id != p.Id && Of(o).Contains(l))))
             .OrderByDescending(x => x.n).First();
         var name = GameTerms.Language(lang);
         var local = GameTerms.Language(clubLanguage);
-        if (mates >= 2) return new LanguageAssessment(LanguageFit.Teammates, lang, mates, Loc.F("Lang_Teammates", name, mates, local));
-        if (mates == 1) return new LanguageAssessment(LanguageFit.FewTeammates, lang, mates, Loc.F("Lang_FewTeammates", name, local));
+        if (mates >= 2) return new LanguageAssessment(LanguageFit.Teammates, lang, mates, Loc.F("Lang_Teammates", name, mates, local) + learning);
+        if (mates == 1) return new LanguageAssessment(LanguageFit.FewTeammates, lang, mates, Loc.F("Lang_FewTeammates", name, local) + learning);
         var coachLang = langs.FirstOrDefault(coach.Contains);
-        if (coachLang != 0) return new LanguageAssessment(LanguageFit.CoachOnly, coachLang, 0, Loc.F("Lang_CoachOnly", GameTerms.Language(coachLang), local));
-        return new LanguageAssessment(LanguageFit.Nobody, main, 0, Loc.F("Lang_Nobody", string.Join("/", langs.Select(GameTerms.Language)), local));
+        if (coachLang != 0) return new LanguageAssessment(LanguageFit.CoachOnly, coachLang, 0, Loc.F("Lang_CoachOnly", GameTerms.Language(coachLang), local) + learning);
+        return new LanguageAssessment(LanguageFit.Nobody, main, 0, Loc.F("Lang_Nobody", string.Join("/", langs.Select(GameTerms.Language)), local) + learning);
     }
 }

@@ -71,6 +71,10 @@ public static class RecordLayout
             BirthDate = JulianToDate(ReadBirthJulian(rec)),
             HeightCm = rec[40],
             Nationality = rec[56],
+            // bytes 100–104: spoken languages (100 %), 105: language being learned, 106: its progress (stale when 105 = 0)
+            Languages = rec.Slice(100, 5).ToArray().Where(b => b is > 0 and <= 200).Select(b => (int)b).ToArray(),
+            LearningLanguage = rec[105],
+            LearningProgress = rec[105] == 0 ? 0 : Math.Min((int)rec[106], 100),
             Talent = B(rec, 34, 6, 4),
             Foot = B(rec, 35, 2, 4),
             MainPosition = main is > 0 and <= 14 ? (Position)main : Position.None,

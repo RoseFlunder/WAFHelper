@@ -518,5 +518,8 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Plan_LanguageOk" xml:space="preserve"><value>Sprache: alle Spieler finden Gesprächspartner (Vereinssprache {0}).</value></data>
   <data name="Plan_LanguageIssues" xml:space="preserve"><value>Sprachprobleme im Kader: {0} – ein Neuzugang mit derselben Sprache oder Geduld beim Sprachenlernen hilft.</value></data>
   <data name="Ui_PlannerCoachLanguages" xml:space="preserve"><value>Deine Sprachen</value></data>
-  <data name="Ui_PlannerCoachLanguagesHint" xml:space="preserve"><value>Kommagetrennt, wie im Spiel (z. B. Deutsch, Englisch, Französisch). Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch. Sprachen der Spieler = Sprachen ihres Heimatlands; im Spiel dazugelernte Sprachen sind noch nicht lesbar.</value></data>
+  <data name="Ui_PlannerCoachLanguagesHint" xml:space="preserve"><value>Kommagetrennt, wie im Spiel (z. B. Deutsch, Englisch, Französisch). Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch. Die Sprachen der Spieler (inkl. dazugelernter und gerade gelernter) kommen aus dem Spielstand.</value></data>
+  <data name="Lang_Also" xml:space="preserve"><value> (außerdem {0})</value></data>
+  <data name="Lang_Learning" xml:space="preserve"><value> · lernt {0} ({1} %)</value></data>
+  <data name="Lang_LearningLocal" xml:space="preserve"><value> · lernt {0} ({1} %) – das Problem erledigt sich mit der Zeit</value></data>
 </root>

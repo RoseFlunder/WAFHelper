@@ -252,12 +252,16 @@ squad screen is open (a double at +384 of a UI structure, gone after closing). T
 
 **Nationality** (byte 56) = the game's country ID `ID_LAND_n` (43 Deutschland, 139 Österreich, 162 Schweiz, 99 Kroatien;
 same IDs as `locavaluescountry.countryname` in the editor DB; the save's country-name pool lacks Liberia = 106, so pool
-index ≠ ID from there on). **Spoken languages are not in the player record** (no field or bit mask matches German vs.
-Croatian players) and the editor DB's player IDs don't match the save's; its country table has languages for 4
-countries only. The app therefore uses a hand-made country → languages table (`CountryLanguages`, language IDs
-`ID_SPRACHEN_n`); languages learned in the game remain unknown. Game reasons for dissatisfaction:
-`ID_ZUFRIEDENHEIT_PUNKT_40` "Kaum Verständigung im Team möglich", `_41` "Wenige Kollegen mit gleicher Sprache",
-`_42` "Spricht Landesprache nicht".
+index ≠ ID from there on).
+
+**Languages** (found 27.11.2026 with the in-game profiles, "Sprachen"): bytes **100–104** = up to five languages the
+player speaks fully (`ID_SPRACHEN_n`, 0 = empty), byte **105** = the language he is learning (0 = none), byte **106** =
+its progress in % (stale when 105 = 0, e.g. Božić 83). Verified: Ilić and Božić 1, 13 (Deutsch, Bosn./Serb./Kroat.),
+Schröter 1, 2, Brunner 1, Justus Schaefer 1, 2, 3, David Junge 1, 2 learning 6 (Dänisch) at 45 %, Ricardo Matthias 1, 2
+learning 13 at 28 %. Found by searching the live memory around Junge's ID for 45; earlier bit-field searches missed it
+because they assumed nationality-based languages. The country table `CountryLanguages` is only a fallback.
+Game reasons for dissatisfaction: `ID_ZUFRIEDENHEIT_PUNKT_40` "Kaum Verständigung im Team möglich", `_41` "Wenige
+Kollegen mit gleicher Sprache", `_42` "Spricht Landesprache nicht".
 
 **Injury proneness** (`92+0:3`) uses the game's five levels `ID_VERLETZUNGSANFAELLIGKEIT_0…4` (Sehr gering … Stark
 erhöht): Sinn 1 = "Recht gering" as in his profile. **Talent** `34+6:4` = `ID_TALENT_0…7` (0 none … 5 Jahrhunderttalent,

@@ -31,19 +31,15 @@
   <data name="Ui_GoalsInGameHint" xml:space="preserve"><value>Aktuelles Ziel und Fortschritt aus dem Spiel, verglichen mit unserer Empfehlung für die Hauptposition. Nachfolgende Ziele (2–5) sind noch nicht lesbar.</value></data>
   <data name="Ui_Contract" xml:space="preserve"><value>Vertrag &amp; Gehalt</value></data>
   <data name="Contract_Line" xml:space="preserve"><value>Grundgehalt {0:#,0} € p.J. · bis {1:dd.MM.yyyy}</value></data>
-  <data name="Contract_Market" xml:space="preserve"><value>Fair für Stufe {0}: {1:#,0} € p.J. ({2:#,0} – {3:#,0} € gelten im Spiel als angemessen; kalibriert an 8 Spielerprofilen bis 30 Jahre, Ligamarkt aus {4} Verträgen)</value></data>
-  <data name="Contract_Offer" xml:space="preserve"><value>Für beide Seiten akzeptabel: {0:#,0} – {1:#,0} € p.J. – darunter gilt er als unterbezahlt (Zufriedenheit −2), darüber als überbezahlt</value></data>
+  <data name="Contract_Market" xml:space="preserve"><value>Fair laut Modell (Stufe {0}, Marktwert, Alter {5}): {1:#,0} € p.J. – {2:#,0} – {3:#,0} € gelten im Spiel als angemessen. Modell aus 25 Gehaltsurteilen des Spiels (trifft 22), Ligamarkt aus {4} Verträgen.</value></data>
   <data name="Contract_Extras" xml:space="preserve"><value>Siegprämie {0:#,0} € · Einsatzprämie {1:#,0} € · Handgeld {2:#,0} €</value></data>
   <data name="Pay_NoContract" xml:space="preserve"><value>kein Vertrag gefunden – angemessen wären {0:#,0} – {1:#,0} €</value></data>
   <data name="Pay_Unknown" xml:space="preserve"><value>Gehalt unbekannt</value></data>
-  <data name="Pay_Veteran" xml:space="preserve"><value>keine sichere Bewertung ab {0} Jahren – das Spiel setzt das faire Gehalt älterer Spieler höher an, aber nach einer noch unbekannten Regel ({1:P0} von {2:#,0} € für seine Stufe; Ochs 31 war bei 126 % noch unterbezahlt)</value></data>
-  <data name="Pay_StronglyUnderpaid" xml:space="preserve"><value>stark unterbezahlt ({3:P0} des fairen Gehalts {0:#,0} €) – wird bald mehr fordern</value></data>
   <data name="Pay_Underpaid" xml:space="preserve"><value>unterbezahlt ({3:P0} des fairen Gehalts {0:#,0} €; angemessen ab {1:#,0} €)</value></data>
   <data name="Pay_Fair" xml:space="preserve"><value>angemessen ({3:P0} des fairen Gehalts {0:#,0} €)</value></data>
   <data name="Pay_Overpaid" xml:space="preserve"><value>überbezahlt ({3:P0} des fairen Gehalts {0:#,0} €; angemessen bis {2:#,0} €)</value></data>
   <data name="Pay_StronglyOverpaid" xml:space="preserve"><value>stark überbezahlt ({3:P0} des fairen Gehalts {0:#,0} €)</value></data>
-  <data name="Ui_SalariesHint" xml:space="preserve"><value>Grundgehalt pro Jahr gegen das faire Gehalt für die Stufe des Spielers (für Spieler ab 31 noch keine sichere Bewertung) – Schwellen wie im Spiel (kalibriert an acht Spielerprofilen bis 30 Jahre), Marktniveau aus den Verträgen der eigenen Liga.</value></data>
-  <data name="Ui_TabContracts" xml:space="preserve"><value>Verträge</value></data>
+  <data name="Ui_SalariesHint" xml:space="preserve"><value>Grundgehalt pro Jahr gegen das faire Gehalt laut Modell: Stufe (Ligamarkt), Marktwert und Alter – Feldspieler ab 30 Jahren ≈ +18 % pro Jahr, Torhüter kaum. Schwellen wie im Spiel; das Modell trifft 22 von 25 Urteilen aus dem Spiel.</value></data>
   <data name="Ui_NoContracts" xml:space="preserve"><value>Keine Vertragsdaten im Spielstand gefunden.</value></data>
   <data name="Ui_Salaries" xml:space="preserve"><value>Gehälter im Kader</value></data>
   <data name="Ui_TabMatch" xml:space="preserve"><value>Spiel</value></data>
@@ -483,7 +479,7 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Will_ContractEnds" xml:space="preserve"><value>stärkerer Verein, Vertrag läuft aus</value></data>
   <data name="Contract_NoData" xml:space="preserve"><value>kein Vertrag gefunden</value></data>
   <data name="Contract_Extend" xml:space="preserve"><value>Verlängern – angemessen {0:#,0} – {1:#,0} € p.J.</value></data>
-  <data name="Contract_ExtendShort" xml:space="preserve"><value>Nur kurz verlängern (1 Jahr): mit {0} baut er bald ab</value></data>
+  <data name="Contract_ExtendShort" xml:space="preserve"><value>Nur kurz verlängern (1 Jahr): mit {0} baut er bald ab – angemessen {1:#,0} – {2:#,0} € p.J.</value></data>
   <data name="Contract_LetExpire" xml:space="preserve"><value>Auslaufen lassen (Marktwert ≈ {0}) – im Winter noch abgeben, falls ein Angebot kommt</value></data>
   <data name="Contract_ExtendEarly" xml:space="preserve"><value>Früh verlängern: entwickelt sich noch – nach dem nächsten Stufenaufstieg wird es teurer</value></data>
   <data name="Contract_TransferListSurplus" xml:space="preserve"><value>Auf die Transferliste: weder Stammspieler noch erster Ersatz (Marktwert ≈ {0}, spart {1} p.J.)</value></data>
@@ -530,4 +526,7 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Hint_MatrixWeakness" xml:space="preserve"><value>Schwächen auf einer Kante sperren den Weg dahinter – das Beheben von {0} kann gesperrte Knoten freigeben.</value></data>
   <data name="Ui_PlannerCoachLanguagesSaveHint" xml:space="preserve"><value>Aus deinem Trainerprofil im Spielstand. Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch.</value></data>
   <data name="League_Line" xml:space="preserve"><value>Liga: {0} · {1}. Liga (Ø Stufe {2:0.0})</value></data>
+  <data name="Contract_DemandShort" xml:space="preserve"><value> · fordert zum Start ≈ {0} (Schätzung)</value></data>
+  <data name="Contract_Demand" xml:space="preserve"><value>Erwartete Forderung zum Start der Verhandlung ≈ {0:#,0} € p.J.</value></data>
+  <data name="Contract_DemandHint" xml:space="preserve"><value>Schätzung: ≈ 1,65–1,9 × faires Gehalt, je höher „Verhandlungen“ (hier {0}/4), desto bescheidener (aus den Forderungen von Ewers, Ochs und Lühr). Ziel der Verhandlung ist die Spanne darunter.</value></data>
 </root>

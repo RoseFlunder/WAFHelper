@@ -98,8 +98,10 @@ public sealed class PlayerDetailViewModel
         if (contract is not null)
             lines.Add(new TrainingLineViewModel(Loc.F("Contract_Line", contract.Salary, contract.End), a?.Text ?? "",
                 a is null ? Palette.Neutral : PayBrush(a.Verdict)));
-        // older players: the game's fair salary follows a rule not known yet – no range to offer
-        if (market is not null && a is not null && !(p.Age(today) >= SalaryMarket.NoVerdictFromAge))
+        if (market is not null)
+            lines.Add(new TrainingLineViewModel(Loc.F("Contract_Demand", market.ExpectedDemand(p, today)),
+                Loc.F("Contract_DemandHint", p.Character[5]), Palette.Ok));
+        if (market is not null && a is not null)
             lines.Add(new TrainingLineViewModel(Loc.F("Contract_Offer", a.Low, a.High),
                 Loc.F("Contract_Market", p.Level, SalaryMarket.Round(a.Fair), a.Low, a.High, market.SampleSize, p.Age(today) ?? 0),
                 Palette.Analytiker));

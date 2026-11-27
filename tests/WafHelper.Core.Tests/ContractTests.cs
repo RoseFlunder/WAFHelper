@@ -70,14 +70,12 @@ public class ContractTests(ITestOutputHelper output)
     [InlineData(41177u, Coach.PayVerdict.Overpaid)]          // Roßmann: "Ist überbezahlt."
     [InlineData(39345u, Coach.PayVerdict.Overpaid)]          // Fritsche: "Ist überbezahlt."
     [InlineData(39350u, Coach.PayVerdict.StronglyOverpaid)]  // Božić: "Ist stark überbezahlt."
-    [InlineData(39353u, Coach.PayVerdict.Unknown)]           // Ewers (TW, 34): no pay remark
     [InlineData(39356u, Coach.PayVerdict.StronglyUnderpaid)] // Janzen: "Ist stark unterbezahlt."
     [InlineData(39355u, Coach.PayVerdict.Overpaid)]          // Vukić (TW): "Ist überbezahlt." (not strongly)
-    // from 31 the game uses a rule not decoded yet: the app gives no verdict (game: Ochs 31 under at 126 %,
-    // Niebuhr 32 fair at 125 %, Lühr 33 fair at 177 %, Ewers 34 TW fair at 60 %)
-    [InlineData(39352u, Coach.PayVerdict.Unknown)]           // Ochs (31): "Ist unterbezahlt."
-    [InlineData(39344u, Coach.PayVerdict.Unknown)]           // Niebuhr (32): no pay remark
-    [InlineData(39351u, Coach.PayVerdict.Unknown)]           // Lühr (33): no pay remark
+    [InlineData(39352u, Coach.PayVerdict.Underpaid)]         // Ochs (31): "Ist unterbezahlt."
+    [InlineData(39344u, Coach.PayVerdict.Fair)]              // Niebuhr (32): no pay remark
+    [InlineData(39351u, Coach.PayVerdict.Fair)]              // Lühr (33): no pay remark
+    // known miss: Ewers (TW, 34) had no pay remark in September but "Ist unterbezahlt." in November with the same inputs
     public void Pay_verdict_matches_the_game(uint id, Coach.PayVerdict expected)
     {
         if (Fixtures.OldenburgSave.Value is not { GameDate: { } today } s) return;
@@ -97,5 +95,54 @@ public class ContractTests(ITestOutputHelper output)
         var contracts = ContractReader.Read(data, s.Squad.Select(p => p.Id).ToList(), s.OwnTeam);
         output.WriteLine($"{contracts.Count} contracts in {sw.ElapsedMilliseconds} ms");
         Assert.Equal(s.Squad.Count, contracts.Count);
+    }
+}
+
+/// <summary>Pay verdicts of 27.11.2026 on the newest real save (motivation screens).</summary>
+public class CurrentPayVerdictTests(ITestOutputHelper output)
+{
+    [Fact]
+    [Trait("Category", "Live")] // needs the user's real save
+    public void Model_matches_the_games_verdicts_of_november()
+    {
+        var file = SaveGameLocator.List().FirstOrDefault()?.Path;
+        if (file is null) return;
+        var s = SaveGameReader.Load(file);
+        var today = s.GameDate!.Value;
+        var market = Coach.SalaryMarket.Build(s, today)!;
+        var expected = new Dictionary<string, Coach.PayVerdict>
+        {
+            ["Ewers"] = Coach.PayVerdict.Underpaid, ["Vukić"] = Coach.PayVerdict.Overpaid, ["Kersten"] = Coach.PayVerdict.Overpaid,
+            ["Fritsche"] = Coach.PayVerdict.Overpaid, ["Petri"] = Coach.PayVerdict.Fair, ["Roßmann"] = Coach.PayVerdict.Overpaid,
+            ["Tölle"] = Coach.PayVerdict.Fair, ["Janzen"] = Coach.PayVerdict.StronglyUnderpaid, ["Ochs"] = Coach.PayVerdict.Underpaid,
+            ["Lühr"] = Coach.PayVerdict.Fair, ["Gindl"] = Coach.PayVerdict.Overpaid,
+            // known misses of the model: Bluhm and Weitzel are "fair" in the game
+        };
+        foreach (var (name, verdict) in expected)
+        {
+            var p = s.Squad.Single(x => x.LastName == name);
+            var a = market.Assess(p, s.Contracts[p.Id], today);
+            output.WriteLine($"{name,-10} {a.Salary,8:#,0} / fair {a.Fair,8:#,0} = {a.Ratio:P0} → {a.Verdict} (game {verdict})");
+            Assert.Equal(verdict, a.Verdict);
+        }
+    }
+
+    /// <summary>Opening demands in the contract talks of 27.11.2026 (estimate within one 10 000 € step).</summary>
+    [Fact]
+    [Trait("Category", "Live")]
+    public void Expected_demands_match_the_contract_talks()
+    {
+        var file = SaveGameLocator.List().FirstOrDefault()?.Path;
+        if (file is null) return;
+        var s = SaveGameReader.Load(file);
+        var today = s.GameDate!.Value;
+        var market = Coach.SalaryMarket.Build(s, today)!;
+        foreach (var (name, demand) in new[] { ("Ewers", 160_000d), ("Ochs", 150_000d), ("Lühr", 160_000d) })
+        {
+            var p = s.Squad.Single(x => x.LastName == name);
+            var expected = market.ExpectedDemand(p, today);
+            output.WriteLine($"{name}: expected {expected:#,0}, game {demand:#,0}");
+            Assert.InRange(expected, demand - 10_000, demand + 10_000);
+        }
     }
 }

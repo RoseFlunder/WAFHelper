@@ -316,7 +316,7 @@ public sealed class SquadPlanner(PlayerEvaluator evaluator)
                 var contract = save.AllContracts.TryGetValue(p.Id, out var cc) && cc.Contract.End >= today ? cc.Contract : null;
                 // only players without a club are free agents (second-team players often have no contract record)
                 var free = contract is null && membership is null;
-                var salaryAsk = SalaryMarket.Round(Math.Max(contract?.Salary * 1.1 ?? 0, market.Fair(p.Level)));
+                var salaryAsk = SalaryMarket.Round(Math.Max(contract?.Salary * 1.1 ?? 0, market.Fair(p, today)));
                 if (salaryAsk > options.MaxSalary) continue;
                 double? mv = save.MarketValues.TryGetValue(p.Id, out var v) ? v.Value : null;
                 // a player worth more than our most valuable one won't come to us, however his contract runs
@@ -429,11 +429,11 @@ public sealed class SquadPlanner(PlayerEvaluator evaluator)
             {
                 var weakSpot = depth.Any(d => d.Status == DepthStatus.WeakStarter && d.Starters.Any(s => s.Player.Id == p.Id));
                 if (improving || (starter || backup) && age <= 29)
-                    (action, text) = (ContractAction.Extend, Loc.F("Contract_Extend", pay?.Low ?? 0, pay?.High ?? 0));
+                    (action, text) = (ContractAction.Extend, Loc.F("Contract_Extend", pay?.Low ?? 0, pay?.High ?? 0) + DemandNote(p, market, today));
                 else if (starter && weakSpot)
                     (action, text) = (ContractAction.LetExpire, Loc.F("Contract_LetExpireWeak", mvText));
                 else if (starter || backup && age <= 32)
-                    (action, text) = (ContractAction.ExtendShort, Loc.F("Contract_ExtendShort", age));
+                    (action, text) = (ContractAction.ExtendShort, Loc.F("Contract_ExtendShort", age, pay?.Low ?? 0, pay?.High ?? 0) + DemandNote(p, market, today));
                 else
                     (action, text) = (ContractAction.LetExpire, Loc.F("Contract_LetExpire", mvText));
             }
@@ -457,6 +457,10 @@ public sealed class SquadPlanner(PlayerEvaluator evaluator)
             ContractAction.ExtendEarly => 3, ContractAction.TransferList => 4, _ => 5,
         }).ThenBy(a => a.Contract?.End ?? DateOnly.MaxValue).ToList();
     }
+
+    /// <summary>" · fordert zum Start ≈ 160.000 €" (estimate, see <see cref="SalaryMarket.ExpectedDemand"/>).</summary>
+    private static string DemandNote(Player p, SalaryMarket? market, DateOnly today) =>
+        market is null ? "" : Loc.F("Contract_DemandShort", Money(market.ExpectedDemand(p, today)));
 
     // ------------------------------------------------------------------ helpers
     /// <summary>Next transfer window (1.7.–31.8., 1.1.–31.1.).</summary>

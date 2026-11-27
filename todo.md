@@ -95,14 +95,16 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~Gesprochene/gelernte Sprachen~~ – Spielerdatensatz Bytes 100–104 (Sprachen), 105/106 (lernt gerade, %); geprüft an 7 Spielerprofilen.
 - [x] ~~Sprachen des Trainers aus dem Spielstand lesen~~ – Personendatensatz des Trainers (`ManagerRecord`, über den Namen im Header); Eingabe im Tab nur noch als Rückfall.
 - [x] ~~Land und Liga der Vereine~~ – Teamdatensatz +12 (Land), +368 (Liga-Schlüssel), Liga-Stufen je Land aus der Stärke; Scouting zeigt die Liga und bevorzugt Spieler aus dem eigenen Land.
-- [ ] **Scouting-Netzwerk** finden (Persönliches → Netzwerk: Stufen je Land) – Vorher/Nachher-Spielstand um „Spielermarkt sondieren“ für ein neues Land vergleichen; dann Ligen mit schwachem Netzwerk ausblenden.
+- [ ] **Scouting-Netzwerk** finden (Persönliches → Netzwerk: Stufen je Land) – warten, bis im Spiel „Ihre Kenntnisse über die Spieler in … haben sich verbessert“ kommt, dann die wöchentlichen Autosaves von vor und nach der Meldung vergleichen („Spielermarkt sondieren“ dauert für eine Stufe zu viele Wochen); danach Ligen mit schwachem Netzwerk ausblenden. Keine Handeingabe als Zwischenlösung.
 - [ ] Transferliste des Spiels (Spieler „auf TL“) finden.
 - [ ] „Schwieriger Spieler“ und andere Spezialstatus (Positiver Typ, Träumt von großem Club …) dekodieren – bisher nur Hinweis aus Charakterwerten = 0.
 - [ ] Vereinsbudget (Transfer-/Gehaltsbudget) aus dem Spielstand lesen statt Eingabe im Tab.
 - [x] ~~**Vertragsende und Gehalt**~~ – Vertragsdatensätze (Start, Ende, Gehalt, drei weitere Werte); Tab „Verträge“ und Abschnitt „Vertrag & Gehalt“ im Spielerprofil: Gehalt gegen den Markt der eigenen Liga (526 Verträge), Richtwert für ein Angebot.
 - [x] ~~**Gehaltsbewertung des Spiels kalibrieren**~~ – an sechs Spielerprofilen: faires Gehalt = 0,915 × Liga-Markt bei der **Stärke** des Spielers, angemessen 91,5–109 %, stark überbezahlt ab 140 %; alle sechs stimmen. App zeigt „für beide Seiten akzeptabel: von – bis“.
 - [x] ~~Gehaltsbewertung neu kalibriert~~ – an zehn Profilen: nach **Stufe** (nicht Stärke, kein Torhüterfaktor – Vukić widerlegt beides), für Spieler ab 31 noch keine sichere Regel (Ochs, Niebuhr, Lühr, Ewers passen zu keiner Altersformel) – dort keine Bewertung; Vertragswerte benannt (Grundgehalt p.J., Handgeld, Sieg-, Einsatzprämie).
-- [ ] Marktwert: Jahreswerte gefunden (`MarketValueTable`, ≈), der aktuelle Wert der Kaderliste (Vukić 440 000, Sinn 1,5 Mio) wird vom Spiel berechnet – Formel offen. Gehaltsregel für Spieler ab 31 damit neu prüfen.
+- [x] ~~Gehaltsregel für Spieler ab 31~~ – neu kalibriert an 25 Urteilen (Stufe, Marktwert, Alter; Feldspieler ab 30 ≈ +18 %/Jahr, Torhüter kaum): trifft 22, alle ab 30.
+- [x] ~~Gehaltsforderungen in Vertragsgesprächen~~ – ≈ faires Gehalt × (1,90 − 0,063 × Verhandlungen), auf 10 000 € gerundet; Ewers, Ochs, Lühr exakt. Im Profil und bei den Vertragsempfehlungen. Weitere Forderungen (jüngere Spieler, Neuverpflichtungen) zum Prüfen sammeln.
+- [ ] Aktuellen Marktwert der Kaderliste (vom Spiel berechnet) finden – würde Bluhm/Weitzel und Ewers' Wechsel erklären.
 - [ ] Rückennummer, Einsätze/Tore der Saison dekodieren (Spielberichte mit Spieler-IDs als mögliche Quelle, Kaderliste vom 26.11.2026 als Referenz).
 
 ## M6 · Komfort & Auslieferung

@@ -31,19 +31,15 @@
   <data name="Ui_GoalsInGameHint" xml:space="preserve"><value>Current goal and progress from the game, compared with our recommendation for the main position. Following goals (2–5) can't be read yet.</value></data>
   <data name="Ui_Contract" xml:space="preserve"><value>Contract &amp; salary</value></data>
   <data name="Contract_Line" xml:space="preserve"><value>Basic salary €{0:#,0} a year · until {1:dd.MM.yyyy}</value></data>
-  <data name="Contract_Market" xml:space="preserve"><value>Fair for level {0}: €{1:#,0} a year (€{2:#,0} – {3:#,0} count as fair in the game; calibrated on 8 player profiles up to age 30, league market from {4} contracts)</value></data>
-  <data name="Contract_Offer" xml:space="preserve"><value>Acceptable for both sides: €{0:#,0} – {1:#,0} – below he counts as underpaid (satisfaction −2), above as overpaid</value></data>
+  <data name="Contract_Market" xml:space="preserve"><value>Fair by the model (level {0}, market value, age {5}): €{1:#,0} a year – €{2:#,0} – {3:#,0} count as fair in the game. Model from 25 pay verdicts of the game (22 hit), league market from {4} contracts.</value></data>
   <data name="Contract_Extras" xml:space="preserve"><value>Win bonus €{0:#,0} · appearance bonus €{1:#,0} · signing fee €{2:#,0}</value></data>
   <data name="Pay_NoContract" xml:space="preserve"><value>no contract found – fair would be €{0:#,0} – {1:#,0}</value></data>
   <data name="Pay_Unknown" xml:space="preserve"><value>salary unknown</value></data>
-  <data name="Pay_Veteran" xml:space="preserve"><value>no reliable verdict from age {0} – the game rates older players' pay higher, by a rule not known yet ({1:P0} of €{2:#,0} for his level; Ochs, 31, was still underpaid at 126 %)</value></data>
-  <data name="Pay_StronglyUnderpaid" xml:space="preserve"><value>strongly underpaid ({3:P0} of the fair €{0:#,0}) – will soon ask for more</value></data>
   <data name="Pay_Underpaid" xml:space="preserve"><value>underpaid ({3:P0} of the fair €{0:#,0}; fair from €{1:#,0})</value></data>
   <data name="Pay_Fair" xml:space="preserve"><value>fair ({3:P0} of the fair €{0:#,0})</value></data>
   <data name="Pay_Overpaid" xml:space="preserve"><value>overpaid ({3:P0} of the fair €{0:#,0}; fair up to €{2:#,0})</value></data>
   <data name="Pay_StronglyOverpaid" xml:space="preserve"><value>strongly overpaid ({3:P0} of the fair €{0:#,0})</value></data>
-  <data name="Ui_SalariesHint" xml:space="preserve"><value>Basic salary per year against the fair salary for the player's level (no reliable verdict yet for players from 31) – thresholds as in the game (calibrated on eight player profiles up to age 30), market level from the own league's contracts.</value></data>
-  <data name="Ui_TabContracts" xml:space="preserve"><value>Contracts</value></data>
+  <data name="Ui_SalariesHint" xml:space="preserve"><value>Basic salary per year against the model's fair salary: level (league market), market value and age – field players from 30 ≈ +18 % a year, keepers hardly. Thresholds as in the game; the model hits 22 of 25 verdicts from the game.</value></data>
   <data name="Ui_NoContracts" xml:space="preserve"><value>No contract data found in the save.</value></data>
   <data name="Ui_Salaries" xml:space="preserve"><value>Squad salaries</value></data>
   <data name="Ui_TabMatch" xml:space="preserve"><value>Match</value></data>
@@ -483,7 +479,7 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Will_ContractEnds" xml:space="preserve"><value>stronger club, contract runs out</value></data>
   <data name="Contract_NoData" xml:space="preserve"><value>no contract found</value></data>
   <data name="Contract_Extend" xml:space="preserve"><value>Extend – fair €{0:#,0} – {1:#,0} a year</value></data>
-  <data name="Contract_ExtendShort" xml:space="preserve"><value>Extend only briefly (1 year): at {0} he will decline soon</value></data>
+  <data name="Contract_ExtendShort" xml:space="preserve"><value>Extend only briefly (1 year): at {0} he will decline soon – fair €{1:#,0} – {2:#,0} a year</value></data>
   <data name="Contract_LetExpire" xml:space="preserve"><value>Let it run out (market value ≈ {0}) – sell in winter if an offer comes</value></data>
   <data name="Contract_ExtendEarly" xml:space="preserve"><value>Extend early: still improving – after the next level-up it gets more expensive</value></data>
   <data name="Contract_TransferListSurplus" xml:space="preserve"><value>Transfer list: neither starter nor first backup (market value ≈ {0}, saves {1} a year)</value></data>
@@ -530,4 +526,7 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Hint_MatrixWeakness" xml:space="preserve"><value>Weaknesses on an edge block the way beyond – removing {0} may unlock nodes.</value></data>
   <data name="Ui_PlannerCoachLanguagesSaveHint" xml:space="preserve"><value>From your manager profile in the save. Players who only share your language are a little less of a problem.</value></data>
   <data name="League_Line" xml:space="preserve"><value>League: {0} · tier {1} (avg level {2:0.0})</value></data>
+  <data name="Contract_DemandShort" xml:space="preserve"><value> · opening demand ≈ {0} (estimate)</value></data>
+  <data name="Contract_Demand" xml:space="preserve"><value>Expected opening demand ≈ €{0:#,0} a year</value></data>
+  <data name="Contract_DemandHint" xml:space="preserve"><value>Estimate: ≈ 1.65–1.9 × the fair salary, the higher „negotiations“ (here {0}/4), the more modest (from the demands of Ewers, Ochs and Lühr). Aim for the range below.</value></data>
 </root>

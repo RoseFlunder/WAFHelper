@@ -211,18 +211,20 @@ own squad (14 ms) and, for the salary market, every contract of the league's fir
 the same minimum (≈ 38 000). Age and talent hardly matter.
 
 **The game's pay verdict** (motivation screen: "Ist unterbezahlt" −2 satisfaction, "Ist stark unterbezahlt" −4,
-"Ist überbezahlt" / "stark überbezahlt" +1; not stored – computed) is calibrated on nine player screens
-(26.11.2026). It depends on the **level**: fair salary = 0.882 × the league's typical salary at level 6
-(3. Liga ≈ 75 800 €), × 1.41 per level (≈ 106 900 € at level 7). Fair = 91–109 %, strongly overpaid above 148 %,
-strongly underpaid below 68 %. Reproduced for all eight players up to 30: Welz 92 %, Schimmelpfennig 106 %
-fair; Sinn 90 % under; Janzen 36 % strongly under; Roßmann 112 %, Fritsche 136 %, Vukić 138 % over; Božić 159 %
-strongly over. **From 31 the rule differs** – factor needed on the level's fair salary: Ochs (31, L5, 68 000 €)
-"unterbezahlt" → > 1.39; Niebuhr (32, L6, 95 000 €) no remark → 1.15–1.38; Lühr (33, L5, 95 000 €) no remark →
-1.62–1.94; Ewers (34, TW, L7, 64 000 €) no remark → 0.55–0.66. Higher for older players (the league market also
-pays them ≈ 1.3 × more) but not monotonic → a hidden input (market value? highest career level?) is missing; the
-app gives no verdict from 31. Tried and rejected: a strength-based model and a
-goalkeeper factor (Vukić, TW at 5.7, is only "überbezahlt"), an age discount (Lühr is far above, Ewers far below).
-Margins are small (Welz 70 000 / Sinn 68 000 € on either side of the lower edge).
+"Ist überbezahlt" / "stark überbezahlt" +1; not stored – computed). Recalibrated 27.11.2026 on 25 verdicts (13 on the
+newest save, 12 on the fixture; inputs from the matching save, research tools `SalaryVerdictProbe`, `SalaryProbe`):
+fair = e^2.185 × levelSalary^0.621 × marketValue^0.157 × e^(0.167 × years over 30), keepers e^(0.024 × years over 30);
+levelSalary = 0.882 × the league's typical salary at level 6 × 1.41 per level, marketValue = the game's yearly value.
+Fair = 91–109 %, strongly over above 148 %, strongly under below 68 %. Hits 22 of 25 – every player from 30 (Ochs under
+twice, Lühr fair twice, Niebuhr, Schimmelpfennig fair, Gindl, Kersten, Vukić over, Janzen strongly under, Ewers under in
+November); misses Bluhm and Weitzel ("fair", the level-only rule missed them too) and Ewers in September (fair then,
+under in November with identical inputs except time – the game probably uses its current market value, which the save
+does not hold). The level-only rule hit 16 of 25. League salaries confirm the age effect: older field players earn
+more per level (level 5: median 42 000 € under 25, 74 000 € at 31–32, 85 000 € at 33–34), older keepers do not.
+Contract demands when talks open (27.11.2026): Ewers 160 000 € (fair ≈ 89 500 €, Verhandlungen 1), Ochs 150 000 €
+(≈ 79 500 €, 1), Lühr 160 000 € (≈ 97 100 €, 4) – not the market value (Lühr's is 110 000 €) but ≈ 1.65–1.9 × fair,
+lower for a high (honest, modest) negotiation trait: demand ≈ fair × (1.90 − 0.063 × Verhandlungen), rounded to
+10 000 € (`SalaryMarket.ExpectedDemand`, all three exact).
 ## Club roster (club and team of every player)
 
 Found 27.11.2026 next to the own second team's players (`ClubRoster`). One table of **12-byte entries**, grouped by club

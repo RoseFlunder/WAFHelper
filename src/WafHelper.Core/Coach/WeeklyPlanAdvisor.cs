@@ -1,0 +1,371 @@
+using WafHelper.Core.Localization;
+using WafHelper.Core.Model;
+using WafHelper.Core.Save;
+
+namespace WafHelper.Core.Coach;
+
+/// <summary>Day types of the game's season planning (<c>ID_TRAINING_DAY_TITLE_1…5</c>).</summary>
+public enum DayKind { Regeneration, Free, Load, Tapering, Match }
+
+/// <summary>Training groups of the game's training screen that the plan fills (<c>ID_TRAININGSGRUPPE_…</c>).</summary>
+public enum GroupKind { Rebuild, Condition, Regeneration, Skills }
+
+/// <summary>Training units of the game's training screen that the plan uses (<c>ID_TRE_…</c>).</summary>
+public enum TrainingUnit
+{
+    AktiveErholung, Auslaufen, Gymnastik, Ausdauerlauf, Hiit, Sprints, VideoNaechsterGegner,
+    Pressing, Gegenpressing, KonterPass, Abseitsfalle, Freistoesse, EckenKurz, EckenStrafraum, EckenRueckraum,
+    FlacheHereingaben, Flanken, AngriffeMitte, AngriffeAussen, UeberUnterzahl, Distanzschuesse,
+    Dribbling, Kopfbaelle, Zweikaempfe, Paesse, Technik, Torabschluesse, IndividuelleFaehigkeiten, Einwuerfe, Elfmeter,
+}
+
+/// <summary>Who takes part in a unit (game: "Alle" / "Erste 11" / "Reservisten").</summary>
+public enum Participants { All, FirstEleven, Reserves }
+
+/// <summary>One unit on a day: what to train, for whom and why.</summary>
+public sealed record PlannedUnit(TrainingUnit Unit, string Reason, Participants Who = Participants.All);
+
+/// <summary>One day of the week plan; <paramref name="Intensity"/> 1–3 as in the game (0 = no training).</summary>
+public sealed record PlanDay(DateOnly Date, DayKind Kind, int Intensity, IReadOnlyList<PlannedUnit> Units, string Reason);
+
+public sealed record PlanGroup(GroupKind Kind, IReadOnlyList<Player> Players, string Reason);
+
+public sealed record WeekPlan(IReadOnlyList<PlanDay> Days, IReadOnlyList<PlanGroup> Groups, IReadOnlyList<string> Hints);
+
+/// <summary>Everything the week plan looks at.</summary>
+/// <param name="Matches">Dates of the own team's coming matches (any order).</param>
+/// <param name="Starters">Players expected to play (the recommended eleven).</param>
+/// <param name="Tactics">Own team's training state of the tactics (team record), null if unknown.</param>
+/// <param name="Philosophy">Philosophy we recommend for the next match (index 0–8), null if none.</param>
+public sealed record WeekInput(
+    DateOnly Today,
+    IReadOnlyList<DateOnly> Matches,
+    IReadOnlyList<Player> Squad,
+    IReadOnlySet<uint> Starters,
+    TacticalProfile? Tactics = null,
+    int? Philosophy = null,
+    IReadOnlyList<TeamTrainingFocus>? Focus = null,
+    IReadOnlyDictionary<uint, CurrentTrainingGoal>? Goals = null);
+
+/// <summary>
+/// Suggests the training days until the next match, following the game's own day types (Regeneration – Frei –
+/// Belastung – Tapering – Spiel) and the guide's rules on freshness and conditioning (Teil "Fitness"):
+/// <list type="bullet">
+/// <item>Fitness = Kondition × Frische; freshness drops with hard training and matches (about 1 point per 3 minutes
+/// played), recovers within about three days, "Aktive Erholung" speeds that up (once per day).</item>
+/// <item>English weeks hurt freshness most → between two matches within three days only regeneration and tapering.</item>
+/// <item>Conditioning grows in training and above all in matches → players who don't play need extra fitness units
+/// (game: training group "Kondition", units for "Reservisten" only).</item>
+/// <item>Intensity 1–3 scales positive and negative effects to 80/100/120 %.</item>
+/// <item>Tactics are unlearned without training; the plan keeps the tactics we use above <see cref="TacticAdvisor.MinTrained"/>.</item>
+/// </list>
+/// The game does not expose each unit's exact load or skill list in readable data, so units are picked by name
+/// (Pressing trains the Pressing value, Kopfbälle the Kopfball skill …); the game's tooltip shows the details.
+/// </summary>
+public static class WeeklyPlanAdvisor
+{
+    /// <summary>
+    /// Freshness under which a player trains in the regeneration group: tired players recover there while the
+    /// others train, so the team needs no free days and no empty slots.
+    /// </summary>
+    public const int RegenerationFreshness = 80;
+    /// <summary>Conditioning under which a player who does not play goes into the conditioning group.</summary>
+    public const int LowCondition = 85;
+    /// <summary>Goal progress from which a player is worth the "Fähigkeiten" group and the boost at the start of the week.</summary>
+    public const int NearGoal = 70;
+    /// <summary>Two matches at most this many days apart form an English week.</summary>
+    public const int EnglishWeekGap = 3;
+    /// <summary>Strain days in a row before a regeneration day (game's standard week has three to five).</summary>
+    public const int MaxStrainInRow = 5;
+    /// <summary>Training slots per day in the game's training screen.</summary>
+    public const int SlotsPerDay = 2;
+
+    /// <summary>
+    /// Units the game counts as preparation for the next opponent ("Vorbereitung auf Gegner": Zweikampf, Einwürfe,
+    /// Freistöße, Ecken, Elfmeter – the same for every opponent), besides team scouting and the video analysis.
+    /// A bonus, not a must: they only fill slots the team's own needs leave free.
+    /// </summary>
+    public static readonly TrainingUnit[] PreparationUnits =
+        [TrainingUnit.Zweikaempfe, TrainingUnit.Einwuerfe, TrainingUnit.Freistoesse, TrainingUnit.EckenStrafraum, TrainingUnit.Elfmeter];
+
+    private static bool IsCorner(TrainingUnit u) => u is TrainingUnit.EckenKurz or TrainingUnit.EckenStrafraum or TrainingUnit.EckenRueckraum;
+
+    /// <summary>Monday of the game week (the training screen shows Monday–Sunday) that contains <paramref name="d"/>.</summary>
+    public static DateOnly WeekStart(DateOnly d) => d.AddDays(-(((int)d.DayOfWeek + 6) % 7));
+
+    /// <summary>Plans from today to the end of next game week (Sunday): this week and the next as the game shows them.</summary>
+    public static WeekPlan Plan(WeekInput input)
+    {
+        var today = input.Today;
+        var last = WeekStart(today).AddDays(13);
+        var matches = input.Matches.Where(d => d >= today).Distinct().Order().ToList();
+        // the save drops played matches, so "yesterday" is only known when the caller passes it
+        var played = input.Matches.ToHashSet();
+        var available = input.Squad.Where(p => !p.IsInjured(today)).ToList();
+        var starters = available.Where(p => input.Starters.Contains(p.Id)).ToList();
+        var reserves = available.Where(p => !input.Starters.Contains(p.Id)).ToList();
+        // tired players recover in the regeneration group, so the team's strain follows the others
+        var training = starters.Where(p => p.Freshness >= RegenerationFreshness).ToList();
+        var fresh = training.Count > 0 ? training.Average(p => p.Freshness)
+            : starters.Count > 0 ? starters.Average(p => p.Freshness) : 100;
+        var reservesLowCondition = reserves.Count(p => p.Condition < LowCondition && p.MainPosition != Position.TW);
+
+        // needs are used in turn and come round again (tactics are unlearned without training)
+        var days = new List<PlanDay>();
+        var needs = TacticNeeds(input).Concat(SkillNeeds(input)).ToList();
+        var nextNeed = 0;
+        PlannedUnit? TakeNeed(int maxLoad, ICollection<PlannedUnit> already)
+        {
+            for (var i = 0; i < needs.Count; i++)
+            {
+                var n = needs[(nextNeed + i) % needs.Count];
+                if (Load(n.Unit) > maxLoad || already.Any(u => u.Unit == n.Unit)
+                    || (days.Count > 0 && days[^1].Units.Any(u => u.Unit == n.Unit))) continue; // not two days running
+                nextNeed = (nextNeed + i + 1) % needs.Count;
+                return n;
+            }
+            return null;
+        }
+
+        var prepMissing = new List<TrainingUnit>(PreparationUnits);
+        void Used(TrainingUnit u) => prepMissing.RemoveAll(x => x == u || (IsCorner(x) && IsCorner(u)));
+        PlannedUnit? TakePrep(int maxLoad, ICollection<PlannedUnit> already)
+        {
+            var u = prepMissing.FirstOrDefault(x => Load(x) <= maxLoad && already.All(a => a.Unit != x), (TrainingUnit)(-1));
+            return (int)u < 0 ? null : new PlannedUnit(u, Loc.T("Unit_Prep"));
+        }
+        // a slot is only left empty when nothing at all fits
+        PlannedUnit Filler(int maxLoad, ICollection<PlannedUnit> already, bool prepOpen) =>
+            TakeNeed(maxLoad, already) ?? (prepOpen ? TakePrep(maxLoad, already) : null)
+            ?? (already.Any(u => u.Unit == TrainingUnit.IndividuelleFaehigkeiten)
+                ? new(TrainingUnit.Technik, Loc.T("Unit_Light"))
+                : new(TrainingUnit.IndividuelleFaehigkeiten, Loc.T("Unit_Goals")));
+
+        var strainInRow = 0;
+        var reservesDue = true;   // reserves get a conditioning unit after each match they did not play
+        var afterAMatch = false;  // today's freshness says little about the days after the next match
+        for (var d = today; d <= last; d = d.AddDays(1))
+        {
+            var next = matches.FirstOrDefault(m => m >= d);
+            var hasNext = next != default;
+            var k = hasNext ? next.DayNumber - d.DayNumber : int.MaxValue / 2; // days left until the next match
+            var prev = played.Where(m => m < (hasNext ? next : d)).DefaultIfEmpty().Max();
+            var englishWeek = hasNext && prev != default && next.DayNumber - prev.DayNumber <= EnglishWeekGap;
+            var prepOpen = hasNext && k <= 7;
+
+            if (hasNext && k == 0)
+            {
+                days.Add(new PlanDay(d, DayKind.Match, 0, [], Loc.T(d == today ? "Week_MatchToday" : "Week_Match")));
+                prepMissing = new List<TrainingUnit>(PreparationUnits);
+                reservesDue = true;
+                afterAMatch = true;
+                strainInRow = 0;
+                continue;
+            }
+            if (played.Contains(d.AddDays(-1)))
+            {
+                // the eleven recover, the reserves (who did not play) train
+                var units = new List<PlannedUnit> { new(TrainingUnit.AktiveErholung, Loc.T("Unit_RecoveryEleven"), Participants.FirstEleven) };
+                if (reservesDue && reservesLowCondition > 0)
+                {
+                    units.Add(new(TrainingUnit.Ausdauerlauf, Loc.F("Unit_ReservesCondition", reservesLowCondition), Participants.Reserves));
+                    reservesDue = false;
+                }
+                // team tactics wait for the whole team; the reserves work on their own goals
+                else units.Add(new(TrainingUnit.IndividuelleFaehigkeiten, Loc.T("Unit_ReservesGoals"), Participants.Reserves));
+                foreach (var u in units) Used(u.Unit);
+                days.Add(new PlanDay(d, DayKind.Regeneration, 2, units, Loc.T("Week_RegenAfterMatch")));
+                strainInRow = 0;
+                continue;
+            }
+            if (hasNext && (k == 1 || (k == 2 && englishWeek)))
+            {
+                // like the game's tapering day: video analysis of the opponent plus one light (yellow) unit
+                var units = new List<PlannedUnit> { new(TrainingUnit.VideoNaechsterGegner, Loc.T("Unit_Video")) };
+                var second = TakePrep(3, units) ?? TakeNeed(3, units) ?? new(TrainingUnit.Paesse, Loc.T("Unit_Light"));
+                units.Add(second);
+                Used(second.Unit);
+                days.Add(new PlanDay(d, DayKind.Tapering, 1, units, Loc.T(englishWeek ? "Week_TaperShort" : "Week_Taper")));
+                continue;
+            }
+            if (strainInRow >= MaxStrainInRow && k >= 3)
+            {
+                // a lighter day after five strain days in a row: recovery plus one light unit
+                var units = new List<PlannedUnit> { new(TrainingUnit.AktiveErholung, Loc.T("Unit_Recovery")) };
+                units.Add(Filler(3, units, prepOpen));
+                foreach (var u in units) Used(u.Unit);
+                days.Add(new PlanDay(d, DayKind.Regeneration, 1, units, Loc.F("Week_RegenRhythm", MaxStrainInRow)));
+                strainInRow = 0;
+                continue;
+            }
+
+            // strain day: intensity by freshness; heavy (red) units only three or more days before a match
+            var intensity = fresh >= 90 && k >= 4 && !afterAMatch ? 3 : fresh < 75 ? 1 : 2;
+            if (k <= 2 || afterAMatch) intensity = Math.Min(intensity, 2);
+            if (days.Count > 0 && days[^1].Intensity >= 3) intensity = Math.Min(intensity, 2); // never two hard days running
+            var maxLoad = k >= 3 && intensity > 1 ? 5 : 4;
+            var dayUnits = new List<PlannedUnit>();
+            if (reservesDue && reservesLowCondition > 0 && k >= 3)
+            {
+                dayUnits.Add(new(TrainingUnit.Ausdauerlauf, Loc.F("Unit_ReservesCondition", reservesLowCondition), Participants.Reserves));
+                reservesDue = false;
+            }
+            // the team's needs first; the preparation for the opponent only fills what is left
+            while (dayUnits.Count < SlotsPerDay) dayUnits.Add(Filler(maxLoad, dayUnits, prepOpen));
+            foreach (var u in dayUnits) Used(u.Unit);
+            strainInRow++;
+            days.Add(new PlanDay(d, DayKind.Load, intensity, dayUnits, Loc.F("Week_Load", intensity, fresh)));
+        }
+
+        return new WeekPlan(days, Groups(input, starters, reserves), Hints(input, matches, fresh));
+    }
+
+    /// <summary>
+    /// Load of a unit as the game's unit list shows it (dots, read from the training screen 27.11.2026):
+    /// −1 green (recovery, guide: +1 freshness), 0 none (video analysis), 3 yellow, 4 orange, 5 red. The guide's
+    /// freshness cost per symbol is 10/6/3/2 points; the intensity multiplies it by 0.8/1/1.2.
+    /// </summary>
+    public static int Load(TrainingUnit u) => u switch
+    {
+        TrainingUnit.AktiveErholung or TrainingUnit.Auslaufen => -1,
+        TrainingUnit.VideoNaechsterGegner => 0,
+        TrainingUnit.Gymnastik or TrainingUnit.Freistoesse or TrainingUnit.EckenKurz or TrainingUnit.EckenStrafraum
+            or TrainingUnit.EckenRueckraum or TrainingUnit.Distanzschuesse or TrainingUnit.Paesse or TrainingUnit.Technik
+            or TrainingUnit.Torabschluesse or TrainingUnit.Einwuerfe or TrainingUnit.Elfmeter => 3,
+        TrainingUnit.Ausdauerlauf or TrainingUnit.Hiit or TrainingUnit.Sprints or TrainingUnit.Pressing
+            or TrainingUnit.Gegenpressing => 5,
+        _ => 4,
+    };
+
+    /// <summary>Tactics we use that lose most if not trained: weight × missing level, below 90 only.</summary>
+    private static IEnumerable<PlannedUnit> TacticNeeds(WeekInput input)
+    {
+        if (input.Tactics is not { } t) yield break;
+        var list = new List<(TrainingUnit Unit, int Level, double Weight)>
+        {
+            (TrainingUnit.Pressing, t.Pressing, 1.0), (TrainingUnit.Gegenpressing, t.CounterPressing, 1.0),
+            (TrainingUnit.KonterPass, t.Counter, 0.8), (TrainingUnit.Freistoesse, t.FreeKicks, 0.6),
+            (TrainingUnit.EckenStrafraum, t.CornersBox, 0.6), (TrainingUnit.AngriffeAussen, t.AttacksWide, 0.6),
+            (TrainingUnit.AngriffeMitte, t.AttacksCentre, 0.6), (TrainingUnit.Flanken, t.Crosses, 0.5),
+            (TrainingUnit.FlacheHereingaben, t.LowCrosses, 0.4), (TrainingUnit.Abseitsfalle, t.OffsideTrap, 0.4),
+            (TrainingUnit.UeberUnterzahl, Math.Min(t.Outnumbering, t.Outnumbered), 0.3),
+            (TrainingUnit.EckenKurz, t.CornersShort, 0.2), (TrainingUnit.EckenRueckraum, t.CornersEdge, 0.2),
+            (TrainingUnit.Distanzschuesse, t.LongShots, 0.2),
+        };
+        foreach (var (unit, level, _) in list.Where(x => x.Level < 90).OrderByDescending(x => x.Weight * (100 - x.Level)).Take(4))
+            yield return new PlannedUnit(unit, Loc.F(level < TacticAdvisor.MinTrained ? "Unit_TacticLow" : "Unit_TacticKeep", level));
+    }
+
+    /// <summary>The team's weakest skills (team focus) as units with a matching name.</summary>
+    private static IEnumerable<PlannedUnit> SkillNeeds(WeekInput input)
+    {
+        if (input.Focus is null) yield break;
+        var seen = new HashSet<TrainingUnit>();
+        foreach (var f in input.Focus)
+        {
+            var unit = UnitFor(f.Skill);
+            if (seen.Add(unit))
+                yield return new PlannedUnit(unit, Loc.F("Unit_Skill", f.Skill.Text()));
+        }
+    }
+
+    /// <summary>The unit whose name matches a skill; everything else is trained by "Individuelle Fähigkeiten".</summary>
+    public static TrainingUnit UnitFor(Skill s) => s switch
+    {
+        Skill.Kopfball => TrainingUnit.Kopfbaelle,
+        Skill.Zweikampf or Skill.Ballgewinne => TrainingUnit.Zweikaempfe,
+        Skill.Flanken => TrainingUnit.Flanken,
+        Skill.Dribbling => TrainingUnit.Dribbling,
+        Skill.Technik => TrainingUnit.Technik,
+        Skill.KurzePaesse or Skill.LangePaesse => TrainingUnit.Paesse,
+        Skill.Schusstechnik or Skill.Schusskraft or Skill.Torriecher or Skill.AlleinGegenTorwart or Skill.Volleys => TrainingUnit.Torabschluesse,
+        Skill.Schnelligkeit or Skill.Antritt => TrainingUnit.Sprints,
+        Skill.Ausdauer => TrainingUnit.Ausdauerlauf,
+        _ => TrainingUnit.IndividuelleFaehigkeiten,
+    };
+
+    private static List<PlanGroup> Groups(WeekInput input, List<Player> starters, List<Player> reserves)
+    {
+        var today = input.Today;
+        var groups = new List<PlanGroup>();
+
+        // back from an injury within the last week, or coming back within the next one
+        var rebuild = input.Squad.Where(p => p.InjuredUntil is { } u && u >= today.AddDays(-7) && u < today.AddDays(7))
+            .OrderBy(p => p.InjuredUntil).ToList();
+        if (rebuild.Count > 0) groups.Add(new PlanGroup(GroupKind.Rebuild, rebuild, Loc.T("Group_Rebuild")));
+
+        var regen = starters.Concat(reserves).Where(p => p.Freshness < RegenerationFreshness).OrderBy(p => p.Freshness).ToList();
+        if (regen.Count > 0) groups.Add(new PlanGroup(GroupKind.Regeneration, regen, Loc.F("Group_Regen", RegenerationFreshness)));
+
+        var condition = reserves.Where(p => p.Condition < LowCondition && p.MainPosition != Position.TW && !rebuild.Contains(p))
+            .OrderBy(p => p.Condition).ToList();
+        if (condition.Count > 0) groups.Add(new PlanGroup(GroupKind.Condition, condition, Loc.F("Group_Condition", LowCondition)));
+
+        if (input.Goals is { } goals)
+        {
+            var near = input.Squad.Where(p => goals.TryGetValue(p.Id, out var g) && g.Progress is >= NearGoal and < 100 && !p.IsInjured(today))
+                .OrderByDescending(p => goals[p.Id].Progress).ToList();
+            if (near.Count > 0) groups.Add(new PlanGroup(GroupKind.Skills, near, Loc.F("Group_Skills", NearGoal)));
+        }
+        return groups;
+    }
+
+    private static List<string> Hints(WeekInput input, List<DateOnly> matches, double fresh)
+    {
+        var hints = new List<string>();
+        for (var i = 1; i < matches.Count && matches[i] <= WeekStart(input.Today).AddDays(13); i++)
+            if (matches[i].DayNumber - matches[i - 1].DayNumber <= EnglishWeekGap)
+            {
+                hints.Add(Loc.F("Hint_EnglishWeek", matches[i - 1], matches[i]));
+                break;
+            }
+        if (matches.Count == 0) hints.Add(Loc.T("Hint_NoMatch"));
+        if (input.Philosophy is { } ph && input.Tactics is { } t && ph >= 0 && ph < t.PhilosophyLevels.Count
+            && t.PhilosophyLevels[ph] < 90)
+            hints.Add(Loc.F("Hint_PhilosophyTraining", GameTerms.Philosophy(ph), t.PhilosophyLevels[ph]));
+        if (input.Goals is { } goals)
+        {
+            var best = input.Squad.Where(p => goals.TryGetValue(p.Id, out var g) && g.Progress < 100 && !p.IsInjured(input.Today))
+                .MaxBy(p => goals[p.Id].Progress);
+            if (best is not null && goals[best.Id].Progress >= 50)
+                hints.Add(Loc.F("Hint_Boost", best.Name, goals[best.Id].Skill.Text(), goals[best.Id].Progress));
+        }
+        hints.Add(Loc.T("Hint_Intensity"));
+        return hints;
+    }
+
+    /// <summary>Game text key (after <c>ID_TRE_</c>) and German/English fallback of a unit.</summary>
+    public static (string Key, string De, string En) UnitKey(TrainingUnit u) => u switch
+    {
+        TrainingUnit.AktiveErholung => ("AKTIVE_ERHOLUNG", "Aktive Erholung", "Active recuperation"),
+        TrainingUnit.Auslaufen => ("AUSLAUFEN", "Auslaufen", "Warm-down"),
+        TrainingUnit.Gymnastik => ("GYMNASTIK_STABILISATION", "Gymnastik/Stabilisation", "Gymnastics/stabilisation"),
+        TrainingUnit.Ausdauerlauf => ("AUSDAUERLAUF", "Ausdauerlauf", "Endurance run"),
+        TrainingUnit.Hiit => ("HIIT", "HIIT", "HIIT"),
+        TrainingUnit.Sprints => ("SPRINTS", "Sprints", "Sprints"),
+        TrainingUnit.VideoNaechsterGegner => ("VIDEOANLYSE_NAECHSTER_SPIEL", "Videoanalyse nächster Gegner", "Video analysis of next opponent"),
+        TrainingUnit.Pressing => ("PRESSING", "Pressing", "Pressing"),
+        TrainingUnit.Gegenpressing => ("GEGENPRESSING", "Gegenpressing", "Counter-pressing"),
+        TrainingUnit.KonterPass => ("KONTER_MIT_PASSSPIEL", "Konter mit Passspiel", "Counter-att. with direct passing"),
+        TrainingUnit.Abseitsfalle => ("ABSEITSFALLEN", "Abseitsfalle", "Offside trap"),
+        TrainingUnit.Freistoesse => ("FREISTOESSE_5_VARIANTEN", "Freistöße", "Free kicks"),
+        TrainingUnit.EckenKurz => ("ECKEN_KURZ", "Ecken kurz", "Short corners"),
+        TrainingUnit.EckenStrafraum => ("ECKEN_STRAFRAUM", "Ecken Strafraum", "Corners into the box"),
+        TrainingUnit.EckenRueckraum => ("ECKEN_RUECKRAUM", "Ecken Rückraum", "Corners front of the box"),
+        TrainingUnit.FlacheHereingaben => ("FLACHE_HEREINGABEN", "Flache Hereingaben", "Low crosses"),
+        TrainingUnit.Flanken => ("FLANKEN", "Flanken", "Crosses"),
+        TrainingUnit.AngriffeMitte => ("ANGRIFFE_DURCH_DIE_MITTE", "Angriffe durch die Mitte", "Attacks d. the centre"),
+        TrainingUnit.AngriffeAussen => ("ANGRIFFE_UEBER_AUSSEN", "Angriffe über Außen", "Wing attacks"),
+        TrainingUnit.UeberUnterzahl => ("UEBER_UND_UNTERZAHL", "Über- und Unterzahl", "One man up/down"),
+        TrainingUnit.Distanzschuesse => ("DISTANZSCHUESSE", "Distanzschüsse", "Distance shots"),
+        TrainingUnit.Dribbling => ("DRIBBLING", "Dribbling", "Dribbling"),
+        TrainingUnit.Kopfbaelle => ("KOPFBAELLE", "Kopfbälle", "Headers"),
+        TrainingUnit.Zweikaempfe => ("ZWEIKAEMPFE", "Zweikämpfe", "Tackles"),
+        TrainingUnit.Paesse => ("PAESSE", "Pässe", "Passing"),
+        TrainingUnit.Technik => ("TECHNIK", "Technik", "Technique"),
+        TrainingUnit.Torabschluesse => ("TORABSCHLUESSE", "Torabschlüsse", "Finishings"),
+        TrainingUnit.Einwuerfe => ("EINWUERFE", "Einwürfe", "Throw-ins"),
+        TrainingUnit.Elfmeter => ("ELFMETER", "Elfmeter", "Penalty kick"),
+        _ => ("INDIVIDUELLE_FAEHIGKEIT", "Individuelle Fähigkeiten", "Individual skills"),
+    };
+}

@@ -529,4 +529,51 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Contract_DemandShort" xml:space="preserve"><value> · fordert zum Start ≈ {0} (Schätzung)</value></data>
   <data name="Contract_Demand" xml:space="preserve"><value>Erwartete Forderung zum Start der Verhandlung ≈ {0:#,0} € p.J.</value></data>
   <data name="Contract_DemandHint" xml:space="preserve"><value>Schätzung: ≈ 1,65–1,9 × faires Gehalt, je höher „Verhandlungen“ (hier {0}/4), desto bescheidener (aus den Forderungen von Ewers, Ochs und Lühr). Ziel der Verhandlung ist die Spanne darunter.</value></data>
+  <data name="Week_MatchToday" xml:space="preserve"><value>Heute ist Spieltag.</value></data>
+  <data name="Week_Match" xml:space="preserve"><value>Spieltag.</value></data>
+  <data name="Week_RegenAfterMatch" xml:space="preserve"><value>Tag nach dem Spiel: Frische zurückholen (Erholung dauert etwa drei Tage).</value></data>
+  <data name="Week_RegenTired" xml:space="preserve"><value>Startelf im Schnitt nur {0:0} % frisch – erst erholen.</value></data>
+  <data name="Week_Taper" xml:space="preserve"><value>Tag vor dem Spiel: wenig Umfang, damit die Spieler ausgeruht sind.</value></data>
+  <data name="Week_TaperShort" xml:space="preserve"><value>Englische Woche: zwischen den Spielen nur leicht trainieren.</value></data>
+  <data name="Week_Free" xml:space="preserve"><value>Trainingsfrei nach der Regeneration – die Woche ist lang genug.</value></data>
+  <data name="Week_RegenRhythm" xml:space="preserve"><value>Nach {0} Belastungstagen am Stück erholen.</value></data>
+  <data name="Week_Load" xml:space="preserve"><value>Belastung mit Intensität {0} (Startelf {1:0} % frisch).</value></data>
+  <data name="Unit_Recovery" xml:space="preserve"><value>beschleunigt die Erholung, nur einmal pro Tag möglich</value></data>
+  <data name="Unit_RecoveryEleven" xml:space="preserve"><value>Erste 11 erholt sich vom Spiel</value></data>
+  <data name="Unit_ReservesGoals" xml:space="preserve"><value>Reservisten arbeiten an ihren Trainingszielen</value></data>
+  <data name="Unit_Light" xml:space="preserve"><value>kaum Belastung</value></data>
+  <data name="Unit_Video" xml:space="preserve"><value>keine körperliche Belastung</value></data>
+  <data name="Unit_ReservesCondition" xml:space="preserve"><value>nur Reservisten: {0} ohne Spielpraxis unter 85 % Kondition</value></data>
+  <data name="Unit_TacticLow" xml:space="preserve"><value>Trainingsstand {0} % – unter 70 % kaum nutzbar</value></data>
+  <data name="Unit_TacticKeep" xml:space="preserve"><value>Trainingsstand {0} % halten – Taktiken werden ohne Training verlernt</value></data>
+  <data name="Unit_Skill" xml:space="preserve"><value>Schwäche der Startelf: {0}</value></data>
+  <data name="Unit_Prep" xml:space="preserve"><value>Vorbereitung auf den nächsten Gegner (zählt im Spiel unter „Vorbereitung auf Gegner“)</value></data>
+  <data name="Hint_PrepMissing" xml:space="preserve"><value>Vorbereitung auf das Spiel am {0:ddd dd.MM.}: kein Platz mehr für {1}.</value></data>
+  <data name="Unit_Goals" xml:space="preserve"><value>Trainingsziele der Spieler</value></data>
+  <data name="Group_Rebuild" xml:space="preserve"><value>Zurück aus einer Verletzung oder kurz davor – behutsam heranführen.</value></data>
+  <data name="Group_Regen" xml:space="preserve"><value>Unter {0} % Frische – erholen sich in dieser Trainingswoche, die anderen trainieren normal.</value></data>
+  <data name="Group_Condition" xml:space="preserve"><value>Ohne Spielpraxis und unter {0} % Kondition – extra Konditionseinheiten.</value></data>
+  <data name="Group_Skills" xml:space="preserve"><value>Trainingsziel ab {0} % – intensiv weiterarbeiten.</value></data>
+  <data name="Hint_EnglishWeek" xml:space="preserve"><value>Englische Woche: {0:ddd dd.MM.} und {1:ddd dd.MM.} – dazwischen keine Belastung, Rotation prüfen.</value></data>
+  <data name="Hint_NoMatch" xml:space="preserve"><value>Kein Spiel in Sicht: Grundlagen legen (Kondition, Taktik, Fähigkeiten).</value></data>
+  <data name="Hint_PhilosophyTraining" xml:space="preserve"><value>Spielphilosophie „{0}“ steht bei {1} % – Taktikeinheiten zahlen darauf ein.</value></data>
+  <data name="Hint_Boost" xml:space="preserve"><value>Wochenstart: {0} boosten ({1}, {2} %).</value></data>
+  <data name="Hint_Intensity" xml:space="preserve"><value>Intensität 1/2/3 = 80/100/120 % der Wirkung und der Belastung. Welche Fähigkeiten eine Einheit genau trainiert, zeigt der Tooltip im Spiel.</value></data>
+  <data name="Ui_WeekPlan" xml:space="preserve"><value>Trainingswoche</value></data>
+  <data name="Ui_WeekGroups" xml:space="preserve"><value>Trainingsgruppen</value></data>
+  <data name="Ui_WeekNoGroups" xml:space="preserve"><value>Diese Woche braucht niemand eine eigene Gruppe.</value></data>
+  <data name="Ui_WeekDay" xml:space="preserve"><value>{0:ddd dd.MM.} · {1}</value></data>
+  <data name="Ui_WeekDate" xml:space="preserve"><value>{0:ddd dd.MM.}</value></data>
+  <data name="Ui_WeekTitle" xml:space="preserve"><value>{0:dd.MM.yyyy} – {1:dd.MM.yyyy}</value></data>
+  <data name="Ui_WeekMatchday" xml:space="preserve"><value>{0}. Spieltag</value></data>
+  <data name="Ui_WeekHome" xml:space="preserve"><value>Heimspiel</value></data>
+  <data name="Ui_WeekAway" xml:space="preserve"><value>Auswärts</value></data>
+  <data name="Ui_WeekGroupTitle" xml:space="preserve"><value>Trainingsgruppe {0}</value></data>
+  <data name="Ui_WeekGroupWeek" xml:space="preserve"><value>Trainingswoche</value></data>
+  <data name="Ui_ColNps" xml:space="preserve"><value>NPs</value></data>
+  <data name="Ui_ColAge" xml:space="preserve"><value>Alt.</value></data>
+  <data name="Ui_ColCond" xml:space="preserve"><value>Kond.</value></data>
+  <data name="Ui_ColFresh" xml:space="preserve"><value>Fri.</value></data>
+  <data name="Ui_WeekIntensity" xml:space="preserve"><value> · Intensität {0}</value></data>
+  <data name="Ui_WeekReserves" xml:space="preserve"><value> (Reservisten)</value></data>
 </root>

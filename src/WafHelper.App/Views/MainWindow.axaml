@@ -520,48 +520,201 @@
         </TabItem>
 
         <TabItem Header="{l:Tr Ui_TabTraining}">
-          <Grid ColumnDefinitions="*,12,*" Margin="0,8,0,0">
-            <Border Classes="card">
-              <ScrollViewer>
-                <StackPanel Margin="6">
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_TeamFocus}" />
-                  <ItemsControl ItemsSource="{Binding TeamTraining}" ItemTemplate="{StaticResource TrainingTemplate}" />
-                  <StackPanel IsVisible="{Binding HasGoalsInGame}">
-                    <TextBlock Classes="h2" Text="{l:Tr Ui_GoalsInGame}" />
-                    <TextBlock Classes="muted" Text="{l:Tr Ui_GoalsInGameHint}" TextWrapping="Wrap" FontSize="12" />
-                    <ItemsControl ItemsSource="{Binding GoalsInGame}">
+          <!-- top: week plan (wide) + training groups; bottom: team focus + players' training goals -->
+          <Grid RowDefinitions="*,12,*" Margin="0,8,0,0">
+            <Grid ColumnDefinitions="3*,12,*">
+              <!-- week plan like the game's "Trainingsplanung": Monday–Sunday, two slots per day -->
+              <Border Classes="card">
+                <Grid RowDefinitions="Auto,*,Auto" Margin="6">
+                  <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,6">
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_WeekPlan}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Content="◀" Command="{Binding PreviousWeekCommand}" IsEnabled="{Binding CanShowPreviousWeek}" Padding="10,2" />
+                    <TextBlock Grid.Column="2" Text="{Binding WeekTitle}" VerticalAlignment="Center" Margin="10,0" FontWeight="SemiBold" />
+                    <Button Grid.Column="3" Content="▶" Command="{Binding NextWeekCommand}" IsEnabled="{Binding CanShowNextWeek}" Padding="10,2" />
+                  </Grid>
+                  <ItemsControl Grid.Row="1" ItemsSource="{Binding WeekColumns}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><UniformGrid Columns="7" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:WeekDayViewModel">
+                        <Border Margin="2" Background="#16263A" CornerRadius="3" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding Reason}">
+                          <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="{Binding HeaderBrush}" Padding="4,3" CornerRadius="3,3,0,0">
+                              <StackPanel>
+                                <TextBlock Text="{Binding Header}" HorizontalAlignment="Center" FontWeight="SemiBold" Foreground="White" />
+                                <TextBlock Text="{Binding DateText}" HorizontalAlignment="Center" FontSize="11" Foreground="#DDE3EA" />
+                              </StackPanel>
+                            </Border>
+                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding Reason}" IsVisible="{Binding IsTraining}" Classes="muted"
+                                       FontSize="11" TextWrapping="Wrap" Margin="6,4" TextAlignment="Center" />
+                            <Grid>
+                              <!-- match: matchday, opponent, home/away -->
+                              <StackPanel IsVisible="{Binding IsMatch}" VerticalAlignment="Center" Spacing="8" Margin="6">
+                                <TextBlock Text="{Binding MatchTitle}" HorizontalAlignment="Center" FontSize="14" />
+                                <TextBlock Text="{Binding Opponent}" HorizontalAlignment="Center" FontSize="18" FontWeight="Bold"
+                                           TextWrapping="Wrap" TextAlignment="Center" />
+                                <TextBlock Text="{Binding Venue}" HorizontalAlignment="Center" Classes="muted" />
+                              </StackPanel>
+                              <!-- training: two slots -->
+                              <ItemsControl IsVisible="{Binding IsTraining}" ItemsSource="{Binding Slots}">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate><UniformGrid Rows="2" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:WeekSlotViewModel">
+                                    <Border Margin="4" Padding="6" Background="#22344D" CornerRadius="3" ToolTip.Tip="{Binding Reason}">
+                                      <Grid>
+                                        <TextBlock Text="+" IsVisible="{Binding IsEmpty}" FontSize="34" Foreground="#4A5A70"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <DockPanel IsVisible="{Binding !IsEmpty}">
+                                          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                            <TextBlock Text="{Binding Group}" FontSize="11" VerticalAlignment="Bottom" Classes="muted" />
+                                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Bars}" VerticalAlignment="Bottom">
+                                              <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+                                              </ItemsControl.ItemsPanel>
+                                              <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:WeekBarViewModel">
+                                                  <Border Width="6" Height="{Binding Height}" Background="{Binding Brush}" VerticalAlignment="Bottom" />
+                                                </DataTemplate>
+                                              </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                          </Grid>
+                                          <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding Dots}" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                              <DataTemplate x:DataType="vm:WeekDotViewModel">
+                                                <Ellipse Width="10" Height="10" Fill="{Binding Brush}" />
+                                              </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                          </ItemsControl>
+                                          <StackPanel Spacing="3" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Subtitle}" IsVisible="{Binding HasSubtitle}" TextAlignment="Center"
+                                                       TextWrapping="Wrap" Foreground="#F0A030" />
+                                            <TextBlock Text="{Binding Reason}" FontSize="11" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" />
+                                          </StackPanel>
+                                        </DockPanel>
+                                      </Grid>
+                                    </Border>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </Grid>
+                          </DockPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <ItemsControl Grid.Row="2" ItemsSource="{Binding WeekHints}" Margin="0,6,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" Classes="muted" FontSize="12" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Grid>
+              </Border>
+              <!-- training groups like the game's group list -->
+              <Border Grid.Column="2" Classes="card">
+                <ScrollViewer>
+                  <StackPanel Margin="6">
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_WeekGroups}" />
+                    <TextBlock Classes="muted" Text="{l:Tr Ui_WeekNoGroups}" IsVisible="{Binding !HasWeekGroups}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding WeekGroups}">
                       <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:TrainingLineViewModel">
-                          <Button Classes="flat" Command="{Binding Select}" HorizontalAlignment="Stretch"
-                                  HorizontalContentAlignment="Stretch" Padding="0" Margin="0,1">
-                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TrainingTemplate}" />
-                          </Button>
+                        <DataTemplate x:DataType="vm:WeekGroupViewModel">
+                          <StackPanel Margin="0,4,0,12">
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{Binding Title}" FontSize="16" />
+                              <TextBlock Grid.Column="1" VerticalAlignment="Center">
+                                <Run Text="{l:Tr Ui_WeekGroupWeek}" Foreground="#8B949E" />
+                                <Run Text=" " />
+                                <Run Text="{Binding WeekType}" FontWeight="SemiBold" />
+                              </TextBlock>
+                            </Grid>
+                            <Border Height="1" Background="#3A4048" Margin="0,3" />
+                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,2,0,6" />
+                            <Grid ColumnDefinitions="36,84,*,36,28,34,42,34" Margin="0,0,0,2">
+                              <TextBlock Text="{l:Tr Ui_ColPos}" Classes="muted" />
+                              <TextBlock Grid.Column="1" Text="{l:Tr Ui_ColNps}" Classes="muted" />
+                              <TextBlock Grid.Column="2" Text="{l:Tr Ui_ColName}" Classes="muted" />
+                              <TextBlock Grid.Column="3" Text="{l:Tr Ui_ColStrength}" Classes="muted" />
+                              <TextBlock Grid.Column="4" Text="{l:Tr Ui_ColForm}" Classes="muted" />
+                              <TextBlock Grid.Column="5" Text="{l:Tr Ui_ColAge}" Classes="muted" />
+                              <TextBlock Grid.Column="6" Text="{l:Tr Ui_ColCond}" Classes="muted" />
+                              <TextBlock Grid.Column="7" Text="{l:Tr Ui_ColFresh}" Classes="muted" />
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding Rows}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:WeekGroupRowViewModel">
+                                  <Grid ColumnDefinitions="36,84,*,36,28,34,42,34" Margin="0,1">
+                                    <TextBlock Text="{Binding Position}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Secondary}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Strength}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Form}" />
+                                    <TextBlock Grid.Column="5" Text="{Binding Age}" />
+                                    <TextBlock Grid.Column="6" Text="{Binding Condition}" />
+                                    <TextBlock Grid.Column="7" Text="{Binding Freshness}" />
+                                  </Grid>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                   </StackPanel>
-                </StackPanel>
-              </ScrollViewer>
-            </Border>
-            <Border Grid.Column="2" Classes="card">
-              <ScrollViewer>
-                <StackPanel Margin="6">
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_TrainingGoals}" />
-                  <TextBlock Classes="muted" Text="{l:Tr Ui_SelectPlayerTraining}" IsVisible="{Binding !HasSelectedPlayer}" TextWrapping="Wrap" />
-                  <StackPanel IsVisible="{Binding HasSelectedPlayer}">
-                    <TextBlock Text="{Binding SelectedPlayer.Header}" FontWeight="SemiBold" />
-                    <ItemsControl ItemsSource="{Binding SelectedPlayer.Training}" ItemTemplate="{StaticResource TrainingTemplate}" />
-                    <ItemsControl ItemsSource="{Binding SelectedPlayer.Hints}" Margin="0,8,0,0">
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="x:String">
-                          <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
-                        </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                </ScrollViewer>
+              </Border>
+            </Grid>
+            <Grid Grid.Row="2" ColumnDefinitions="*,12,*">
+              <Border Classes="card">
+                <ScrollViewer>
+                  <StackPanel Margin="6">
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_TeamFocus}" />
+                    <ItemsControl ItemsSource="{Binding TeamTraining}" ItemTemplate="{StaticResource TrainingTemplate}" />
                   </StackPanel>
-                </StackPanel>
-              </ScrollViewer>
-            </Border>
+                </ScrollViewer>
+              </Border>
+              <Border Grid.Column="2" Classes="card">
+                <ScrollViewer>
+                  <StackPanel Margin="6">
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_TrainingGoals}" />
+                    <TextBlock Classes="muted" Text="{l:Tr Ui_SelectPlayerTraining}" IsVisible="{Binding !HasSelectedPlayer}" TextWrapping="Wrap" />
+                    <StackPanel IsVisible="{Binding HasSelectedPlayer}">
+                      <TextBlock Text="{Binding SelectedPlayer.Header}" FontWeight="SemiBold" />
+                      <ItemsControl ItemsSource="{Binding SelectedPlayer.Training}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                      <ItemsControl ItemsSource="{Binding SelectedPlayer.Hints}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                    <StackPanel IsVisible="{Binding HasGoalsInGame}" Margin="0,8,0,0">
+                      <TextBlock Classes="h2" Text="{l:Tr Ui_GoalsInGame}" />
+                      <TextBlock Classes="muted" Text="{l:Tr Ui_GoalsInGameHint}" TextWrapping="Wrap" FontSize="12" />
+                      <ItemsControl ItemsSource="{Binding GoalsInGame}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:TrainingLineViewModel">
+                            <Button Classes="flat" Command="{Binding Select}" HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch" Padding="0" Margin="0,1">
+                              <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TrainingTemplate}" />
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </StackPanel>
+                </ScrollViewer>
+              </Border>
+            </Grid>
           </Grid>
         </TabItem>
 

@@ -17,6 +17,7 @@ following the rules from *"WAF2024 – Der ultimative Guide"*. UI in German and 
 - Task suggestions (captain, defensive leader, penalties, free kicks and corners left/right, throw-ins, emergency keeper) from skills, foot and character.
 - Tactics: style profile of the eleven, pressing / effort / wing-play advice, player-type balance.
 - Training: team focus and per-player goals (weaknesses first, learning speed and age from the guide).
+- Week plan until the next match: the game's day types (Regeneration, Free, Strain, Tapering, Match), intensity by freshness, units named as in the game (weakly trained tactics first, then the eleven's weaknesses), training groups and the player to boost.
 - Game wording (positions, skills, traits, types) is read from the game's own translation files, so terms match the game exactly.
 
 ## Projects

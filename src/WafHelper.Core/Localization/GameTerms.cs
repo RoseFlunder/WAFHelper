@@ -35,7 +35,8 @@ public static partial class GameTerms
             if (key.StartsWith("ID_POS_KURZ_") || key.StartsWith("ID_ATTRIBUT_") || key.StartsWith("ID_GLOSSAR_WORT_") ||
                 (key.StartsWith("ID_SPIELPHILOSOPHIE_") && key.Length == "ID_SPIELPHILOSOPHIE_0".Length) ||
                 IsNumbered(key, "ID_LAND_") || IsNumbered(key, "ID_SPRACHEN_") || IsNumbered(key, "ID_TALENT_") ||
-                IsNumbered(key, "ID_VERLETZUNGSANFAELLIGKEIT_"))
+                IsNumbered(key, "ID_VERLETZUNGSANFAELLIGKEIT_") || key.StartsWith("ID_TRE_") ||
+                key.StartsWith("ID_TRAINING_DAY_TITLE_") || key.StartsWith("ID_TRAININGSGRUPPE_") || key.StartsWith("ID_TRAININGGRUPPE"))
                 _texts[key] = StripGenderMarkup(line[(space + 1)..].Trim());
         }
         LoadedFromGame = _texts.Count > 0;
@@ -111,6 +112,40 @@ public static partial class GameTerms
         : "?";
 
     /// <summary>Country name (<c>ID_LAND_n</c>, same IDs as the player's nationality).</summary>
+    /// <summary>A training unit of the game's training screen (<c>ID_TRE_…</c>).</summary>
+    public static string TrainingUnit(Coach.TrainingUnit u)
+    {
+        var (key, de, en) = Coach.WeeklyPlanAdvisor.UnitKey(u);
+        return Get("ID_TRE_" + key, de, en);
+    }
+
+    /// <summary>Day type of the game's season planning (<c>ID_TRAINING_DAY_TITLE_1…5</c>).</summary>
+    public static string DayKind(Coach.DayKind k) => k switch
+    {
+        Coach.DayKind.Regeneration => Get("ID_TRAINING_DAY_TITLE_1", "Regeneration", "Regeneration"),
+        Coach.DayKind.Free => Get("ID_TRAINING_DAY_TITLE_2", "Frei", "Free"),
+        Coach.DayKind.Load => Get("ID_TRAINING_DAY_TITLE_3", "Belastung", "Strain"),
+        Coach.DayKind.Tapering => Get("ID_TRAINING_DAY_TITLE_4", "Tapering", "Tapering"),
+        _ => Get("ID_TRAINING_DAY_TITLE_5", "Spiel", "Match"),
+    };
+
+    /// <summary>Who takes part in a unit (game: "Alle" / "Reservisten", <c>ID_TRAININGGRUPPE0/2</c>).</summary>
+    public static string TrainingParticipants(Coach.Participants who) => who switch
+    {
+        Coach.Participants.FirstEleven => Get("ID_TRAININGGRUPPE1", "Erste 11", "First 11"),
+        Coach.Participants.Reserves => Get("ID_TRAININGGRUPPE2", "Reservisten", "Reserves"),
+        _ => Get("ID_TRAININGGRUPPE0", "Alle", "All"),
+    };
+
+    /// <summary>Training group of the game's training screen (<c>ID_TRAININGSGRUPPE_…</c>).</summary>
+    public static string TrainingGroup(Coach.GroupKind g) => g switch
+    {
+        Coach.GroupKind.Rebuild => Get("ID_TRAININGSGRUPPE_AUFBAU", "Aufbau", "Rehabilitation"),
+        Coach.GroupKind.Condition => Get("ID_TRAININGSGRUPPE_KONDITION", "Kondition", "Stamina"),
+        Coach.GroupKind.Regeneration => Get("ID_TRAININGSGRUPPE_REGENERATION", "Regeneration", "Regeneration"),
+        _ => Get("ID_TRAININGSGRUPPE_FAEHIGKEITEN", "Fähigkeiten", "Skills"),
+    };
+
     public static string Country(int id) => Get($"ID_LAND_{id}", $"#{id}", $"#{id}");
 
     /// <summary>Language name (<c>ID_SPRACHEN_n</c>: 1 Deutsch, 2 Englisch, 4 Französisch …).</summary>

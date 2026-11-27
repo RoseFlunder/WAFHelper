@@ -22,6 +22,22 @@ public partial class MainViewModel
     public ObservableCollection<TrainingLineViewModel> GoalsInGame { get; } = [];
     [ObservableProperty] public partial bool HasGoalsInGame { get; set; }
 
+    /// <summary>Week plan like the game's training screen: seven day columns (Monday–Sunday), this week and the next.</summary>
+    public ObservableCollection<WeekDayViewModel> WeekColumns { get; } = [];
+    public ObservableCollection<WeekGroupViewModel> WeekGroups { get; } = [];
+    public ObservableCollection<string> WeekHints { get; } = [];
+    [ObservableProperty] public partial bool HasWeekGroups { get; set; }
+    [ObservableProperty] public partial string WeekTitle { get; set; } = "";
+    [ObservableProperty] public partial bool CanShowPreviousWeek { get; set; }
+    [ObservableProperty] public partial bool CanShowNextWeek { get; set; }
+
+    private WeekPlan? _weekPlan;
+    private DateOnly _weekToday;
+    private int _weekPage;
+
+    [RelayCommand] private void PreviousWeek() { if (_weekPage > 0) { _weekPage--; ShowWeek(); } }
+    [RelayCommand] private void NextWeek() { if (_weekPage < 1) { _weekPage++; ShowWeek(); } }
+
     /// <summary>Team training focus and the game's training goals against our recommendation.</summary>
     private void UpdateTraining(LineupProposal proposal)
     {
@@ -43,5 +59,73 @@ public partial class MainViewModel
                 new RelayCommand(() => SelectPlayer(player, switchTab: false))));
         }
         HasGoalsInGame = GoalsInGame.Count > 0;
+
+        UpdateWeekPlan(proposal, today, goals);
+    }
+
+    private void UpdateWeekPlan(LineupProposal proposal, DateOnly today, IReadOnlyDictionary<uint, CurrentTrainingGoal> goals)
+    {
+        WeekColumns.Clear(); WeekGroups.Clear(); WeekHints.Clear();
+        if (_save is null) { HasWeekGroups = false; _weekPlan = null; return; }
+        var analysis = Analyze(proposal);
+        var input = new WeekInput(today,
+            _save.Fixtures.Where(f => f.Date >= today).Select(f => f.Date).ToList(),
+            CurrentSquad,
+            proposal.StartingEleven.Select(a => a.Player.Id).ToHashSet(),
+            analysis?.OwnTactics ?? _save.TeamSheets.GetValueOrDefault(_save.OwnTeam)?.Tactics,
+            TacticAdvisor.Advise(proposal, analysis).GamePhilosophy,
+            TrainingAdvisor.TeamFocus(proposal),
+            goals);
+        var plan = WeeklyPlanAdvisor.Plan(input);
+        if (_weekPlan is null || _weekToday != today) _weekPage = 0;
+        _weekPlan = plan;
+        _weekToday = today;
+        ShowWeek();
+
+        var number = 2; // the game's group 1 is everybody else
+        foreach (var g in plan.Groups)
+            WeekGroups.Add(new WeekGroupViewModel(Loc.F("Ui_WeekGroupTitle", number++), GameTerms.TrainingGroup(g.Kind), g.Reason,
+                g.Players.Select(p => new WeekGroupRowViewModel(p.MainPosition.Text(), p.SecondaryPositions.Positions(), p.ShortName,
+                    _evaluator.EstimatedStrength(p).ToString("0.0"), p.Form, p.Age(today)?.ToString() ?? "", p.Condition, p.Freshness)).ToList()));
+        HasWeekGroups = WeekGroups.Count > 0;
+        foreach (var h in plan.Hints) WeekHints.Add(h);
+    }
+
+    /// <summary>Seven columns Monday–Sunday of the shown game week; days before today are greyed out.</summary>
+    private void ShowWeek()
+    {
+        WeekColumns.Clear();
+        if (_weekPlan is null || _save is null) return;
+        var monday = WeeklyPlanAdvisor.WeekStart(_weekToday).AddDays(7 * _weekPage);
+        WeekTitle = Loc.F("Ui_WeekTitle", monday, monday.AddDays(6));
+        CanShowPreviousWeek = _weekPage > 0;
+        CanShowNextWeek = _weekPage < 1;
+        var byDate = _weekPlan.Days.ToDictionary(d => d.Date);
+        for (var d = monday; d < monday.AddDays(7); d = d.AddDays(1))
+        {
+            var date = Loc.F("Ui_WeekDate", d);
+            if (!byDate.TryGetValue(d, out var day))
+            {
+                WeekColumns.Add(new WeekDayViewModel { Header = "–", HeaderBrush = Palette.Brush("#30363D"), DateText = date, IsPast = true });
+                continue;
+            }
+            var fixture = _save.Fixtures.FirstOrDefault(f => f.Date == d && f.Involves(_save.OwnTeam));
+            var nextFixture = _save.Fixtures.FirstOrDefault(f => f.Date > d && f.Involves(_save.OwnTeam));
+            var opponent = nextFixture is null ? "" : _save.Clubs.TeamName(nextFixture.Opponent(_save.OwnTeam));
+            var slots = day.Units.Select(u => WeekSlotViewModel.For(u, day.Intensity, opponent)).ToList();
+            while (slots.Count < WeeklyPlanAdvisor.SlotsPerDay) slots.Add(WeekSlotViewModel.Empty);
+            WeekColumns.Add(new WeekDayViewModel
+            {
+                Header = GameTerms.DayKind(day.Kind),
+                HeaderBrush = WeekDayViewModel.KindBrush(day.Kind),
+                DateText = date,
+                Reason = day.Reason,
+                IsMatch = day.Kind == DayKind.Match,
+                MatchTitle = fixture is null ? "" : Loc.F("Ui_WeekMatchday", fixture.Matchday),
+                Opponent = fixture is null ? "" : _save.Clubs.TeamName(fixture.Opponent(_save.OwnTeam)),
+                Venue = fixture is null ? "" : Loc.T(fixture.IsHome(_save.OwnTeam) ? "Ui_WeekHome" : "Ui_WeekAway"),
+                Slots = day.Kind == DayKind.Match ? [] : slots,
+            });
+        }
     }
 }

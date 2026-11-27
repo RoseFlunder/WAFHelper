@@ -522,4 +522,7 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Lang_Also" xml:space="preserve"><value> (also {0})</value></data>
   <data name="Lang_Learning" xml:space="preserve"><value> · learning {0} ({1} %)</value></data>
   <data name="Lang_LearningLocal" xml:space="preserve"><value> · learning {0} ({1} %) – the problem fades over time</value></data>
+  <data name="Ui_PageMatchday" xml:space="preserve"><value>Matchday</value></data>
+  <data name="Ui_PageSquad" xml:space="preserve"><value>Squad &amp; contracts</value></data>
+  <data name="Ui_SelectPlayerTraining" xml:space="preserve"><value>Click a player on the „Matchday“ page to see his training goals.</value></data>
 </root>

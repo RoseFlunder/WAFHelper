@@ -52,6 +52,10 @@
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
     </Style>
+    <Style Selector="TabControl.pages > TabItem">
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
     <Style Selector="Button.flat">
       <Setter Property="Padding" Value="6,1" />
       <Setter Property="Background" Value="Transparent" />
@@ -146,405 +150,411 @@
       <TextBlock Grid.Column="1" Text="{Binding Status}" Classes="muted" VerticalAlignment="Center" />
     </Grid>
 
-    <Grid ColumnDefinitions="450,12,*,12,400">
+    <TabControl Classes="pages" SelectedIndex="{Binding SelectedPage}">
+        <TabItem Header="{l:Tr Ui_PageMatchday}">
+          <Grid ColumnDefinitions="450,12,*,12,400">
 
-      <!-- ===================================================== squad -->
-      <Border Classes="card">
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Top">
-            <TextBlock Classes="h2" Margin="0,0,0,2" Text="{l:Tr Ui_Squad}" />
-            <TextBlock Classes="muted" Text="{l:Tr Ui_SquadHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-            <Grid ColumnDefinitions="26,40,36,*,58,26,50,30,30" Margin="12,0,12,4" Opacity="0.75">
-              <TextBlock Grid.Column="2" Text="{l:Tr Ui_ColPos}" FontSize="12" />
-              <TextBlock Grid.Column="3" Text="{l:Tr Ui_ColName}" FontSize="12" />
-              <TextBlock Grid.Column="4" Text="{l:Tr Ui_ColLevel}" FontSize="12" />
-              <TextBlock Grid.Column="5" Text="{l:Tr Ui_ColForm}" FontSize="12" />
-              <TextBlock Grid.Column="6" Text="{l:Tr Ui_ColFit}" FontSize="12" />
-              <TextBlock Grid.Column="7" Text="{l:Tr Ui_ColSat}" FontSize="12" />
-              <TextBlock Grid.Column="8" Text="{l:Tr Ui_ColType}" FontSize="12" />
-            </Grid>
-          </StackPanel>
-          <ListBox ItemsSource="{Binding Squad}" SelectedItem="{Binding SelectedRow}" Background="Transparent">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:PlayerRowViewModel">
-                <Grid ColumnDefinitions="26,40,36,*,58,26,50,30,30" ToolTip.Tip="{Binding Tooltip}" Background="Transparent">
-                  <CheckBox IsChecked="{Binding IsAvailable}" IsEnabled="{Binding CanToggle}" MinWidth="0" Padding="0" VerticalAlignment="Center" />
-                  <Border Grid.Column="1" Background="{Binding RoleBrush}" CornerRadius="4" Padding="3,1" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Role}" FontSize="11" FontWeight="SemiBold" />
-                  </Border>
-                  <TextBlock Grid.Column="2" Text="{Binding Position}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                  <StackPanel Grid.Column="3" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                      <Border Background="#E5484D" CornerRadius="4" Padding="4,0" IsVisible="{Binding IsInjured}">
-                        <TextBlock Text="{Binding InjuryBadge}" FontSize="10" FontWeight="SemiBold" Foreground="White" />
-                      </Border>
-                      <TextBlock Text="{Binding SecondaryPositions}" FontSize="11" Opacity="0.6" />
-                    </StackPanel>
-                  </StackPanel>
-                  <StackPanel Grid.Column="4" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Stars}" Foreground="{Binding StarBrush}" FontSize="11" />
-                    <TextBlock Text="{Binding StrengthText}" FontSize="11" Opacity="0.75" />
-                  </StackPanel>
-                  <TextBlock Grid.Column="5" Text="{Binding Form}" Foreground="{Binding FormBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                  <StackPanel Grid.Column="6" VerticalAlignment="Center" Spacing="2">
-                    <TextBlock Text="{Binding Fitness}" FontSize="12" />
-                    <ProgressBar Classes="bar" Height="4" MinHeight="4" MinWidth="0" Width="40" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" HorizontalAlignment="Left" />
-                  </StackPanel>
-                  <TextBlock Grid.Column="7" Text="{Binding SatisfactionGlyph}" FontSize="15" VerticalAlignment="Center"
-                             ToolTip.Tip="{Binding SatisfactionTip}" />
-                  <TextBlock Grid.Column="8" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="16" VerticalAlignment="Center"
-                             ToolTip.Tip="{Binding TypeName}" />
-                </Grid>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </DockPanel>
-      </Border>
-
-      <!-- ===================================================== pitches: recommendation | current (in game) -->
-      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
-        <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
-          <TextBlock Classes="h2" Margin="0,0,12,0" VerticalAlignment="Center" Text="{l:Tr Ui_Formation}" />
-          <ComboBox Grid.Column="1" ItemsSource="{Binding Formations}" SelectedItem="{Binding SelectedFormation}" MinWidth="260">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:FormationOptionViewModel">
-                <TextBlock Text="{Binding Display}" />
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-        </Grid>
-
-        <ItemsControl Grid.Row="1" ItemsSource="{Binding Pitches}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <UniformGrid Rows="1" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:PitchViewModel">
-              <Border Classes="card" Margin="0,0,8,0" Padding="8" BorderBrush="{Binding Accent}" BorderThickness="0,3,0,0">
-                <Grid RowDefinitions="Auto,*,Auto">
-                  <StackPanel Margin="2,0,0,6">
-                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{Binding Accent}" />
-                    <TextBlock Text="{Binding Subtitle}" Classes="muted" />
-                  </StackPanel>
-
-                  <Viewbox Grid.Row="1" Stretch="Uniform" VerticalAlignment="Top">
-                    <Grid Width="430" Height="620">
-                      <c:PitchBackground />
-                      <ItemsControl ItemsSource="{Binding Slots}">
-                        <ItemsControl.ItemsPanel>
-                          <ItemsPanelTemplate>
-                            <c:PitchPanel />
-                          </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                          <DataTemplate x:DataType="vm:PitchSlotViewModel">
-                            <Button Classes="chip" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tooltip}">
-                              <Border CornerRadius="12" BorderBrush="{Binding DiffBrush}" BorderThickness="3">
-                                <Border Width="98" CornerRadius="9" Background="#E6101820" BorderBrush="{Binding TypeBrush}" BorderThickness="0,0,0,4" Padding="6,4">
-                                  <StackPanel Spacing="1">
-                                    <Grid ColumnDefinitions="*,Auto,Auto">
-                                      <TextBlock Text="{Binding Position}" Foreground="{Binding PositionBrush}" FontWeight="Bold" FontSize="14" />
-                                      <TextBlock Grid.Column="1" Text="{Binding DiffMark}" Foreground="{Binding DiffBrush}" FontWeight="Bold" FontSize="14" Margin="0,0,4,0" />
-                                      <TextBlock Grid.Column="2" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="14" />
-                                    </Grid>
-                                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="White" />
-                                    <Grid ColumnDefinitions="Auto,Auto,*">
-                                      <!-- strength as in the game, match-day value (form, fitness, satisfaction) small next to it -->
-                                      <TextBlock Text="{Binding Value}" FontSize="14" Foreground="White" Margin="0,0,4,0" />
-                                      <TextBlock Grid.Column="1" Text="{Binding MatchDayValue}" FontSize="10" Foreground="White" Opacity="0.65"
-                                                 VerticalAlignment="Bottom" Margin="0,0,6,1" />
-                                      <ProgressBar Grid.Column="2" Classes="bar" Height="5" MinHeight="5" MinWidth="0" VerticalAlignment="Center" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" />
-                                    </Grid>
-                                  </StackPanel>
-                                </Border>
-                              </Border>
-                            </Button>
-                          </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                      </ItemsControl>
-                    </Grid>
-                  </Viewbox>
-
-                  <StackPanel Grid.Row="2" Margin="0,8,0,0">
-                    <TextBlock Text="{l:Tr Ui_Bench}" FontWeight="SemiBold" Margin="2,0,0,4" />
-                    <ItemsControl ItemsSource="{Binding Bench}">
-                      <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                          <WrapPanel />
-                        </ItemsPanelTemplate>
-                      </ItemsControl.ItemsPanel>
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:BenchItemViewModel">
-                          <Button Classes="chip" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tooltip}" Margin="0,0,4,4">
-                            <Border Width="104" CornerRadius="7" Background="#26FFFFFF" BorderBrush="{Binding TypeBrush}" BorderThickness="0,0,0,3" Padding="6,3">
-                              <StackPanel>
-                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                  <TextBlock Text="{Binding Slot}" FontSize="10" Opacity="0.7" Margin="0,0,4,0" />
-                                  <TextBlock Grid.Column="1" Text="{Binding Position}" FontSize="10" FontWeight="Bold" />
-                                  <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="10" />
-                                </Grid>
-                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                              </StackPanel>
+            <!-- ===================================================== squad -->
+            <Border Classes="card">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                  <TextBlock Classes="h2" Margin="0,0,0,2" Text="{l:Tr Ui_Squad}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Ui_SquadHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                  <Grid ColumnDefinitions="26,40,36,*,58,26,50,30,30" Margin="12,0,12,4" Opacity="0.75">
+                    <TextBlock Grid.Column="2" Text="{l:Tr Ui_ColPos}" FontSize="12" />
+                    <TextBlock Grid.Column="3" Text="{l:Tr Ui_ColName}" FontSize="12" />
+                    <TextBlock Grid.Column="4" Text="{l:Tr Ui_ColLevel}" FontSize="12" />
+                    <TextBlock Grid.Column="5" Text="{l:Tr Ui_ColForm}" FontSize="12" />
+                    <TextBlock Grid.Column="6" Text="{l:Tr Ui_ColFit}" FontSize="12" />
+                    <TextBlock Grid.Column="7" Text="{l:Tr Ui_ColSat}" FontSize="12" />
+                    <TextBlock Grid.Column="8" Text="{l:Tr Ui_ColType}" FontSize="12" />
+                  </Grid>
+                </StackPanel>
+                <ListBox ItemsSource="{Binding Squad}" SelectedItem="{Binding SelectedRow}" Background="Transparent">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlayerRowViewModel">
+                      <Grid ColumnDefinitions="26,40,36,*,58,26,50,30,30" ToolTip.Tip="{Binding Tooltip}" Background="Transparent">
+                        <CheckBox IsChecked="{Binding IsAvailable}" IsEnabled="{Binding CanToggle}" MinWidth="0" Padding="0" VerticalAlignment="Center" />
+                        <Border Grid.Column="1" Background="{Binding RoleBrush}" CornerRadius="4" Padding="3,1" HorizontalAlignment="Left" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Role}" FontSize="11" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock Grid.Column="2" Text="{Binding Position}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Border Background="#E5484D" CornerRadius="4" Padding="4,0" IsVisible="{Binding IsInjured}">
+                              <TextBlock Text="{Binding InjuryBadge}" FontSize="10" FontWeight="SemiBold" Foreground="White" />
                             </Border>
-                          </Button>
+                            <TextBlock Text="{Binding SecondaryPositions}" FontSize="11" Opacity="0.6" />
+                          </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Stars}" Foreground="{Binding StarBrush}" FontSize="11" />
+                          <TextBlock Text="{Binding StrengthText}" FontSize="11" Opacity="0.75" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="5" Text="{Binding Form}" Foreground="{Binding FormBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="6" VerticalAlignment="Center" Spacing="2">
+                          <TextBlock Text="{Binding Fitness}" FontSize="12" />
+                          <ProgressBar Classes="bar" Height="4" MinHeight="4" MinWidth="0" Width="40" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" HorizontalAlignment="Left" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="7" Text="{Binding SatisfactionGlyph}" FontSize="15" VerticalAlignment="Center"
+                                   ToolTip.Tip="{Binding SatisfactionTip}" />
+                        <TextBlock Grid.Column="8" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="16" VerticalAlignment="Center"
+                                   ToolTip.Tip="{Binding TypeName}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </Border>
+
+            <!-- ===================================================== pitches: recommendation | current (in game) -->
+            <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
+              <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                <TextBlock Classes="h2" Margin="0,0,12,0" VerticalAlignment="Center" Text="{l:Tr Ui_Formation}" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Formations}" SelectedItem="{Binding SelectedFormation}" MinWidth="260">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FormationOptionViewModel">
+                      <TextBlock Text="{Binding Display}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+
+              <ItemsControl Grid.Row="1" ItemsSource="{Binding Pitches}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PitchViewModel">
+                    <Border Classes="card" Margin="0,0,8,0" Padding="8" BorderBrush="{Binding Accent}" BorderThickness="0,3,0,0">
+                      <Grid RowDefinitions="Auto,*,Auto">
+                        <StackPanel Margin="2,0,0,6">
+                          <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{Binding Accent}" />
+                          <TextBlock Text="{Binding Subtitle}" Classes="muted" />
+                        </StackPanel>
+
+                        <Viewbox Grid.Row="1" Stretch="Uniform" VerticalAlignment="Top">
+                          <Grid Width="430" Height="620">
+                            <c:PitchBackground />
+                            <ItemsControl ItemsSource="{Binding Slots}">
+                              <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                  <c:PitchPanel />
+                                </ItemsPanelTemplate>
+                              </ItemsControl.ItemsPanel>
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PitchSlotViewModel">
+                                  <Button Classes="chip" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tooltip}">
+                                    <Border CornerRadius="12" BorderBrush="{Binding DiffBrush}" BorderThickness="3">
+                                      <Border Width="98" CornerRadius="9" Background="#E6101820" BorderBrush="{Binding TypeBrush}" BorderThickness="0,0,0,4" Padding="6,4">
+                                        <StackPanel Spacing="1">
+                                          <Grid ColumnDefinitions="*,Auto,Auto">
+                                            <TextBlock Text="{Binding Position}" Foreground="{Binding PositionBrush}" FontWeight="Bold" FontSize="14" />
+                                            <TextBlock Grid.Column="1" Text="{Binding DiffMark}" Foreground="{Binding DiffBrush}" FontWeight="Bold" FontSize="14" Margin="0,0,4,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="14" />
+                                          </Grid>
+                                          <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="White" />
+                                          <Grid ColumnDefinitions="Auto,Auto,*">
+                                            <!-- strength as in the game, match-day value (form, fitness, satisfaction) small next to it -->
+                                            <TextBlock Text="{Binding Value}" FontSize="14" Foreground="White" Margin="0,0,4,0" />
+                                            <TextBlock Grid.Column="1" Text="{Binding MatchDayValue}" FontSize="10" Foreground="White" Opacity="0.65"
+                                                       VerticalAlignment="Bottom" Margin="0,0,6,1" />
+                                            <ProgressBar Grid.Column="2" Classes="bar" Height="5" MinHeight="5" MinWidth="0" VerticalAlignment="Center" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" />
+                                          </Grid>
+                                        </StackPanel>
+                                      </Border>
+                                    </Border>
+                                  </Button>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </Grid>
+                        </Viewbox>
+
+                        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                          <TextBlock Text="{l:Tr Ui_Bench}" FontWeight="SemiBold" Margin="2,0,0,4" />
+                          <ItemsControl ItemsSource="{Binding Bench}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                <WrapPanel />
+                              </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:BenchItemViewModel">
+                                <Button Classes="chip" Command="{Binding SelectCommand}" ToolTip.Tip="{Binding Tooltip}" Margin="0,0,4,4">
+                                  <Border Width="104" CornerRadius="7" Background="#26FFFFFF" BorderBrush="{Binding TypeBrush}" BorderThickness="0,0,0,3" Padding="6,3">
+                                    <StackPanel>
+                                      <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <TextBlock Text="{Binding Slot}" FontSize="10" Opacity="0.7" Margin="0,0,4,0" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Position}" FontSize="10" FontWeight="Bold" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="10" />
+                                      </Grid>
+                                      <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                  </Border>
+                                </Button>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <!-- comparison + notes -->
+              <StackPanel Grid.Row="2">
+                <Border Classes="card" Margin="0,10,8,0" Padding="10,8" IsVisible="{Binding HasCompare}">
+                  <StackPanel Spacing="2">
+                    <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Compare}" />
+                    <TextBlock Text="{Binding CompareSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding CompareIn}" Foreground="#30A46C" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding CompareOut}" Foreground="#E5484D" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <Border Classes="card" Margin="0,10,8,0" Padding="10,8" IsVisible="{Binding HasNotes}">
+                  <StackPanel>
+                    <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Notes}" />
+                    <ItemsControl ItemsSource="{Binding Notes}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                   </StackPanel>
-                </Grid>
-              </Border>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                </Border>
+              </StackPanel>
+            </Grid>
 
-        <!-- comparison + notes -->
-        <StackPanel Grid.Row="2">
-          <Border Classes="card" Margin="0,10,8,0" Padding="10,8" IsVisible="{Binding HasCompare}">
-            <StackPanel Spacing="2">
-              <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Compare}" />
-              <TextBlock Text="{Binding CompareSummary}" FontWeight="SemiBold" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding CompareIn}" Foreground="#30A46C" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding CompareOut}" Foreground="#E5484D" IsVisible="{Binding HasCompareChanges}" TextWrapping="Wrap" />
-            </StackPanel>
-          </Border>
-          <Border Classes="card" Margin="0,10,8,0" Padding="10,8" IsVisible="{Binding HasNotes}">
-            <StackPanel>
-              <TextBlock Classes="h2" Margin="0,0,0,4" Text="{l:Tr Ui_Notes}" />
-              <ItemsControl ItemsSource="{Binding Notes}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="x:String">
-                    <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </Border>
-        </StackPanel>
-      </Grid>
+            <!-- ===================================================== analysis -->
+            <Border Grid.Column="4" Classes="card" Padding="6">
+              <TabControl SelectedIndex="{Binding SelectedTab}">
 
-      <!-- ===================================================== analysis -->
-      <Border Grid.Column="4" Classes="card" Padding="6">
-        <TabControl SelectedIndex="{Binding SelectedTab}">
+                <TabItem Header="{l:Tr Ui_TabTactic}">
+                  <ScrollViewer>
+                    <StackPanel Margin="6" Spacing="2">
+                      <ToggleSwitch IsVisible="{Binding HasInGameLineup}" IsChecked="{Binding TacticsForInGame}"
+                                    OnContent="{l:Tr Ui_TacticsForInGame}" OffContent="{l:Tr Ui_TacticsForRecommended}"
+                                    ToolTip.Tip="{l:Tr Ui_TacticsForTip}" Margin="0,0,0,6" />
+                      <TextBlock Classes="muted" Text="{l:Tr Ui_Philosophy}" />
+                      <TextBlock Text="{Binding Philosophy}" FontSize="22" FontWeight="Bold" />
+                      <ItemsControl ItemsSource="{Binding PhilosophyReasons}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
 
-          <TabItem Header="{l:Tr Ui_TabTactic}">
-            <ScrollViewer>
-              <StackPanel Margin="6" Spacing="2">
-                <ToggleSwitch IsVisible="{Binding HasInGameLineup}" IsChecked="{Binding TacticsForInGame}"
-                              OnContent="{l:Tr Ui_TacticsForInGame}" OffContent="{l:Tr Ui_TacticsForRecommended}"
-                              ToolTip.Tip="{l:Tr Ui_TacticsForTip}" Margin="0,0,0,6" />
-                <TextBlock Classes="muted" Text="{l:Tr Ui_Philosophy}" />
-                <TextBlock Text="{Binding Philosophy}" FontSize="22" FontWeight="Bold" />
-                <ItemsControl ItemsSource="{Binding PhilosophyReasons}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                      <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <StackPanel IsVisible="{Binding HasMatchNotes}">
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_MatchNotes}" />
-                  <ItemsControl ItemsSource="{Binding MatchNotes}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="x:String">
-                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </StackPanel>
-
-                <TextBlock Classes="h2" Text="{l:Tr Ui_PhilosophyFit}" />
-                <TextBlock Classes="muted" Text="{l:Tr Ui_PhilosophyFitHint}" TextWrapping="Wrap" FontSize="12" />
-                <ItemsControl ItemsSource="{Binding TacticBars}" ItemTemplate="{StaticResource StackedBarTemplate}" Margin="0,4,0,0" />
-
-                <TextBlock Classes="h2" Text="{l:Tr Ui_Settings}" />
-                <TextBlock Classes="muted" Text="{l:Tr Ui_SettingsHint}" TextWrapping="Wrap" FontSize="12" />
-                <ItemsControl ItemsSource="{Binding SettingItems}" Margin="0,4,0,0">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="core:SettingAdvice">
-                      <StackPanel Margin="0,3">
-                        <Grid ColumnDefinitions="Auto,*">
-                          <TextBlock Text="{Binding Name}" Opacity="0.8" />
-                          <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap"
-                                     HorizontalAlignment="Right" TextAlignment="Right" Margin="8,0,0,0" />
-                        </Grid>
-                        <TextBlock Text="{Binding Reason}" Classes="muted" TextWrapping="Wrap" />
+                      <StackPanel IsVisible="{Binding HasMatchNotes}">
+                        <TextBlock Classes="h2" Text="{l:Tr Ui_MatchNotes}" />
+                        <ItemsControl ItemsSource="{Binding MatchNotes}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                       </StackPanel>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
 
-                <StackPanel IsVisible="{Binding HasLanes}">
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_Lanes}" />
-                  <TextBlock Classes="muted" Text="{l:Tr Ui_LanesHint}" TextWrapping="Wrap" FontSize="12" />
-                  <ItemsControl ItemsSource="{Binding LaneBars}" ItemTemplate="{StaticResource DuelTemplate}" Margin="0,4,0,0" />
-                </StackPanel>
-                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                  <TextBlock Text="{l:Tr Ui_SideSwitch}" Opacity="0.8" />
-                  <TextBlock Grid.Column="1" Text="{Binding SideSwitchText}" FontWeight="SemiBold" />
-                </Grid>
-                <TextBlock Text="{Binding SideSwitchReason}" Classes="muted" TextWrapping="Wrap" />
+                      <TextBlock Classes="h2" Text="{l:Tr Ui_PhilosophyFit}" />
+                      <TextBlock Classes="muted" Text="{l:Tr Ui_PhilosophyFitHint}" TextWrapping="Wrap" FontSize="12" />
+                      <ItemsControl ItemsSource="{Binding TacticBars}" ItemTemplate="{StaticResource StackedBarTemplate}" Margin="0,4,0,0" />
 
-                <TextBlock Classes="h2" Text="{l:Tr Ui_Effort}" />
-                <TextBlock Text="{Binding Effort}" TextWrapping="Wrap" />
+                      <TextBlock Classes="h2" Text="{l:Tr Ui_Settings}" />
+                      <TextBlock Classes="muted" Text="{l:Tr Ui_SettingsHint}" TextWrapping="Wrap" FontSize="12" />
+                      <ItemsControl ItemsSource="{Binding SettingItems}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="core:SettingAdvice">
+                            <StackPanel Margin="0,3">
+                              <Grid ColumnDefinitions="Auto,*">
+                                <TextBlock Text="{Binding Name}" Opacity="0.8" />
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           HorizontalAlignment="Right" TextAlignment="Right" Margin="8,0,0,0" />
+                              </Grid>
+                              <TextBlock Text="{Binding Reason}" Classes="muted" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
 
-                <TextBlock Classes="h2" Text="{l:Tr Ui_TypeBalance}" />
-                <ItemsControl ItemsSource="{Binding TypeBars}" ItemTemplate="{StaticResource BarTemplate}" />
-                <ItemsControl ItemsSource="{Binding TypeNotes}" Margin="0,4,0,0">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                      <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Classes="muted" Text="{l:Tr Ui_TypeEstimated}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                      <StackPanel IsVisible="{Binding HasLanes}">
+                        <TextBlock Classes="h2" Text="{l:Tr Ui_Lanes}" />
+                        <TextBlock Classes="muted" Text="{l:Tr Ui_LanesHint}" TextWrapping="Wrap" FontSize="12" />
+                        <ItemsControl ItemsSource="{Binding LaneBars}" ItemTemplate="{StaticResource DuelTemplate}" Margin="0,4,0,0" />
+                      </StackPanel>
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <TextBlock Text="{l:Tr Ui_SideSwitch}" Opacity="0.8" />
+                        <TextBlock Grid.Column="1" Text="{Binding SideSwitchText}" FontWeight="SemiBold" />
+                      </Grid>
+                      <TextBlock Text="{Binding SideSwitchReason}" Classes="muted" TextWrapping="Wrap" />
 
-                <StackPanel IsVisible="{Binding HasTasks}">
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_Tasks}" />
-                  <TextBlock Classes="muted" Text="{l:Tr Ui_TasksHint}" TextWrapping="Wrap" FontSize="12" />
-                  <ItemsControl ItemsSource="{Binding Tasks}" ItemTemplate="{StaticResource TrainingTemplate}" Margin="0,4,0,0" />
-                </StackPanel>
-              </StackPanel>
-            </ScrollViewer>
-          </TabItem>
+                      <TextBlock Classes="h2" Text="{l:Tr Ui_Effort}" />
+                      <TextBlock Text="{Binding Effort}" TextWrapping="Wrap" />
 
-          <TabItem Header="{l:Tr Ui_TabTraining}">
-            <ScrollViewer>
-              <StackPanel Margin="6">
-                <TextBlock Classes="h2" Text="{l:Tr Ui_TeamFocus}" />
-                <ItemsControl ItemsSource="{Binding TeamTraining}" ItemTemplate="{StaticResource TrainingTemplate}" />
-                <StackPanel IsVisible="{Binding HasGoalsInGame}">
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_GoalsInGame}" />
-                  <TextBlock Classes="muted" Text="{l:Tr Ui_GoalsInGameHint}" TextWrapping="Wrap" FontSize="12" />
-                  <ItemsControl ItemsSource="{Binding GoalsInGame}" ItemTemplate="{StaticResource TrainingTemplate}" />
-                </StackPanel>
-                <TextBlock Classes="h2" Text="{l:Tr Ui_TrainingGoals}" />
-                <TextBlock Classes="muted" Text="{l:Tr Ui_SelectPlayer}" IsVisible="{Binding !HasSelectedPlayer}" TextWrapping="Wrap" />
-                <StackPanel IsVisible="{Binding HasSelectedPlayer}">
-                  <TextBlock Text="{Binding SelectedPlayer.Header}" FontWeight="SemiBold" />
-                  <ItemsControl ItemsSource="{Binding SelectedPlayer.Training}" ItemTemplate="{StaticResource TrainingTemplate}" />
-                </StackPanel>
-              </StackPanel>
-            </ScrollViewer>
-          </TabItem>
+                      <TextBlock Classes="h2" Text="{l:Tr Ui_TypeBalance}" />
+                      <ItemsControl ItemsSource="{Binding TypeBars}" ItemTemplate="{StaticResource BarTemplate}" />
+                      <ItemsControl ItemsSource="{Binding TypeNotes}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Classes="muted" Text="{l:Tr Ui_TypeEstimated}" Margin="0,6,0,0" TextWrapping="Wrap" />
 
-          <TabItem Header="{l:Tr Ui_TabContracts}">
-            <ScrollViewer>
-              <StackPanel Margin="6">
-                <TextBlock Classes="h2" Text="{l:Tr Ui_Salaries}" />
-                <TextBlock Classes="muted" Text="{l:Tr Ui_SalariesHint}" TextWrapping="Wrap" FontSize="12" />
-                <TextBlock Classes="muted" Text="{l:Tr Ui_NoContracts}" IsVisible="{Binding !HasSalaries}" TextWrapping="Wrap" />
-                <ItemsControl ItemsSource="{Binding Salaries}" ItemTemplate="{StaticResource TrainingTemplate}" Margin="0,4,0,0" />
-              </StackPanel>
-            </ScrollViewer>
-          </TabItem>
+                      <StackPanel IsVisible="{Binding HasTasks}">
+                        <TextBlock Classes="h2" Text="{l:Tr Ui_Tasks}" />
+                        <TextBlock Classes="muted" Text="{l:Tr Ui_TasksHint}" TextWrapping="Wrap" FontSize="12" />
+                        <ItemsControl ItemsSource="{Binding Tasks}" ItemTemplate="{StaticResource TrainingTemplate}" Margin="0,4,0,0" />
+                      </StackPanel>
+                    </StackPanel>
+                  </ScrollViewer>
+                </TabItem>
 
-          <TabItem Header="{l:Tr Ui_TabPlayer}">
-            <ScrollViewer>
-              <Panel Margin="6">
-                <TextBlock Classes="muted" Text="{l:Tr Ui_SelectPlayer}" IsVisible="{Binding !HasSelectedPlayer}" TextWrapping="Wrap" />
-                <StackPanel IsVisible="{Binding HasSelectedPlayer}" Spacing="2">
-                  <TextBlock Classes="h1" Text="{Binding SelectedPlayer.Header}" />
-                  <TextBlock Classes="muted" Text="{Binding SelectedPlayer.SubHeader}" />
-                  <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
-                    <TextBlock Text="{Binding SelectedPlayer.Stars}" Foreground="{Binding SelectedPlayer.StarBrush}" FontSize="18" />
-                    <TextBlock Text="{Binding SelectedPlayer.LevelText}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding SelectedPlayer.StrengthText}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                <TabItem Header="{l:Tr Ui_TabPlayer}">
+                  <ScrollViewer>
+                    <Panel Margin="6">
+                      <TextBlock Classes="muted" Text="{l:Tr Ui_SelectPlayer}" IsVisible="{Binding !HasSelectedPlayer}" TextWrapping="Wrap" />
+                      <StackPanel IsVisible="{Binding HasSelectedPlayer}" Spacing="2">
+                        <TextBlock Classes="h1" Text="{Binding SelectedPlayer.Header}" />
+                        <TextBlock Classes="muted" Text="{Binding SelectedPlayer.SubHeader}" />
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                          <TextBlock Text="{Binding SelectedPlayer.Stars}" Foreground="{Binding SelectedPlayer.StarBrush}" FontSize="18" />
+                          <TextBlock Text="{Binding SelectedPlayer.LevelText}" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding SelectedPlayer.StrengthText}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding SelectedPlayer.TypeText}" Foreground="{Binding SelectedPlayer.TypeBrush}" FontWeight="SemiBold" />
+
+                        <ItemsControl ItemsSource="{Binding SelectedPlayer.Stats}" ItemTemplate="{StaticResource BarTemplate}" Margin="0,8,0,0" />
+
+                        <TextBlock Classes="h2" Text="{l:Tr Ui_Skills}" />
+                        <TextBlock Classes="muted" Text="{l:Tr Ui_NoSkills}" IsVisible="{Binding SelectedPlayer.HasNoSkills}" />
+                        <ItemsControl ItemsSource="{Binding SelectedPlayer.Skills}" ItemTemplate="{StaticResource BarTemplate}" />
+
+                        <TextBlock Classes="h2" Text="{l:Tr Ui_Character}" />
+                        <ItemsControl ItemsSource="{Binding SelectedPlayer.Character}" ItemTemplate="{StaticResource BarTemplate}" />
+
+                        <TextBlock Classes="h2" Text="{l:Tr Ui_BestPositions}" />
+                        <ItemsControl ItemsSource="{Binding SelectedPlayer.PositionValues}" ItemTemplate="{StaticResource BarTemplate}" />
+
+                        <TextBlock Classes="h2" Text="{l:Tr Ui_TrainingGoals}" />
+                        <ItemsControl ItemsSource="{Binding SelectedPlayer.Training}" ItemTemplate="{StaticResource TrainingTemplate}" />
+
+                        <StackPanel IsVisible="{Binding SelectedPlayer.HasContract}">
+                          <TextBlock Classes="h2" Text="{l:Tr Ui_Contract}" />
+                          <ItemsControl ItemsSource="{Binding SelectedPlayer.Contract}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                        </StackPanel>
+
+                        <TextBlock Classes="h2" Text="{l:Tr Ui_Hints}" />
+                        <ItemsControl ItemsSource="{Binding SelectedPlayer.Hints}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Panel>
+                  </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="{l:Tr Ui_TabOpponent}">
+                  <ScrollViewer>
+                    <Panel Margin="6">
+                      <TextBlock Classes="muted" Text="{l:Tr Opp_None}" IsVisible="{Binding !Opponent.HasOpponent}" TextWrapping="Wrap" />
+                      <StackPanel IsVisible="{Binding Opponent.HasOpponent}" Spacing="2">
+                        <TextBlock Classes="h1" Text="{Binding Opponent.Title}" />
+                        <TextBlock Classes="muted" Text="{Binding Opponent.Subtitle}" />
+
+                        <TextBlock Classes="h2" Text="{Binding Opponent.LineupHeader}" />
+                        <TextBlock Classes="muted" Text="{l:Tr Opp_LineupHint}" TextWrapping="Wrap" FontSize="12" />
+                        <ItemsControl ItemsSource="{Binding Opponent.Lineup}" Margin="0,4,0,0">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:OpponentPlayerViewModel">
+                              <Button Classes="flat" Command="{Binding SelectCommand}" HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch" ToolTip.Tip="{Binding Detail}">
+                                <Grid ColumnDefinitions="44,*,22,40" Margin="0,2">
+                                  <TextBlock Text="{Binding PositionText}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                  <TextBlock Grid.Column="2" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="3" Text="{Binding ValueText}" Foreground="{Binding ValueBrush}" FontWeight="SemiBold"
+                                             HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                              </Button>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Classes="h2" Text="{l:Tr Opp_Compare}" />
+                        <TextBlock Classes="muted" Text="{l:Tr Opp_CompareHint}" TextWrapping="Wrap" FontSize="12" />
+                        <ItemsControl ItemsSource="{Binding Opponent.Comparison}" ItemTemplate="{StaticResource DuelTemplate}" />
+
+                        <TextBlock Classes="h2" Text="{l:Tr Opp_Notes}" />
+                        <ItemsControl ItemsSource="{Binding Opponent.Notes}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel IsVisible="{Binding Opponent.HasTactics}" Spacing="2">
+                          <TextBlock Classes="h2" Text="{l:Tr Opp_Profile}" />
+                          <TextBlock Text="{Binding Opponent.PhilosophyText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <ItemsControl ItemsSource="{Binding Opponent.Tactics}" ItemTemplate="{StaticResource BarTemplate}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </Panel>
+                  </ScrollViewer>
+                </TabItem>
+
+              </TabControl>
+            </Border>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="{l:Tr Ui_TabTraining}">
+          <Grid ColumnDefinitions="*,12,*" Margin="0,8,0,0">
+            <Border Classes="card">
+              <ScrollViewer>
+                <StackPanel Margin="6">
+                  <TextBlock Classes="h2" Text="{l:Tr Ui_TeamFocus}" />
+                  <ItemsControl ItemsSource="{Binding TeamTraining}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                  <StackPanel IsVisible="{Binding HasGoalsInGame}">
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_GoalsInGame}" />
+                    <TextBlock Classes="muted" Text="{l:Tr Ui_GoalsInGameHint}" TextWrapping="Wrap" FontSize="12" />
+                    <ItemsControl ItemsSource="{Binding GoalsInGame}" ItemTemplate="{StaticResource TrainingTemplate}" />
                   </StackPanel>
-                  <TextBlock Text="{Binding SelectedPlayer.TypeText}" Foreground="{Binding SelectedPlayer.TypeBrush}" FontWeight="SemiBold" />
-
-                  <ItemsControl ItemsSource="{Binding SelectedPlayer.Stats}" ItemTemplate="{StaticResource BarTemplate}" Margin="0,8,0,0" />
-
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_Skills}" />
-                  <TextBlock Classes="muted" Text="{l:Tr Ui_NoSkills}" IsVisible="{Binding SelectedPlayer.HasNoSkills}" />
-                  <ItemsControl ItemsSource="{Binding SelectedPlayer.Skills}" ItemTemplate="{StaticResource BarTemplate}" />
-
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_Character}" />
-                  <ItemsControl ItemsSource="{Binding SelectedPlayer.Character}" ItemTemplate="{StaticResource BarTemplate}" />
-
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_BestPositions}" />
-                  <ItemsControl ItemsSource="{Binding SelectedPlayer.PositionValues}" ItemTemplate="{StaticResource BarTemplate}" />
-
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+            <Border Grid.Column="2" Classes="card">
+              <ScrollViewer>
+                <StackPanel Margin="6">
                   <TextBlock Classes="h2" Text="{l:Tr Ui_TrainingGoals}" />
-                  <ItemsControl ItemsSource="{Binding SelectedPlayer.Training}" ItemTemplate="{StaticResource TrainingTemplate}" />
-
-                  <StackPanel IsVisible="{Binding SelectedPlayer.HasContract}">
-                    <TextBlock Classes="h2" Text="{l:Tr Ui_Contract}" />
-                    <ItemsControl ItemsSource="{Binding SelectedPlayer.Contract}" ItemTemplate="{StaticResource TrainingTemplate}" />
-                  </StackPanel>
-
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_Hints}" />
-                  <ItemsControl ItemsSource="{Binding SelectedPlayer.Hints}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="x:String">
-                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" />
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </StackPanel>
-              </Panel>
-            </ScrollViewer>
-          </TabItem>
-
-          <TabItem Header="{l:Tr Ui_TabOpponent}">
-            <ScrollViewer>
-              <Panel Margin="6">
-                <TextBlock Classes="muted" Text="{l:Tr Opp_None}" IsVisible="{Binding !Opponent.HasOpponent}" TextWrapping="Wrap" />
-                <StackPanel IsVisible="{Binding Opponent.HasOpponent}" Spacing="2">
-                  <TextBlock Classes="h1" Text="{Binding Opponent.Title}" />
-                  <TextBlock Classes="muted" Text="{Binding Opponent.Subtitle}" />
-
-                  <TextBlock Classes="h2" Text="{Binding Opponent.LineupHeader}" />
-                  <TextBlock Classes="muted" Text="{l:Tr Opp_LineupHint}" TextWrapping="Wrap" FontSize="12" />
-                  <ItemsControl ItemsSource="{Binding Opponent.Lineup}" Margin="0,4,0,0">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:OpponentPlayerViewModel">
-                        <Button Classes="flat" Command="{Binding SelectCommand}" HorizontalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch" ToolTip.Tip="{Binding Detail}">
-                          <Grid ColumnDefinitions="44,*,22,40" Margin="0,2">
-                            <TextBlock Text="{Binding PositionText}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Column="2" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="3" Text="{Binding ValueText}" Foreground="{Binding ValueBrush}" FontWeight="SemiBold"
-                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
-                          </Grid>
-                        </Button>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-
-                  <TextBlock Classes="h2" Text="{l:Tr Opp_Compare}" />
-                  <TextBlock Classes="muted" Text="{l:Tr Opp_CompareHint}" TextWrapping="Wrap" FontSize="12" />
-                  <ItemsControl ItemsSource="{Binding Opponent.Comparison}" ItemTemplate="{StaticResource DuelTemplate}" />
-
-                  <TextBlock Classes="h2" Text="{l:Tr Opp_Notes}" />
-                  <ItemsControl ItemsSource="{Binding Opponent.Notes}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="x:String">
-                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-
-                  <StackPanel IsVisible="{Binding Opponent.HasTactics}" Spacing="2">
-                    <TextBlock Classes="h2" Text="{l:Tr Opp_Profile}" />
-                    <TextBlock Text="{Binding Opponent.PhilosophyText}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <ItemsControl ItemsSource="{Binding Opponent.Tactics}" ItemTemplate="{StaticResource BarTemplate}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Ui_SelectPlayerTraining}" IsVisible="{Binding !HasSelectedPlayer}" TextWrapping="Wrap" />
+                  <StackPanel IsVisible="{Binding HasSelectedPlayer}">
+                    <TextBlock Text="{Binding SelectedPlayer.Header}" FontWeight="SemiBold" />
+                    <ItemsControl ItemsSource="{Binding SelectedPlayer.Training}" ItemTemplate="{StaticResource TrainingTemplate}" />
                   </StackPanel>
                 </StackPanel>
-              </Panel>
-            </ScrollViewer>
-          </TabItem>
+              </ScrollViewer>
+            </Border>
+          </Grid>
+        </TabItem>
 
-          <TabItem Header="{l:Tr Ui_TabPlanner}">
-            <ScrollViewer>
-              <StackPanel Margin="6" Spacing="2">
+        <TabItem Header="{l:Tr Ui_PageSquad}">
+          <Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
+            <Border Classes="card" Margin="0,0,0,12">
+              <StackPanel Spacing="2">
                 <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerHint}" TextWrapping="Wrap" FontSize="12" />
                 <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerNoData}" IsVisible="{Binding !HasPlan}" TextWrapping="Wrap" />
-                <StackPanel IsVisible="{Binding HasPlan}" Spacing="2">
                   <WrapPanel Margin="0,6,0,2">
                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,4">
                       <TextBlock Text="{l:Tr Ui_PlannerBudget}" VerticalAlignment="Center" />
@@ -570,38 +580,60 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
 
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerDepth}" />
-                  <ItemsControl ItemsSource="{Binding PlanDepth}" ItemTemplate="{StaticResource TrainingTemplate}" />
-
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerYouth}" />
-                  <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerYouthHint}" TextWrapping="Wrap" FontSize="12" />
-                  <ItemsControl ItemsSource="{Binding PlanYouth}" ItemTemplate="{StaticResource TrainingTemplate}" />
-
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerScouting}" />
-                  <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerScoutingHint}" TextWrapping="Wrap" FontSize="12" />
-                  <ItemsControl ItemsSource="{Binding PlanScouting}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="vm:ScoutingNeedViewModel">
-                        <Border BorderBrush="{Binding Brush}" BorderThickness="3,0,0,0" Padding="8,4" Margin="0,6,0,2">
-                          <StackPanel>
-                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Brief}" Classes="muted" TextWrapping="Wrap" />
-                            <TextBlock Text="{l:Tr Ui_PlannerNoTargets}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasTargets}" />
-                            <ItemsControl ItemsSource="{Binding Targets}" ItemTemplate="{StaticResource TrainingTemplate}" Margin="8,2,0,0" />
-                          </StackPanel>
-                        </Border>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-
-                  <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerContracts}" />
-                  <ItemsControl ItemsSource="{Binding PlanContracts}" ItemTemplate="{StaticResource TrainingTemplate}" />
-                </StackPanel>
               </StackPanel>
-            </ScrollViewer>
-          </TabItem>
-        </TabControl>
-      </Border>
-    </Grid>
+            </Border>
+            <Grid Grid.Row="1" ColumnDefinitions="*,12,*,12,*">
+              <Border Classes="card">
+                <ScrollViewer>
+                  <StackPanel Margin="6" Spacing="2">
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerDepth}" />
+                    <ItemsControl ItemsSource="{Binding PlanDepth}" ItemTemplate="{StaticResource TrainingTemplate}" />
+
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerYouth}" />
+                    <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerYouthHint}" TextWrapping="Wrap" FontSize="12" />
+                    <ItemsControl ItemsSource="{Binding PlanYouth}" ItemTemplate="{StaticResource TrainingTemplate}" />
+
+                  </StackPanel>
+                </ScrollViewer>
+              </Border>
+              <Border Grid.Column="2" Classes="card">
+                <ScrollViewer>
+                  <StackPanel Margin="6" Spacing="2">
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerScouting}" />
+                    <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerScoutingHint}" TextWrapping="Wrap" FontSize="12" />
+                    <ItemsControl ItemsSource="{Binding PlanScouting}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ScoutingNeedViewModel">
+                          <Border BorderBrush="{Binding Brush}" BorderThickness="3,0,0,0" Padding="8,4" Margin="0,6,0,2">
+                            <StackPanel>
+                              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding Brief}" Classes="muted" TextWrapping="Wrap" />
+                              <TextBlock Text="{l:Tr Ui_PlannerNoTargets}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasTargets}" />
+                              <ItemsControl ItemsSource="{Binding Targets}" ItemTemplate="{StaticResource TrainingTemplate}" Margin="8,2,0,0" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                  </StackPanel>
+                </ScrollViewer>
+              </Border>
+              <Border Grid.Column="4" Classes="card">
+                <ScrollViewer>
+                  <StackPanel Margin="6" Spacing="2">
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerContracts}" />
+                    <ItemsControl ItemsSource="{Binding PlanContracts}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                    <TextBlock Classes="h2" Text="{l:Tr Ui_Salaries}" />
+                    <TextBlock Classes="muted" Text="{l:Tr Ui_SalariesHint}" TextWrapping="Wrap" FontSize="12" />
+                    <TextBlock Classes="muted" Text="{l:Tr Ui_NoContracts}" IsVisible="{Binding !HasSalaries}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Salaries}" ItemTemplate="{StaticResource TrainingTemplate}" Margin="0,4,0,0" />
+                  </StackPanel>
+                </ScrollViewer>
+              </Border>
+            </Grid>
+          </Grid>
+        </TabItem>
+    </TabControl>
   </DockPanel>
 </Window>

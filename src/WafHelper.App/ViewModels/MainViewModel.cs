@@ -146,8 +146,13 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool HasSelectedPlayer { get; set; }
 
+    /// <summary>Tab in the right column of the matchday page (Taktik, Spieler, Gegner).</summary>
     [ObservableProperty]
     public partial int SelectedTab { get; set; }
+
+    /// <summary>Full-screen page: 0 Spieltag, 1 Training, 2 Kader &amp; Verträge.</summary>
+    [ObservableProperty]
+    public partial int SelectedPage { get; set; }
 
     // ================================================================ commands
     [RelayCommand]
@@ -286,8 +291,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     }
 
 
-    /// <summary>Index of the "Spieler" tab (Taktik, Training, Verträge, Spieler, Gegner).</summary>
-    private const int PlayerTabIndex = 3;
+    /// <summary>Index of the "Spieler" tab in the matchday page's right column (Taktik, Spieler, Gegner).</summary>
+    private const int PlayerTabIndex = 1;
 
 
     [ObservableProperty]

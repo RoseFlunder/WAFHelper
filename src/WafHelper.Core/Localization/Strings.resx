@@ -522,4 +522,7 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Lang_Also" xml:space="preserve"><value> (außerdem {0})</value></data>
   <data name="Lang_Learning" xml:space="preserve"><value> · lernt {0} ({1} %)</value></data>
   <data name="Lang_LearningLocal" xml:space="preserve"><value> · lernt {0} ({1} %) – das Problem erledigt sich mit der Zeit</value></data>
+  <data name="Ui_PageMatchday" xml:space="preserve"><value>Spieltag</value></data>
+  <data name="Ui_PageSquad" xml:space="preserve"><value>Kader &amp; Verträge</value></data>
+  <data name="Ui_SelectPlayerTraining" xml:space="preserve"><value>Im Tab „Spieltag“ einen Spieler anklicken, um seine Trainingsziele zu sehen.</value></data>
 </root>

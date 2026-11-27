@@ -566,6 +566,9 @@ TABLE = [
     ("Lang_Also", " (außerdem {0})", " (also {0})"),
     ("Lang_Learning", " · lernt {0} ({1} %)", " · learning {0} ({1} %)"),
     ("Lang_LearningLocal", " · lernt {0} ({1} %) – das Problem erledigt sich mit der Zeit", " · learning {0} ({1} %) – the problem fades over time"),
+    ("Ui_PageMatchday", "Spieltag", "Matchday"),
+    ("Ui_PageSquad", "Kader & Verträge", "Squad & contracts"),
+    ("Ui_SelectPlayerTraining", "Im Tab „Spieltag“ einen Spieler anklicken, um seine Trainingsziele zu sehen.", "Click a player on the „Matchday“ page to see his training goals."),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

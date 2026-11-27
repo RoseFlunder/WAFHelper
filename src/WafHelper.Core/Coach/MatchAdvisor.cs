@@ -110,7 +110,7 @@ public static class MatchAdvisor
         advice.Add(new MatchAdvice(MatchAdviceKind.Effort, Loc.T(effort + "_Title"), Loc.F(effort, fresh)));
 
         // ---------------------------------------------------------------- substitutions
-        var bench = lineup.Bench.Select(b => b.Player).Where(p => p.Fitness >= FitToComeOn && !p.IsInjured(today)).ToList();
+        var bench = lineup.Bench.Select(b => b.Player).Where(p => p.Fitness >= FitToComeOn && !p.IsUnavailable(today)).ToList();
         var used = new HashSet<uint>();
         var maxNow = late ? 3 : 2;
 

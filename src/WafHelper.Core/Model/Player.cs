@@ -62,6 +62,17 @@ public sealed class Player
     public int InjuryDaysLeft(DateOnly today) =>
         InjuredUntil is { } u && u >= today ? Math.Max(1, u.DayNumber - today.DayNumber) : 0;
 
+    /// <summary>
+    /// Games the player is still suspended for (red card, yellow-card ban) – from the game's ban list, not from the
+    /// player record (<see cref="Save.Suspensions"/>); set by the save and live readers after decoding.
+    /// </summary>
+    public int SuspendedGames { get; set; }
+
+    public bool IsSuspended => SuspendedGames > 0;
+
+    /// <summary>Cannot play the next match: injured or suspended.</summary>
+    public bool IsUnavailable(DateOnly today) => IsInjured(today) || IsSuspended;
+
     /// <summary>Satisfaction level (smiley in the game) – affects match strength directly.</summary>
     public Satisfaction Satisfaction { get; internal set; } = Satisfaction.Zufrieden;
 

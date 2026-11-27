@@ -327,6 +327,8 @@ TABLE = [
     ("Pitch_Subtitle", "{0} · Ø Stärke {2:0.00} · Ø Spieltagswert {1:0.00}", "{0} · avg strength {2:0.00} · avg match-day value {1:0.00}"),
     ("Bench_InGame", "Bank im Spiel", "Bench in game"),
     ("Inj_Badge", "verletzt · {0} T.", "injured · {0} d"),
+    ("Ban_Badge", "gesperrt · {0} Sp.", "suspended · {0} m"),
+    ("Ban_Tip", "Gesperrt – noch {0} Spiel(e).", "Suspended – {0} more match(es)."),
     ("Inj_Tip", "Verletzt bzw. nicht einsatzbereit bis {0:dd.MM.yyyy} – noch {1} Tag(e).",
      "Injured / not available until {0:dd/MM/yyyy} – {1} day(s) left."),
     ("Ui_GameDate", "📅 {0:ddd, dd.MM.yyyy}", "📅 {0:ddd, dd/MM/yyyy}"),

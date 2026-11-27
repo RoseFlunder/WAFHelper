@@ -278,6 +278,8 @@ Fitness {2} · Form {3}</value></data>
   <data name="Pitch_Subtitle" xml:space="preserve"><value>{0} · Ø Stärke {2:0.00} · Ø Spieltagswert {1:0.00}</value></data>
   <data name="Bench_InGame" xml:space="preserve"><value>Bank im Spiel</value></data>
   <data name="Inj_Badge" xml:space="preserve"><value>verletzt · {0} T.</value></data>
+  <data name="Ban_Badge" xml:space="preserve"><value>gesperrt · {0} Sp.</value></data>
+  <data name="Ban_Tip" xml:space="preserve"><value>Gesperrt – noch {0} Spiel(e).</value></data>
   <data name="Inj_Tip" xml:space="preserve"><value>Verletzt bzw. nicht einsatzbereit bis {0:dd.MM.yyyy} – noch {1} Tag(e).</value></data>
   <data name="Ui_GameDate" xml:space="preserve"><value>📅 {0:ddd, dd.MM.yyyy}</value></data>
   <data name="Ui_GameDateEstimated" xml:space="preserve"><value>📅 ≈ {0:ddd, dd.MM.yyyy}</value></data>

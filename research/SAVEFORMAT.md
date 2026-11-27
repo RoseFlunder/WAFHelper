@@ -180,6 +180,21 @@ Verified against the profiles of Božić (Kreativität 82 %), Ilić (Kurze Päss
 The following goals 2–5 and the "Lernt Position" progress are not in it. Readers: `TrainingTable` (save: the 64 KB
 window with the most squad entries; 37 ms in Release) and `LiveGameReader` (same rule over the RAM candidates;
 stale copies with old dates exist).
+## Suspensions (ban list)
+
+Not in the player record (neither the 353 save bytes nor the 416 bytes in RAM): a separate list of 16-byte entries
+
+    u32 player, u32 club, u8 games left, u8 ?(1..5), 00 00, u8 ?(0..7), 00, u8 0|1, u8 league?(e.g. 0x2B)
+
+Found 27.11.2026 with Ilić (red card, banned for 2 games): `c2 99 00 00 | 16 00 00 00 | 02 01 00 00 02 00 00 2b` – new
+in the save of 22.11.2027, absent on 16.11.2027; the same entry 4-byte aligned in the running game. The list holds all
+clubs' bans (81 entries, games 0–2; entries with 0 games are kept). No count or fixed offset known, so `Suspensions`
+finds the own squad's entries by shape: squad player ID + own club ID (u32 at +4, `OwnTeam & 0xFFFFFF`) + the layout
+(bytes +10, +11, +13 = 0, +14 ≤ 1, +15 ≠ 0); packed in the save (any offset), word-aligned in RAM (found in the live full
+scan, re-read every cycle; a full scan follows when an own match day has passed). **Open:** the other small fields
+(card type? reason?), whether the count goes down per match played (check after Ilić's next match), cup vs. league bans,
+yellow-card counts.
+
 ## Contracts
 
 Found 26.11.2026 by looking for 30 June dates near the squad's player IDs (all 24 at the same distance). One record

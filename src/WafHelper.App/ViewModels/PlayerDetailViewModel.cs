@@ -63,9 +63,11 @@ public sealed class PlayerDetailViewModel
         Training = gameGoal is null
             ? recommended.ToList()
             : [GoalLine(p, gameGoal, TrainingAdvisor.Check(plan, gameGoal)), .. recommended];
-        Hints = p.IsInjured(today)
-            ? [Loc.F("Inj_Tip", p.InjuredUntil, p.InjuryDaysLeft(today)), .. plan.Hints]
-            : plan.Hints;
+        Hints = [
+            .. p.IsInjured(today) ? [Loc.F("Inj_Tip", p.InjuredUntil, p.InjuryDaysLeft(today))] : Array.Empty<string>(),
+            .. p.IsSuspended ? [Loc.F("Ban_Tip", p.SuspendedGames)] : Array.Empty<string>(),
+            .. plan.Hints,
+        ];
     }
 
     /// <summary>"Im Spiel: Kreativität · 82 %" with the comparison against our recommendation, coloured by verdict.</summary>

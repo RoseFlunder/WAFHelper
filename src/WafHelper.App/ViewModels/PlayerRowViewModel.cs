@@ -43,14 +43,18 @@ public partial class PlayerRowViewModel : ViewModelBase
     public string SatisfactionTip => Loc.F("Sat_Tip", Player.Satisfaction.Text(), Player.Satisfaction.StrengthEffect());
     public string Tooltip => Loc.F("Ui_RowTip", Player.Name, Player.Level, Player.Form, Player.Condition, Player.Freshness, Type.Text())
         + "\n" + SatisfactionTip
-        + (IsInjured ? "\n" + Loc.F("Inj_Tip", Player.InjuredUntil, InjuryDays) : "");
+        + (IsInjured ? "\n" + Loc.F("Inj_Tip", Player.InjuredUntil, InjuryDays) : "")
+        + (IsSuspended ? "\n" + Loc.F("Ban_Tip", Player.SuspendedGames) : "");
 
     /// <summary>Days until the player is available again (0 = fit), as the game counts them.</summary>
     public int InjuryDays { get; }
     public bool IsInjured => InjuryDays > 0;
-    /// <summary>Injured players cannot be ticked as available.</summary>
-    public bool CanToggle => !IsInjured;
-    public string InjuryBadge => IsInjured ? Loc.F("Inj_Badge", InjuryDays) : "";
+    public bool IsSuspended => Player.IsSuspended;
+    /// <summary>Injured or suspended players cannot be ticked as available.</summary>
+    public bool CanToggle => !IsInjured && !IsSuspended;
+    public bool HasBadge => IsInjured || IsSuspended;
+    public string InjuryBadge => IsInjured ? Loc.F("Inj_Badge", InjuryDays)
+        : IsSuspended ? Loc.F("Ban_Badge", Player.SuspendedGames) : "";
 
     [ObservableProperty]
     public partial bool IsAvailable { get; set; } = true;

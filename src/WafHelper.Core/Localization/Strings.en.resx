@@ -278,6 +278,8 @@ Fitness {2} · form {3}</value></data>
   <data name="Pitch_Subtitle" xml:space="preserve"><value>{0} · avg strength {2:0.00} · avg match-day value {1:0.00}</value></data>
   <data name="Bench_InGame" xml:space="preserve"><value>Bench in game</value></data>
   <data name="Inj_Badge" xml:space="preserve"><value>injured · {0} d</value></data>
+  <data name="Ban_Badge" xml:space="preserve"><value>suspended · {0} m</value></data>
+  <data name="Ban_Tip" xml:space="preserve"><value>Suspended – {0} more match(es).</value></data>
   <data name="Inj_Tip" xml:space="preserve"><value>Injured / not available until {0:dd/MM/yyyy} – {1} day(s) left.</value></data>
   <data name="Ui_GameDate" xml:space="preserve"><value>📅 {0:ddd, dd/MM/yyyy}</value></data>
   <data name="Ui_GameDateEstimated" xml:space="preserve"><value>📅 ≈ {0:ddd, dd/MM/yyyy}</value></data>

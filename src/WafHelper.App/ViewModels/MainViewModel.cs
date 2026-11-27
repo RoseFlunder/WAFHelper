@@ -258,8 +258,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         foreach (var p in CurrentSquad.OrderBy(p => p.MainPosition).ThenByDescending(p => p.Level))
         {
             var row = new PlayerRowViewModel(p, _evaluator, OnAvailabilityChanged, today);
-            // injured players are never available; others keep the user's manual choice
-            row.IsAvailable = !row.IsInjured && !_unavailable.Contains(p.Id);
+            // injured and suspended players are never available; others keep the user's manual choice
+            row.IsAvailable = row.CanToggle && !_unavailable.Contains(p.Id);
             Squad.Add(row);
         }
         _suppressAvailability = false;
@@ -284,9 +284,9 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private void OnAvailabilityChanged()
     {
         if (_suppressAvailability) return;
-        // remember only manual choices; injuries are re-applied from the game data
+        // remember only manual choices; injuries and suspensions are re-applied from the game data
         _unavailable.Clear();
-        foreach (var r in Squad.Where(r => !r.IsAvailable && !r.IsInjured)) _unavailable.Add(r.Player.Id);
+        foreach (var r in Squad.Where(r => !r.IsAvailable && r.CanToggle)) _unavailable.Add(r.Player.Id);
         Recalculate();
     }
 

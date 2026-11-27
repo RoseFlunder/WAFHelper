@@ -139,6 +139,10 @@ public static class SaveGameReader
         var squadIds = sheets.TryGetValue(ownTeam, out var ownSheet) && ownSheet.Squad.Count >= SquadLocator.MinSquad
             ? ownSheet.Squad
             : SquadLocator.Find(data, players.Keys, (blockStart, blockEnd));
+        // red cards and yellow-card bans of the own squad (separate list, found by shape)
+        if (ownTeam != 0)
+            foreach (var (id, games) in Suspensions.Find(data, squadIds.Where(players.ContainsKey).ToHashSet(), ownTeam & 0xFFFFFF))
+                players[id].SuspendedGames = games;
         var contracts = ContractReader.Read(data, squadIds.Where(players.ContainsKey).ToList(), ownTeam, out var contractArea);
         ct.ThrowIfCancellationRequested();
         var allContracts = ContractReader.ReadAll(data, players, contractArea);

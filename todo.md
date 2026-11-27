@@ -21,7 +21,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 2. **Kaderplaner im Spiel prüfen** (M5) – Vorschläge scouten, Wechselbereitschaft/Ablöse und Potenzial-Schätzung abgleichen.
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Nachfolgende Trainingsziele (2–5)** finden (wie Ziel 1: Ziel im Spiel ändern, Speicher vergleichen).
-4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
+4. **Gelbe Karten** (M1) und prüfen, ob Ilićs Sperre nach dem nächsten Spiel auf 1 zählt.
 
 ---
 
@@ -33,7 +33,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## M1 · Verfügbarkeit vollständig machen
 
-- [ ] **Sperren** (Rot/Gelb-Rot, Gelbsperre) finden – braucht einen gesperrten Spieler als Referenz.
+- [x] ~~**Sperren** finden~~ – eigene Sperrliste (16-Byte-Einträge Spieler, Verein, Spiele …), Referenz Ilić (Rot, 2 Spiele, 27.11.2026); im Spielstand und live. Kader hakt Gesperrte automatisch ab („gesperrt · 2 Sp.“), keine Einwechselvorschläge. Offen: zählt die Sperre pro Spiel herunter (nach Ilićs nächstem Spiel prüfen)? Pokal- vs. Ligasperre, Bedeutung der übrigen Felder.
 - [ ] **Gelbe Karten** (Gefahr einer Sperre) als Hinweis anzeigen.
 - [ ] **Verletzungsart** dekodieren (Byte 108 ≠ `ID_VERLETZUNG_n` – Zuordnung mit mehr Beispielen ermitteln) und **Status** unterscheiden: verletzt / Aufbautraining / Diagnose.
 - [ ] Spieler im **Aufbautraining** ggf. als „eingeschränkt einsetzbar“ statt „nicht verfügbar“ behandeln (laut Guide prüfen).

@@ -69,6 +69,10 @@ public sealed class LiveGameReader : IDisposable
     private readonly Dictionary<uint, ulong> _recordAddress = new();
     private readonly Dictionary<uint, ulong> _strengthAddress = new();
     private readonly Dictionary<uint, ulong> _trainingAddress = new();
+    /// <summary>Ban-list entries of squad players (<see cref="Suspensions"/>) found in the last full scan.</summary>
+    private readonly Dictionary<uint, ulong> _banAddress = new();
+    /// <summary>Game date of the last full scan: after an own match day has passed, scan again for new bans.</summary>
+    private DateOnly? _banScanDate;
     /// <summary>Last table seen per player, with the player data it depends on (kept after the game frees it).</summary>
     private readonly Dictionary<uint, (string Fingerprint, PositionStrengthTable Table)> _lastTables = new();
     private DateTime _strengthScanAt;
@@ -116,6 +120,7 @@ public sealed class LiveGameReader : IDisposable
     {
         _recordAddress.Clear();
         _strengthAddress.Clear();
+        _banAddress.Clear();
         _lastTables.Clear();
         _elevenAddress = _benchAddress = 0;
     }
@@ -141,7 +146,10 @@ public sealed class LiveGameReader : IDisposable
         var exactDate = ReadGameDate();
         var lineup = RereadLineup(save);
         var estimateStale = exactDate is null && DateTime.UtcNow - _gameDateAt > GameDateRefresh;
-        if (lineup is null || !RecordsStillValid(lineup, save) || estimateStale)
+        // a red card from the last match: its ban entry is new, only a full scan finds it
+        var matchSinceScan = exactDate is { } now && _banScanDate is { } scanned && now > scanned
+                             && save.Fixtures.Any(f => f.Date >= scanned && f.Date < now);
+        if (lineup is null || !RecordsStillValid(lineup, save) || estimateStale || matchSinceScan)
         {
             full = true;
             lineup = FullScan(save);
@@ -163,11 +171,26 @@ public sealed class LiveGameReader : IDisposable
         {
             if (!_recordAddress.TryGetValue(id, out var addr)) continue;
             if (_memory.Read(addr, rec) != rec.Length) continue;
-            squad.Add(RecordLayout.Decode(rec, save.FirstNames, save.LastNames));
+            var player = RecordLayout.Decode(rec, save.FirstNames, save.LastNames);
+            player.SuspendedGames = LiveSuspension(id);
+            squad.Add(player);
         }
         return new LiveSnapshot(squad, lineup, DateTime.Now, sw.Elapsed, full, ReadStarterPositions(),
             exactDate ?? _gameDate, exactDate is not null, MergeWithLastTables(strengths, squad, save), ReadTrainingGoals());
     }
+
+    /// <summary>
+    /// Games still suspended from the player's live ban entry; 0 when he has none or it no longer decodes (served).
+    /// </summary>
+    private int LiveSuspension(uint id)
+    {
+        if (!_banAddress.TryGetValue(id, out var addr)) return 0;
+        var buf = new byte[Suspensions.EntrySize];
+        if (_memory.Read(addr, buf) != buf.Length || BinaryPrimitives.ReadUInt32LittleEndian(buf) != id) return 0;
+        return _clubOfBans is { } club ? Suspensions.Decode(buf, club) ?? 0 : 0;
+    }
+
+    private uint? _clubOfBans;
 
     /// <summary>Re-reads the cached training-table entries (current goal and progress of each squad player).</summary>
     private Dictionary<uint, CurrentTrainingGoal> ReadTrainingGoals()
@@ -407,6 +430,10 @@ public sealed class LiveGameReader : IDisposable
         var strengthCandidates = new Dictionary<uint, List<ulong>>();
         var trainingCandidates = new Dictionary<uint, List<ulong>>();
         _trainingAddress.Clear();
+        _banAddress.Clear();
+        var bans = new BanScan(saveSquad, save.OwnTeam & 0xFFFFFF);
+        _clubOfBans = bans.Club;
+        var banCandidates = new Dictionary<uint, List<ulong>>();
         var goalkeepers = save.Players.Values.Where(p => p.MainPosition == Position.TW).Select(p => p.Id).ToHashSet();
 
         var lists = new List<(ulong Address, uint[] Ids)>();
@@ -423,6 +450,7 @@ public sealed class LiveGameReader : IDisposable
                    Records: new Dictionary<uint, List<ulong>>(),
                    Strengths: new Dictionary<uint, List<ulong>>(),
                    Training: new Dictionary<uint, List<ulong>>(),
+                   Bans: new Dictionary<uint, List<ulong>>(),
                    Dates: new GameDateEstimator()),
             (region, _, local) =>
             {
@@ -433,7 +461,7 @@ public sealed class LiveGameReader : IDisposable
                     if (n < 8) continue;
                     var scanEnd = (int)Math.Min((ulong)n, (ulong)Chunk); // the overlap is only look-ahead
                     Scan(local.Buffer.AsSpan(0, n), scanEnd, region.Base + offset, ids, save, local.Lists, local.Records,
-                        strengthIndex, local.Strengths, local.Training);
+                        strengthIndex, local.Strengths, local.Training, bans, local.Bans);
                     local.Dates.AddWords(System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(local.Buffer.AsSpan(0, scanEnd & ~3)));
                 }
                 return local;
@@ -459,11 +487,20 @@ public sealed class LiveGameReader : IDisposable
                         if (!strengthCandidates.TryGetValue(id, out var all)) strengthCandidates[id] = all = [];
                         all.AddRange(addrs);
                     }
+                    foreach (var (id, addrs) in local.Bans)
+                    {
+                        if (!banCandidates.TryGetValue(id, out var all)) banCandidates[id] = all = [];
+                        all.AddRange(addrs);
+                    }
                 }
             });
 
         _gameDate = dates.EstimateDate() ?? _gameDate;
         _gameDateAt = DateTime.UtcNow;
+        _banScanDate = ReadGameDate() ?? _gameDate;
+        // copies of the list may exist: the entry with the most games left is the current one (a served ban counts down)
+        foreach (var (id, addrs) in banCandidates)
+            _banAddress[id] = addrs.MaxBy(a => LiveBanGames(a, bans.Club));
         foreach (var (id, addrs) in strengthCandidates)
             _strengthAddress[id] = addrs.Min();
         StrengthCopies = strengthCandidates.Count == 0 ? 0 : strengthCandidates.Values.Max(a => a.Count);
@@ -505,13 +542,23 @@ public sealed class LiveGameReader : IDisposable
         return lineup;
     }
 
+    private int LiveBanGames(ulong addr, uint club)
+    {
+        var buf = new byte[Suspensions.EntrySize];
+        return _memory.Read(addr, buf) == buf.Length ? Suspensions.Decode(buf, club) ?? -1 : -1;
+    }
+
+    /// <summary>What the scan needs to recognise ban entries of the own squad.</summary>
+    private sealed record BanScan(HashSet<uint> Squad, uint Club);
+
     /// <summary>
     /// One pass over a chunk (region bases are page-aligned, so word index = 4-byte alignment):
     /// runs of distinct player IDs → lineup candidates; 8-aligned "u64 id + matching record" → record candidates.
     /// </summary>
     private static void Scan(ReadOnlySpan<byte> bytes, int scanEnd, ulong baseAddress, IdTable ids, SaveGame save,
         List<(ulong, uint[])> lists, Dictionary<uint, List<ulong>> records,
-        StrengthIndex strengthIndex, Dictionary<uint, List<ulong>> strengths, Dictionary<uint, List<ulong>> training)
+        StrengthIndex strengthIndex, Dictionary<uint, List<ulong>> strengths, Dictionary<uint, List<ulong>> training,
+        BanScan banScan, Dictionary<uint, List<ulong>> bans)
     {
         var words = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(bytes);
         var endWord = scanEnd / 4;
@@ -532,6 +579,15 @@ public sealed class LiveGameReader : IDisposable
             }
 
             if (!ids.IsPlausible(v)) continue;
+
+            // ban-list entry of a squad player: u32 id, u32 own club, entry layout (4-byte aligned in RAM)
+            if (i + 4 <= words.Length && words[i + 1] == banScan.Club && banScan.Squad.Contains(v)
+                && Suspensions.Decode(bytes.Slice(i * 4, Suspensions.EntrySize), banScan.Club) is not null)
+            {
+                if (!bans.TryGetValue(v, out var bl)) bans[v] = bl = [];
+                bl.Add(baseAddress + (ulong)(i * 4));
+                continue;
+            }
 
             // training-table entry of a squad player: u32 id followed by a Julian day (16-byte aligned in RAM)
             if ((i & 3) == 0 && i + 4 <= words.Length && words[i + 1] is >= 0x253B40 and <= 0x25C4D8

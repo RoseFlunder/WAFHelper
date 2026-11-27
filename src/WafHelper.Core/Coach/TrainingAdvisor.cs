@@ -17,7 +17,9 @@ public sealed record GoalCheck(GoalVerdict Verdict, Skill? Suggested, string Tex
 
 /// <summary>
 /// Suggests training goals (guide: up to five goals per player, weaknesses must be removed first, all levels
-/// are learned one after another). Priority = position weight × gain / learning time.
+/// are learned one after another). Priority = training weight × gain / learning time, where the training weight
+/// (<see cref="EngineData.TrainingWeight"/>) blends the guide's strength weight with how often the match engine checks
+/// the skill on that position.
 /// </summary>
 public static class TrainingAdvisor
 {
@@ -30,7 +32,7 @@ public static class TrainingAdvisor
         // development matrix: a weakness can always be trained; a new strength (or the next +) only when its node has an
         // edge to a learned one – the game offers exactly the "choosable" nodes
         var choosable = p.HasSkillMatrix ? p.ChoosableSkills.ToHashSet() : null;
-        foreach (var (skill, weight) in GuideData.RelevantSkills(pos))
+        foreach (var (skill, weight) in EngineData.TrainingSkills(pos))
         {
             var cur = p.SkillValue(skill);
             if (cur >= 2) continue;
@@ -41,8 +43,8 @@ public static class TrainingAdvisor
             var weaknessBonus = cur < 0 ? 1.5 : 1.0; // a weakness hurts and blocks further learning
             var gain = weight * weaknessBonus * ageFactor / learn;
             var reason = cur < 0
-                ? Loc.F("Train_Weakness", Names.SkillLevel(cur), weight, pos.Text())
-                : Loc.F("Train_Normal", weight, pos.Text(), Loc.T($"Learn_{learn}"));
+                ? Loc.F("Train_Weakness", Names.SkillLevel(cur), GuideData.Weight(pos, skill), pos.Text(), EngineData.Relevance(pos, skill))
+                : Loc.F("Train_Normal", GuideData.Weight(pos, skill), pos.Text(), Loc.T($"Learn_{learn}"), EngineData.Relevance(pos, skill));
             candidates.Add(new TrainingGoal(skill, cur, target, gain, learn, reason));
         }
 
@@ -52,7 +54,7 @@ public static class TrainingAdvisor
         {
             // useful skills the matrix offers only later (they need another strength next to them first)
             var locked = p.SkillOptions.Where(o => o.State is SkillOptionState.Locked or SkillOptionState.LockedTwice
-                                                   && p.SkillValue(o.Skill) >= 0 && GuideData.Weight(pos, o.Skill) >= 0.5)
+                                                   && p.SkillValue(o.Skill) >= 0 && EngineData.TrainingWeight(pos, o.Skill) >= 0.5)
                 .Select(o => o.Skill).Distinct().ToList();
             if (locked.Count > 0)
             {
@@ -97,26 +99,35 @@ public static class TrainingAdvisor
         if (inPlan)
             return new GoalCheck(GoalVerdict.Acceptable, best.Skill, Loc.F("GoalCheck_Rank", rank, best.Skill.Text()));
         // not in our top five: fine if it counts fully on the position (just slower to learn), else switch
-        var weight = GuideData.Weight(plan.ForPosition, current.Skill);
+        var weight = EngineData.TrainingWeight(plan.ForPosition, current.Skill);
         if (GuideData.SetPieceSkills.Contains(current.Skill))
             return new GoalCheck(GoalVerdict.Acceptable, best.Skill, Loc.F("GoalCheck_SetPiece", best.Skill.Text()));
-        if (weight >= 0.75)
+        if (weight >= 0.6)
             return new GoalCheck(GoalVerdict.Acceptable, best.Skill,
                 Loc.F("GoalCheck_Slow", plan.ForPosition.Text(), weight, best.Skill.Text()));
         return new GoalCheck(GoalVerdict.Switch, best.Skill, Loc.F("GoalCheck_Switch", plan.ForPosition.Text(), weight, best.Skill.Text()));
     }
 
-    /// <summary>Team-wide focus: skills where the starting eleven is weakest, weighted by position.</summary>
+    /// <summary>Team-wide focus: skills where the starting eleven is weakest, weighted by position (strength + engine checks).</summary>
     public static IReadOnlyList<TeamTrainingFocus> TeamFocus(LineupProposal lineup, int take = 5)
     {
         var need = new Dictionary<Skill, double>();
         foreach (var a in lineup.StartingEleven)
-            foreach (var (skill, w) in GuideData.RelevantSkills(a.Slot.Position))
+            foreach (var (skill, w) in EngineData.TrainingSkills(a.Slot.Position))
                 need[skill] = need.GetValueOrDefault(skill) + w * (2 - a.Player.SkillValue(skill)) / GuideData.LearnTime(skill);
 
         return need.OrderByDescending(kv => kv.Value).Take(take)
-            .Select(kv => new TeamTrainingFocus(kv.Key, kv.Value,
-                Loc.F("Focus_Reason", lineup.StartingEleven.Where(a => GuideData.Weight(a.Slot.Position, kv.Key) >= 1).Select(a => a.Slot.Position).Distinct().Positions())))
+            .Select(kv => new TeamTrainingFocus(kv.Key, kv.Value, Loc.F("Focus_Reason", FocusPositions(lineup, kv.Key).Positions())))
             .ToList();
+    }
+
+    /// <summary>Positions of the eleven where the skill counts most (at least the best one).</summary>
+    private static IEnumerable<Position> FocusPositions(LineupProposal lineup, Skill skill)
+    {
+        var byWeight = lineup.StartingEleven.Select(a => (a.Slot.Position, W: EngineData.TrainingWeight(a.Slot.Position, skill)))
+            .Where(x => x.W > 0).OrderByDescending(x => x.W).ToList();
+        if (byWeight.Count == 0) return [];
+        var threshold = Math.Min(0.6, byWeight[0].W);
+        return byWeight.Where(x => x.W >= threshold).Select(x => x.Position).Distinct();
     }
 }

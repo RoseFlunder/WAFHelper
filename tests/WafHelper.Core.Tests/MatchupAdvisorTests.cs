@@ -55,19 +55,35 @@ public class MatchupAdvisorTests(ITestOutputHelper output)
     };
 
     [Fact]
-    public void Skill_edge_rewards_pace_on_the_wings_and_heading_in_the_centre()
+    public void Skill_edge_uses_the_engine_checks_of_defenders_and_finishers()
     {
         var slowBack = P(1, (Skill.Schnelligkeit, -1));
-        var fastWinger = P(2, (Skill.Schnelligkeit, 2), (Skill.Antritt, 1), (Skill.Dribbling, 1));
-        // defending on the wing against a fast, dribbling winger: clearly negative
-        Assert.Equal(-5, MatchupAdvisor.SkillEdge([slowBack], [fastWinger], 0, defending: true));
-        // the same pair with us attacking: our winger against their slow back – positive
-        Assert.Equal(5, MatchupAdvisor.SkillEdge([fastWinger], [slowBack], 2, defending: false));
-        // pace does not count in the centre, heading does
-        var header = P(3, (Skill.Kopfball, 2));
-        Assert.Equal(2, MatchupAdvisor.SkillEdge([header], [P(4)], 1, defending: true));
-        Assert.Equal(0, MatchupAdvisor.SkillEdge([P(5, (Skill.Schnelligkeit, 2))], [P(6)], 1, defending: true));
-        Assert.Equal(0, MatchupAdvisor.SkillEdge([], [fastWinger], 0, defending: true));
+        var fastStriker = P(2, (Skill.Schnelligkeit, 2), (Skill.Kopfball, 1), (Skill.AlleinGegenTorwart, 1));
+        var defending = MatchupAdvisor.SkillEdge([slowBack], [fastStriker], defending: true);
+        Assert.True(defending < -0.4, $"{defending}");
+        // the same pair with us attacking: exactly the opposite
+        Assert.Equal(-defending, MatchupAdvisor.SkillEdge([fastStriker], [slowBack], defending: false), 9);
+
+        // Manndeckung is the defenders' most-checked skill; Dribbling barely counts for finishers
+        var marker = P(3, (Skill.Manndeckung, 2));
+        var header = P(4, (Skill.Kopfball, 2));
+        var dribbler = P(5, (Skill.Dribbling, 2));
+        Assert.True(MatchupAdvisor.SkillEdge([marker], [P(6)], defending: true) > MatchupAdvisor.SkillEdge([header], [P(6)], defending: true));
+        Assert.True(MatchupAdvisor.SkillEdge([P(7)], [dribbler], defending: true) > -0.1);
+        Assert.Equal(0, MatchupAdvisor.SkillEdge([], [fastStriker], defending: true));
+    }
+
+    [Fact]
+    public void Engine_relevance_reflects_the_scene_checks()
+    {
+        Assert.Equal(1, EngineData.Relevance(Position.IV, Skill.Manndeckung));
+        Assert.True(EngineData.Relevance(Position.TW, Skill.Paraden) > 0.9);
+        Assert.Equal(0, EngineData.Relevance(Position.TW, Skill.Abstoesse));
+        Assert.Equal(0, EngineData.Relevance(Position.ST, Skill.Ausdauer));
+        // Übersicht counts only 0.25 for a striker's strength, but the engine checks it almost as often as pace
+        Assert.True(EngineData.Relevance(Position.ST, Skill.Uebersicht) > 0.8);
+        // set pieces are left to the taker
+        Assert.Equal(0, EngineData.Relevance(Position.DM, Skill.Freistoesse));
     }
 
     [Fact]

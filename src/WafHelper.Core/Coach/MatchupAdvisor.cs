@@ -25,8 +25,8 @@ public sealed record MatchupRating(LineupProposal Proposal, IReadOnlyList<SideDu
 /// prefers the one that covers the weakest duel against the opponent's forwards and exploits his weakest defensive
 /// side. Score = total + <see cref="DefenceWeight"/> × Σ negative defensive duels + <see cref="AttackWeight"/> ×
 /// best positive attacking duel. A duel is the difference of the average match-day values plus
-/// <see cref="SkillWeight"/> × the skill advantage (<see cref="SkillEdge"/>: pace and dribbling vs. tackling on the wings,
-/// heading, tackling and shooting vs. positioning in the centre). Heuristic weights: the game's duel rules are unknown.
+/// <see cref="SkillWeight"/> × the skill advantage (<see cref="SkillEdge"/>: the skills the match engine checks for
+/// defenders vs. finishers, research/MATCH_ENGINE.md). The weights of total, defence and attack are heuristic.
 /// </summary>
 public static class MatchupAdvisor
 {
@@ -37,31 +37,25 @@ public static class MatchupAdvisor
 
     public static int SideOf(double x) => x < 0.3 ? 0 : x > 0.7 ? 2 : 1;
 
-    /// <summary>Duel value per skill point of advantage (skills −2…+2, averaged per side of the duel).</summary>
-    public const double SkillWeight = 0.15;
+    /// <summary>Duel value per point of engine score advantage (scores −2…+2, averaged per side of the duel).</summary>
+    public const double SkillWeight = 0.3;
 
     /// <summary>
-    /// Skill advantage of <paramref name="ours"/> in a duel on <paramref name="side"/>, in skill points (averages):
-    /// on the wings pace (Schnelligkeit + Antritt) on both sides plus tackling against dribbling; in the centre
-    /// heading on both sides plus tackling against dribbling (defending) or shooting technique against positioning
-    /// (attacking). Defending: ours are the defenders; attacking: ours are the forwards.
+    /// Skill advantage of <paramref name="ours"/> in a duel, in skill points: the defenders' score in the engine's
+    /// defender checks (Manndeckung, Kopfball, Zweikampf, Schnelligkeit, Stellungsspiel …) against the attackers' score
+    /// in the finisher checks (Schnelligkeit, Übersicht, Kopfball, Allein gegen Torwart, Schuss …), weighted as in the
+    /// game's attack scenes (<see cref="EngineData"/>). The scenes carry no pitch side, so all sides use the same checks.
+    /// Defending: ours are the defenders; attacking: ours are the forwards. Positive = advantage for us.
     /// </summary>
-    public static double SkillEdge(IEnumerable<Player> ours, IEnumerable<Player> theirs, int side, bool defending)
+    public static double SkillEdge(IEnumerable<Player> ours, IEnumerable<Player> theirs, bool defending)
     {
         var o = ours.ToList();
         var t = theirs.ToList();
         if (o.Count == 0 || t.Count == 0) return 0;
-        double Avg(List<Player> ps, params Skill[] skills) => ps.Average(p => skills.Sum(p.SkillValue));
         var (defenders, forwards) = defending ? (o, t) : (t, o);
-        var sign = defending ? 1 : -1; // positive = advantage for us
-        var edge = side == 1
-            ? Avg(defenders, Skill.Kopfball) - Avg(forwards, Skill.Kopfball)
-              + (defending
-                  ? Avg(defenders, Skill.Zweikampf) - Avg(forwards, Skill.Dribbling)
-                  : Avg(defenders, Skill.Stellungsspiel) - Avg(forwards, Skill.Schusstechnik))
-            : Avg(defenders, Skill.Schnelligkeit, Skill.Antritt) - Avg(forwards, Skill.Schnelligkeit, Skill.Antritt)
-              + Avg(defenders, Skill.Zweikampf) - Avg(forwards, Skill.Dribbling);
-        return sign * edge;
+        var edge = defenders.Average(p => EngineData.Score(p, EngineRole.Defend))
+                   - forwards.Average(p => EngineData.Score(p, EngineRole.Finish));
+        return defending ? edge : -edge;
     }
 
     private static bool IsForward(Position p) => p.LineOf() == Line.Angriff || p is Position.LM or Position.RM or Position.OM;
@@ -85,7 +79,7 @@ public static class MatchupAdvisor
             var theirFront = theirs.Where(t => t.Side == s && IsForward(t.Position)).ToList();
             double? defence = ownBack.Count > 0 && theirFront.Count > 0
                 ? ownBack.Average(m => m.Value) - theirFront.Average(t => t.Value)
-                  + SkillWeight * SkillEdge(ownBack.Select(m => m.Player), theirFront.Select(t => t.Player), s, defending: true)
+                  + SkillWeight * SkillEdge(ownBack.Select(m => m.Player), theirFront.Select(t => t.Player), defending: true)
                 : null;
 
             // attack: our forwards there vs. their defenders (their wide midfielders when no defender is there)
@@ -94,7 +88,7 @@ public static class MatchupAdvisor
             if (theirBack.Count == 0) theirBack = theirs.Where(t => t.Side == s && IsWideMidfield(t.Position)).ToList();
             double? attack = ownFront.Count > 0 && theirBack.Count > 0
                 ? ownFront.Average(m => m.Value) - theirBack.Average(t => t.Value)
-                  + SkillWeight * SkillEdge(ownFront.Select(m => m.Player), theirBack.Select(t => t.Player), s, defending: false)
+                  + SkillWeight * SkillEdge(ownFront.Select(m => m.Player), theirBack.Select(t => t.Player), defending: false)
                 : null;
 
             sides.Add(new SideDuel(s, defence, attack,

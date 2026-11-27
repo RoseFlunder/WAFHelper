@@ -13,6 +13,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - **Spieldatum direkt gelesen** (`waf2024.exe + 0x16FB124`), Schätzung nur noch als Rückfall („≈“). *(noch committen)*
 - **Kaderplaner** (Tab „Kaderplaner“, `SquadPlanner`): Kadertiefe je Position in der empfohlenen Grundordnung (kein Backup / Schwachstelle / Vertrag läuft aus), eigener Nachwuchs (2. Mannschaft, U19 mit „letztem U19-Jahr“, auffällige U17), Scouting-Vorschläge im Rahmen von Transferbudget und Max.-Gehalt (Wechselbereitschaft, Ablöse/ablösefrei, Gehaltswunsch, Marktwert ≈, Spielertyp-Lücken, Charakter- und Verletzungshinweise, Potenzial), Vertragsempfehlungen (verlängern / kurz verlängern / auslaufen lassen / Transferliste). Neue Daten: **Vereins- und Mannschaftszugehörigkeit aller Spieler** (`ClubRoster`), **Marktwert-Jahreswerte** (`MarketValueTable`), **Verträge aller Vereine**, **Verletzungsanfälligkeit**. Geprüft gegen 2. Mannschaft (6) und U19 (5, davon 2 im letzten Jahr).
 
+- **Match-Engine ausgewertet** ([research/MATCH_ENGINE.md](research/MATCH_ENGINE.md)): Szenenbibliothek `scenedata.bin` (1 815 Angriffsszenen) mit Fähigkeitsprüfungen je Beteiligtem. Duelle im `MatchupAdvisor` jetzt nach den Prüfungen der Engine (Verteidiger: Manndeckung, Kopfball, Zweikampf, Schnelligkeit, Stellungsspiel gegen Abschluss: Schnelligkeit, Übersicht, Kopfball, Allein gegen TW, Schuss); Trainingsziele und Mannschaftsfokus halb Stärke-Gewicht (Guide), halb Engine-Prüfungen (`EngineData`).
+
 ## ▶ Als Nächstes (Empfehlung)
 
 1. **Live-Spiel-Vorschläge** (M4b) – Plan in research/LIVE_MATCH.md; Tests + Tab „Spiel“ mit Handeingabe, dann Minute/Spielstand im Speicher suchen.
@@ -67,6 +69,8 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~**Aufstellung gegnerabhängig** (Schritt 2)~~ – `MatchupAdvisor`: Duelle je Seite (links/Mitte/rechts, Gegner gespiegelt) – unsere Abwehr gegen seine Stürmer/Außen, unser Angriff gegen seine Abwehr; unter Grundordnungen bis 1,5 Gesamtwert hinter der besten zählt Gesamtwert + negative Abwehrduelle + 0,5 × bestes Angriffsduell, Begründung als Hinweis. Gewichte sind Heuristik. Gegen Preussen Dortmund 2 bleibt es bei 4-2-3-1 (alle Viererketten haben dieselben Abwehrduelle).
 - [x] ~~Duelle nach Fähigkeiten~~ – Flügel: Tempo (Schnelligkeit + Antritt) und Dribbling gegen Zweikampf; Mitte: Kopfball, Zweikampf gegen Dribbling bzw. Schusstechnik gegen Stellungsspiel; 0,15 je Fähigkeitspunkt.
 - [ ] Sechser als Absicherung der Mitte in den Abwehrduellen berücksichtigen.
+- [ ] **Szenen weiter dekodieren**: Spielereinträge (Slot → Position/Startkoordinaten) für Gewichte je Position statt der angenommenen Rollenmischung (`EngineData.RolesOf`); Szenenkopf (Seite, Philosophie, Grundordnung?) → welche Szenen eine Philosophie spielt; Bedeutung der Gewichte 1–4; `scenemode.bin`.
+- [ ] Manndeckung-Zuweisung im Spiel: Wirkung prüfen (Texte `ID_TM_MANNDECKER_UEBERFORDERT_*`) – ggf. Vorschlag „wen in Manndeckung nehmen“.
 - [x] ~~Spieltagswert mit den Stärkewerten der Aufstellungsansicht abgleichen~~ – Loch RAV 6,03 (Spiel 6,0), Skorupski 6,70 (6,7).
 - [x] ~~Eigenen Trainingszustand in die Taktik-Empfehlung einbeziehen~~ – Philosophien und Pressing/Gegenpressing (Flanken, Standards noch offen).
 

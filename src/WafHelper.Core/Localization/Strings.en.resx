@@ -23,8 +23,8 @@
   <data name="GoalCheck_Best" xml:space="preserve"><value>fits – also our first recommendation</value></data>
   <data name="GoalCheck_Finish" xml:space="preserve"><value>already {0} % – finish it first (switching resets the progress), then {1}</value></data>
   <data name="GoalCheck_Rank" xml:space="preserve"><value>rank {0} of our recommendation – better: {1}</value></data>
-  <data name="GoalCheck_Switch" xml:space="preserve"><value>counts only {1:P0} on {0} – suggestion: {2}</value></data>
-  <data name="GoalCheck_Slow" xml:space="preserve"><value>counts {1:P0} on {0} – a quicker gain would be: {2}</value></data>
+  <data name="GoalCheck_Switch" xml:space="preserve"><value>worth only {1:P0} on {0} (strength + match scenes) – suggestion: {2}</value></data>
+  <data name="GoalCheck_Slow" xml:space="preserve"><value>worth {1:P0} on {0} (strength + match scenes) – a quicker gain would be: {2}</value></data>
   <data name="GoalCheck_SetPiece" xml:space="preserve"><value>set-piece skill: doesn't count for strength, helps with the tasks – for strength: {0}</value></data>
   <data name="Goal_InGame" xml:space="preserve"><value>In the game: {0} · {1} %</value></data>
   <data name="Ui_GoalsInGame" xml:space="preserve"><value>Training goals in the game</value></data>
@@ -172,8 +172,8 @@
   <data name="Type_TooManyArtists" xml:space="preserve"><value>Many artists: little structure, more defensive vulnerability.</value></data>
   <data name="Type_TooManyAnalysts" xml:space="preserve"><value>Many analysts: tactically strong, but little creativity and emotion.</value></data>
   <data name="Type_Balanced" xml:space="preserve"><value>Player types are well balanced.</value></data>
-  <data name="Train_Weakness" xml:space="preserve"><value>Remove weakness ({0}), counts {1:0.##} on {2}</value></data>
-  <data name="Train_Normal" xml:space="preserve"><value>counts {0:0.##} on {1}, learning time {2}</value></data>
+  <data name="Train_Weakness" xml:space="preserve"><value>Remove weakness ({0}), strength on {2} {1:0.##}, checked in match scenes {3:P0}</value></data>
+  <data name="Train_Normal" xml:space="preserve"><value>strength on {1} {0:0.##}, checked in match scenes {3:P0}, learning time {2}</value></data>
   <data name="Learn_1" xml:space="preserve"><value>fast</value></data>
   <data name="Learn_2" xml:space="preserve"><value>medium</value></data>
   <data name="Learn_3" xml:space="preserve"><value>slow</value></data>

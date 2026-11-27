@@ -518,7 +518,7 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Plan_LanguageOk" xml:space="preserve"><value>Language: every player has someone to talk to (club language {0}).</value></data>
   <data name="Plan_LanguageIssues" xml:space="preserve"><value>Language problems in the squad: {0} – a signing with the same language or patience while he learns helps.</value></data>
   <data name="Ui_PlannerCoachLanguages" xml:space="preserve"><value>Your languages</value></data>
-  <data name="Ui_PlannerCoachLanguagesHint" xml:space="preserve"><value>Comma-separated, as in the game (e.g. German, English, French). Players who only share your language are a little less of a problem. Players' languages (including learned ones and the one being learned) come from the save.</value></data>
+  <data name="Ui_PlannerCoachLanguagesHint" xml:space="preserve"><value>Your manager profile was not found in the save – enter your languages comma-separated, as in the game (e.g. German, English, French). Players who only share your language are a little less of a problem. Players' languages (including learned ones and the one being learned) come from the save.</value></data>
   <data name="Lang_Also" xml:space="preserve"><value> (also {0})</value></data>
   <data name="Lang_Learning" xml:space="preserve"><value> · learning {0} ({1} %)</value></data>
   <data name="Lang_LearningLocal" xml:space="preserve"><value> · learning {0} ({1} %) – the problem fades over time</value></data>
@@ -528,4 +528,5 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Hint_MatrixLocked" xml:space="preserve"><value>Not choosable yet in the development matrix (needs an adjacent strength first): {0}</value></data>
   <data name="Hint_MatrixNothing" xml:space="preserve"><value>The development matrix offers no useful goal for this position right now and there are no weaknesses – consider re-rolling the options in the game (3 action points).</value></data>
   <data name="Hint_MatrixWeakness" xml:space="preserve"><value>Weaknesses on an edge block the way beyond – removing {0} may unlock nodes.</value></data>
+  <data name="Ui_PlannerCoachLanguagesSaveHint" xml:space="preserve"><value>From your manager profile in the save. Players who only share your language are a little less of a problem.</value></data>
 </root>

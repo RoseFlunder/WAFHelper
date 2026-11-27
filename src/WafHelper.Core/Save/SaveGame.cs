@@ -54,6 +54,9 @@ public sealed class SaveGame
     /// <summary>The game's latest yearly market value per player (see <see cref="MarketValueTable"/>).</summary>
     public IReadOnlyDictionary<uint, (int Year, double Value)> MarketValues { get; init; } = new Dictionary<uint, (int, double)>();
 
+    /// <summary>The manager's person record (languages, nationality); null if not found.</summary>
+    public ManagerRecord? Manager { get; init; }
+
     /// <summary>Club ID of the manager's club (0 if unknown).</summary>
     public int OwnClub => (int)(OwnTeam & 0xFFFFFF);
 
@@ -162,6 +165,7 @@ public static class SaveGameReader
                 .Where(kv => leagueClubs.Contains(kv.Value.Club) && (gameDate is not { } today || kv.Value.Contract.End >= today))
                 .Select(kv => (kv.Key, kv.Value.Club, kv.Value.Contract)).ToList(),
             AllContracts = allContracts,
+            Manager = ManagerRecord.Find(data, ReadCString(header, 0x14, 0x40), first, last),
             Roster = roster,
             MarketValues = marketValues,
             FirstNames = first,

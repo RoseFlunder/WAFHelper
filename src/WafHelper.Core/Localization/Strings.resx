@@ -518,7 +518,7 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Plan_LanguageOk" xml:space="preserve"><value>Sprache: alle Spieler finden Gesprächspartner (Vereinssprache {0}).</value></data>
   <data name="Plan_LanguageIssues" xml:space="preserve"><value>Sprachprobleme im Kader: {0} – ein Neuzugang mit derselben Sprache oder Geduld beim Sprachenlernen hilft.</value></data>
   <data name="Ui_PlannerCoachLanguages" xml:space="preserve"><value>Deine Sprachen</value></data>
-  <data name="Ui_PlannerCoachLanguagesHint" xml:space="preserve"><value>Kommagetrennt, wie im Spiel (z. B. Deutsch, Englisch, Französisch). Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch. Die Sprachen der Spieler (inkl. dazugelernter und gerade gelernter) kommen aus dem Spielstand.</value></data>
+  <data name="Ui_PlannerCoachLanguagesHint" xml:space="preserve"><value>Dein Trainerprofil wurde im Spielstand nicht gefunden – Sprachen kommagetrennt eingeben, wie im Spiel (z. B. Deutsch, Englisch, Französisch). Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch. Die Sprachen der Spieler (inkl. dazugelernter und gerade gelernter) kommen aus dem Spielstand.</value></data>
   <data name="Lang_Also" xml:space="preserve"><value> (außerdem {0})</value></data>
   <data name="Lang_Learning" xml:space="preserve"><value> · lernt {0} ({1} %)</value></data>
   <data name="Lang_LearningLocal" xml:space="preserve"><value> · lernt {0} ({1} %) – das Problem erledigt sich mit der Zeit</value></data>
@@ -528,4 +528,5 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Hint_MatrixLocked" xml:space="preserve"><value>Laut Entwicklungsmatrix noch nicht wählbar (erst über eine angrenzende Stärke erreichbar): {0}</value></data>
   <data name="Hint_MatrixNothing" xml:space="preserve"><value>Die Entwicklungsmatrix bietet für diese Position gerade kein sinnvolles Ziel – Schwächen gibt es keine; ggf. Lernmöglichkeiten im Spiel neu auswürfeln (3 Aktionspunkte).</value></data>
   <data name="Hint_MatrixWeakness" xml:space="preserve"><value>Schwächen auf einer Kante sperren den Weg dahinter – das Beheben von {0} kann gesperrte Knoten freigeben.</value></data>
+  <data name="Ui_PlannerCoachLanguagesSaveHint" xml:space="preserve"><value>Aus deinem Trainerprofil im Spielstand. Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch.</value></data>
 </root>

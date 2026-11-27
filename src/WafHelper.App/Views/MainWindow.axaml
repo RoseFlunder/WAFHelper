@@ -585,7 +585,10 @@
                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,4">
                       <TextBlock Text="{l:Tr Ui_PlannerCoachLanguages}" VerticalAlignment="Center" />
                       <TextBox Text="{Binding CoachLanguagesText, UpdateSourceTrigger=LostFocus}" Width="240"
+                               IsVisible="{Binding !CoachLanguagesFromSave}"
                                ToolTip.Tip="{l:Tr Ui_PlannerCoachLanguagesHint}" />
+                      <TextBlock Text="{Binding CoachLanguagesText}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                 IsVisible="{Binding CoachLanguagesFromSave}" ToolTip.Tip="{l:Tr Ui_PlannerCoachLanguagesSaveHint}" />
                     </StackPanel>
                   </WrapPanel>
                   <ItemsControl ItemsSource="{Binding PlanSummary}">

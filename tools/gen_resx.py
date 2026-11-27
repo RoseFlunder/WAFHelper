@@ -561,8 +561,8 @@ TABLE = [
     ("Plan_LanguageOk", "Sprache: alle Spieler finden Gesprächspartner (Vereinssprache {0}).", "Language: every player has someone to talk to (club language {0})."),
     ("Plan_LanguageIssues", "Sprachprobleme im Kader: {0} – ein Neuzugang mit derselben Sprache oder Geduld beim Sprachenlernen hilft.", "Language problems in the squad: {0} – a signing with the same language or patience while he learns helps."),
     ("Ui_PlannerCoachLanguages", "Deine Sprachen", "Your languages"),
-    ("Ui_PlannerCoachLanguagesHint", "Kommagetrennt, wie im Spiel (z. B. Deutsch, Englisch, Französisch). Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch. Die Sprachen der Spieler (inkl. dazugelernter und gerade gelernter) kommen aus dem Spielstand.",
-     "Comma-separated, as in the game (e.g. German, English, French). Players who only share your language are a little less of a problem. Players' languages (including learned ones and the one being learned) come from the save."),
+    ("Ui_PlannerCoachLanguagesHint", "Dein Trainerprofil wurde im Spielstand nicht gefunden – Sprachen kommagetrennt eingeben, wie im Spiel (z. B. Deutsch, Englisch, Französisch). Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch. Die Sprachen der Spieler (inkl. dazugelernter und gerade gelernter) kommen aus dem Spielstand.",
+     "Your manager profile was not found in the save – enter your languages comma-separated, as in the game (e.g. German, English, French). Players who only share your language are a little less of a problem. Players' languages (including learned ones and the one being learned) come from the save."),
     ("Lang_Also", " (außerdem {0})", " (also {0})"),
     ("Lang_Learning", " · lernt {0} ({1} %)", " · learning {0} ({1} %)"),
     ("Lang_LearningLocal", " · lernt {0} ({1} %) – das Problem erledigt sich mit der Zeit", " · learning {0} ({1} %) – the problem fades over time"),
@@ -572,6 +572,7 @@ TABLE = [
     ("Hint_MatrixLocked", "Laut Entwicklungsmatrix noch nicht wählbar (erst über eine angrenzende Stärke erreichbar): {0}", "Not choosable yet in the development matrix (needs an adjacent strength first): {0}"),
     ("Hint_MatrixNothing", "Die Entwicklungsmatrix bietet für diese Position gerade kein sinnvolles Ziel – Schwächen gibt es keine; ggf. Lernmöglichkeiten im Spiel neu auswürfeln (3 Aktionspunkte).", "The development matrix offers no useful goal for this position right now and there are no weaknesses – consider re-rolling the options in the game (3 action points)."),
     ("Hint_MatrixWeakness", "Schwächen auf einer Kante sperren den Weg dahinter – das Beheben von {0} kann gesperrte Knoten freigeben.", "Weaknesses on an edge block the way beyond – removing {0} may unlock nodes."),
+    ("Ui_PlannerCoachLanguagesSaveHint", "Aus deinem Trainerprofil im Spielstand. Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch.", "From your manager profile in the save. Players who only share your language are a little less of a problem."),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

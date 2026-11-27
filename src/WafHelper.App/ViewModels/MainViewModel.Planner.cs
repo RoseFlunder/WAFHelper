@@ -37,12 +37,16 @@ public partial class MainViewModel
     partial void OnPlannerBudgetChanged(decimal? value) => OnPlannerLimitsChanged();
     partial void OnPlannerMaxSalaryChanged(decimal? value) => OnPlannerLimitsChanged();
 
-    /// <summary>The manager's languages as typed ("Deutsch, Englisch, Französisch"), saved as language IDs.</summary>
+    /// <summary>
+    /// The manager's languages: read from the save's manager record; typed in the tab ("Deutsch, Englisch, Französisch")
+    /// and saved as language IDs only when the record is not found.
+    /// </summary>
     public string CoachLanguagesText
     {
         get => string.Join(", ", CoachLanguages.Select(GameTerms.Language));
         set
         {
+            if (CoachLanguagesFromSave) return;
             var ids = (value ?? "").Split([',', ';', '/'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(ParseLanguage).Where(id => id > 0).Distinct().ToList();
             _settings.CoachLanguages = ids.Count > 0 ? ids : null;
@@ -52,7 +56,13 @@ public partial class MainViewModel
         }
     }
 
-    private IReadOnlyList<int> CoachLanguages => _settings.CoachLanguages is { Count: > 0 } l ? l : [CountryLanguages.German];
+    /// <summary>True when the languages come from the save (the field is then read-only).</summary>
+    public bool CoachLanguagesFromSave => _save?.Manager is { Languages.Count: > 0 };
+
+    private IReadOnlyList<int> CoachLanguages =>
+        _save?.Manager is { Languages.Count: > 0 } m ? m.Languages
+        : _settings.CoachLanguages is { Count: > 0 } l ? l
+        : [CountryLanguages.German];
 
     /// <summary>Language ID for a name in the current UI language (case-insensitive, prefix allowed: "franz" → Französisch).</summary>
     private static int ParseLanguage(string name)
@@ -80,6 +90,7 @@ public partial class MainViewModel
         PlanScouting.Clear();
         PlanContracts.Clear();
         OnPropertyChanged(nameof(CoachLanguagesText)); // language names follow the UI language
+        OnPropertyChanged(nameof(CoachLanguagesFromSave));
         var proposal = Formations.FirstOrDefault()?.Proposal;
         if (_save is not { } save || proposal is null || save.Squad.Count == 0) { HasPlan = false; return; }
         var today = GameDate ?? DateOnly.FromDateTime(DateTime.Today);

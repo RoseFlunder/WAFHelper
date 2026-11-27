@@ -93,7 +93,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [ ] Kaderplaner im Spiel prüfen: Wechselbereitschaft und Ablöse der Vorschläge mit echten Verhandlungen abgleichen (Heuristik: Vereinsniveau Ø Top-14, Stammplatz, Zufriedenheit, Vertragsende); Potenzial-Schätzung mit dem „Entwicklungspotenzial“ im Spielerprofil (`ID_POTENZIAL_0…8`) kalibrieren.
 - [x] ~~Sprache im Kaderplaner~~ – gesprochene Sprachen aus dem Spielstand (Länder-Tabelle nur als Rückfall); Kandidaten mit Vereinssprache bevorzugt (Deutschland, Österreich, Schweiz, Liechtenstein, Luxemburg optimal), Abzug bei „Wenige Kollegen mit gleicher Sprache“ / „Kaum Verständigung“ (eigene Trainersprachen im Tab mildern), Hinweis für eigene Spieler ohne Sprachpartner, Lernfortschritt („lernt Deutsch (45 %)“).
 - [x] ~~Gesprochene/gelernte Sprachen~~ – Spielerdatensatz Bytes 100–104 (Sprachen), 105/106 (lernt gerade, %); geprüft an 7 Spielerprofilen.
-- [ ] Sprachen des Trainers aus dem Spielstand lesen (bisher Eingabe im Tab).
+- [x] ~~Sprachen des Trainers aus dem Spielstand lesen~~ – Personendatensatz des Trainers (`ManagerRecord`, über den Namen im Header); Eingabe im Tab nur noch als Rückfall.
 - [ ] Liga/Land der Vereine bestimmen (Vorschläge bevorzugt aus Deutschland, Sprache/Scouting-Netzwerk) und die Transferliste des Spiels (Spieler „auf TL“) finden.
 - [ ] „Schwieriger Spieler“ und andere Spezialstatus (Positiver Typ, Träumt von großem Club …) dekodieren – bisher nur Hinweis aus Charakterwerten = 0.
 - [ ] Vereinsbudget (Transfer-/Gehaltsbudget) aus dem Spielstand lesen statt Eingabe im Tab.

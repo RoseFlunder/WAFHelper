@@ -277,6 +277,15 @@ reachable. Every squad player's current goal is choosable or a weakness (test).
 erhöht): Sinn 1 = "Recht gering" as in his profile. **Talent** `34+6:4` = `ID_TALENT_0…7` (0 none … 5 Jahrhunderttalent,
 6/7 special status; distribution 63 909 / 14 589 / 4 413 / 1 523 / 355 / 72).
 
+## Manager
+
+Found 27.11.2026 (`ManagerRecord`): the manager is a person record like the staff (stride 344, fixture ≈ raw
+0x3BB2BE4): `+0 u64 person ID` (0x78FFD; the same ID appears next to the club's records), `+8` 36-bit name block
+(first-name index | last-name index << 18, as in the player records – a manager's own name is appended to the end of the
+name pools, here first name 83376 and last name 50633), `+16 u8 nationality` (`ID_LAND_n`), `+22..26` up to five language IDs
+(`ID_SPRACHEN_n`). Located by the manager name in the save header. Verified: Deutschland, Deutsch/Englisch/Französisch
+as in the game's manager profile. The anonymised test fixture has another header name, so the record is not found there.
+
 ## Current game date
 
 **Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts

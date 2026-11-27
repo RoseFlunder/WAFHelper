@@ -14,9 +14,11 @@ public enum Skill : byte
 {
     Abstoesse = 1, Abwuerfe = 2, AktivesMitspielen = 3, Antritt = 4, Aufbauspiel = 5,
     Ausdauer = 6, Ballbehauptung = 7, Ballgewinne = 8, Dribbling = 9, Ecken = 10,
-    AlleinGegenTorwart = 11, EinsGegenEins = 12, Einwuerfe = 13, ElfmeterTorwart = 14,
-    Elfmeter = 15, Fangsicherheit = 16, Fausten = 17, Flanken = 18, FreistoesseTorwart = 19,
-    Freistoesse = 20, Herauslaufen = 21, Kopfball = 22, Kreativitaet = 23, KurzePaesse = 24,
+    // 14/15 and 19/20: the field-player skill comes first in the save (slots 14 and 19 are held only by field players,
+    // 15 and 20 only by goalkeepers – 84 861 players, 27.11.2026), unlike the editor's enum order
+    AlleinGegenTorwart = 11, EinsGegenEins = 12, Einwuerfe = 13, Elfmeter = 14,
+    ElfmeterTorwart = 15, Fangsicherheit = 16, Fausten = 17, Flanken = 18, Freistoesse = 19,
+    FreistoesseTorwart = 20, Herauslaufen = 21, Kopfball = 22, Kreativitaet = 23, KurzePaesse = 24,
     LangePaesse = 25, Manndeckung = 26, Paraden = 27, Reflexe = 28, Schnelligkeit = 29,
     Schusskraft = 30, Schusstechnik = 31, Stellungsspiel = 32, Technik = 33, Torriecher = 34,
     Uebersicht = 35, Volleys = 36, Zweikampf = 37,

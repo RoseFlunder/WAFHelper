@@ -12,7 +12,7 @@ public class TrainingTableTests(ITestOutputHelper output)
     [InlineData(39350u, Skill.Kreativitaet, 82)]   // Božić: Kreativität +, 82 %
     [InlineData(39362u, Skill.KurzePaesse, 16)]    // Ilić: Kurze Pässe +, 16 %
     [InlineData(43168u, Skill.Ausdauer, 49)]       // Sinn: Ausdauer +, 49 %
-    [InlineData(39355u, Skill.Freistoesse, 90)]    // Vukić: Freistöße --, 90 %
+    [InlineData(39355u, Skill.FreistoesseTorwart, 90)] // Vukić (TW): Freistöße --, 90 % – the goalkeeper's free kicks
     public void Current_goal_matches_the_player_profile(uint id, Skill skill, int progress)
     {
         if (Fixtures.OldenburgSave.Value is not { } s) return;
@@ -120,5 +120,26 @@ public class SkillMatrixTests(Xunit.Abstractions.ITestOutputHelper output)
             output.WriteLine($"{p.ShortName,-24} {goal,-18} {p.SkillValue(goal),2} options: {string.Join(" ", p.SkillOptions.Select(o => $"{o.Skill}:{(int)o.State}"))}");
             Assert.True(p.SkillValue(goal) < 0 || p.ChoosableSkills.Contains(goal), $"{p.ShortName}: {goal}");
         }
+    }
+}
+
+/// <summary>Skill slots 14/15 and 19/20: field-player skill first (only field players hold 14 and 19).</summary>
+public class SkillSlotTests
+{
+    [Fact]
+    public void Goalkeeper_skills_are_held_only_by_goalkeepers()
+    {
+        if (Fixtures.OldenburgSave.Value is not { } s) return;
+        int Holders(Skill k, bool keepers) =>
+            s.Players.Values.Count(p => (p.MainPosition == Model.Position.TW) == keepers && p.SkillValue(k) != 0);
+        foreach (var k in Coach.GuideData.GoalkeeperSkills)
+            Assert.Equal(0, Holders(k, keepers: false));
+        foreach (var k in new[] { Skill.Elfmeter, Skill.Freistoesse })
+        {
+            Assert.Equal(0, Holders(k, keepers: true));
+            Assert.True(Holders(k, keepers: false) > 1000, k.ToString());
+        }
+        // Bluhm's free-kick-wall node in the development matrix is the field players' free kicks
+        Assert.Contains(Skill.Freistoesse, s.Players[43104].ChoosableSkills);
     }
 }

@@ -71,8 +71,9 @@ records live in RAM with a 416-byte stride; the first ~345 bytes are byte-identi
 | Skin / hair | `-5`… (in previous 8 bytes before name block) | appearance, irrelevant |
 
 Not stored in the player record: shirt number, appearances/goals (season stats), displayed Stärke
-(computed: level ± skills/position, + satisfaction bonus). Skill 14 (`SKILL_GK_PENALTYTAKING`) shows up on some
-field players — enum/slot mapping for 14/15 still to double-check against the in-game icons.
+(computed: level ± skills/position, + satisfaction bonus). In the save the field-player skill comes first in both pairs (unlike the editor enum): over all 84 861 players slots 14
+and 19 are held only by field players, 15 and 20 only by goalkeepers (checked 27.11.2026; Bluhm's free-kick-wall node is 19).
+Goalkeeper-only slots: 1, 2, 3, 12, 15, 16, 17, 20, 21, 27, 28 = the guide's 11 goalkeeper skills.
 
 **Still unknown:** Biss (hunger), injury status/type, suspensions, the game's fair-pay value, following training goals (2–5), player type
 (Anführer/Künstler/…, derived in-game from character + skills), shirt number.
@@ -82,8 +83,8 @@ field players — enum/slot mapping for 14/15 still to double-check against the 
 Positions: 1 TW, 2 LAV, 3 RAV, 4 IV, 5 LI, 6 DM, 7 LM, 8 RM, 9 ZM, 10 OM, 11 LA, 12 RA, 13 HS, 14 ST.
 
 Skills: 1 Abstöße, 2 Abwürfe, 3 Aktives Mitspielen, 4 Antritt, 5 Aufbauspiel, 6 Ausdauer, 7 Ballbehauptung,
-8 Ballgewinne, 9 Dribbling, 10 Ecken, 11 Allein gegen Torwart, 12 Eins gegen eins (TW), 13 Einwürfe, 14 Elfmeter TW,
-15 Elfmeter, 16 Fangsicherheit, 17 Fausten, 18 Flanken, 19 Freistöße TW, 20 Freistöße, 21 Herauslaufen, 22 Kopfball,
+8 Ballgewinne, 9 Dribbling, 10 Ecken, 11 Allein gegen Torwart, 12 Eins gegen eins (TW), 13 Einwürfe, **14 Elfmeter,
+15 Elfmeter TW**, 16 Fangsicherheit, 17 Fausten, 18 Flanken, **19 Freistöße, 20 Freistöße TW**, 21 Herauslaufen, 22 Kopfball,
 23 Kreativität, 24 Kurze Pässe, 25 Lange Pässe, 26 Manndeckung, 27 Paraden, 28 Reflexe, 29 Schnelligkeit,
 30 Schusskraft, 31 Schusstechnik, 32 Stellungsspiel, 33 Technik, 34 Torriecher, 35 Übersicht, 36 Volleys, 37 Zweikampf.
 
@@ -270,8 +271,7 @@ Kollegen mit gleicher Sprache", `_42` "Spricht Landesprache nicht".
 **8** locked (faded; needs an adjacent strength, and a weakness on the edge blocks it – Fritsche's Manndeckung waits
 for his Übersicht −2), **9** second level locked. Weaknesses are not nodes of their own: they can always be trained.
 The graph's edges are not in the record (fixed geometry, nodes assigned per player) – the states already say what is
-reachable. Every squad player's current goal is choosable or a weakness (test). Bluhm's free-kick-wall node is skill 19,
-which `Skill` calls "Freistöße TW" – the 19/20 (and 14/15) names may be swapped, still to check.
+reachable. Every squad player's current goal is choosable or a weakness (test).
 
 **Injury proneness** (`92+0:3`) uses the game's five levels `ID_VERLETZUNGSANFAELLIGKEIT_0…4` (Sehr gering … Stark
 erhöht): Sinn 1 = "Recht gering" as in his profile. **Talent** `34+6:4` = `ID_TALENT_0…7` (0 none … 5 Jahrhunderttalent,

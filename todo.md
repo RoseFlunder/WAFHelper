@@ -75,7 +75,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - [x] ~~Taktik-/Typen-Panel auch für die **aktuelle Aufstellung im Spiel**~~ – Umschalter oben im Tab „Taktik“ (nur im Live-Modus): Philosophie, Einstellungen, Flügelspiel, Spielertypen und Aufgaben für die Elf im Spiel. Aufstellung im Spiel als `InGameLineup` in Core (getestet mit der gespeicherten Aufstellung).
 - [x] ~~**Aktuelle Trainingsziele** lesen und mit den Empfehlungen vergleichen~~ – Trainingstabelle im Spielstand und live (aktuelles Ziel + Fortschritt); Spielerprofil zeigt „Im Spiel: … · n %“ mit Bewertung, Tab „Training“ eine Übersicht aller Spieler (Wechselkandidaten zuerst). Ab 50 % Fortschritt: erst abschließen (Wechsel setzt auf 0).
 - [x] ~~Entwicklungsmatrix~~ – Bytes 184–236 (42 × 10 Bit: Skill + Status gelernt/wählbar/gesperrt); Trainingsvorschläge nur noch für wählbare Knoten und Schwächen, Hinweis auf gesperrte Knoten.
-- [ ] Skill 19/20 (und 14/15) Namen prüfen: Bluhms Freistoß-Mauer-Knoten ist Skill 19 („Freistöße TW“ laut Tabelle).
+- [x] ~~Skill 19/20 und 14/15 vertauscht~~ – im Spielstand kommt die Feldspieler-Fähigkeit zuerst (14 Elfmeter, 15 Elfmeter TW, 19 Freistöße, 20 Freistöße TW); Elfmeter-/Freistoßschützen werden jetzt nach der richtigen Fähigkeit gewählt.
 - [ ] Nachfolgende Trainingsziele (2–5) und „Lernt Position“-Fortschritt finden.
 - [ ] **Wochentrainingsplan** vorschlagen (Belastung vs. Frische/Kondition, Taktiktraining, Spieltag-Rhythmus).
 - [x] ~~**Standards/Aufgaben** vorschlagen~~ – `TaskAdvisor`, Tab „Taktik“ → „Aufgaben verteilen“: Kapitän, Abwehrchef, Elfmeter, Freistöße/Ecken links und rechts (Fuß, der zum Tor dreht), Einwürfe, Feldspieler ins Tor; mit Begründung und Alternative. Heuristik – der Guide nennt keine Regeln.

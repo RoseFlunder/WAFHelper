@@ -410,7 +410,11 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="SetR_Trained" xml:space="preserve"><value>Trainingsstand {0}.</value></data>
   <data name="SetR_NotTrained" xml:space="preserve"><value>Erst zu {0} % einstudiert – lieber nicht nutzen.</value></data>
   <data name="SetR_CounterUp" xml:space="preserve"><value>Passt gegen diesen Gegner (stärker bzw. presst hoch).</value></data>
-  <data name="SetR_LongShotsUp" xml:space="preserve"><value>Die Startelf hat gute Schützen.</value></data>
+  <data name="SetR_SceneFit" xml:space="preserve"><value> Spielszenen: Passung {0:+0.00;−0.00} – entscheidend {1}.</value></data>
+  <data name="SetR_SceneFitOpp" xml:space="preserve"><value> Spielszenen: Passung {0:+0.00;−0.00} (eigene Elf {1:+0.00;−0.00}, Abwehr des Gegners {2:+0.00;−0.00}) – entscheidend {3}.</value></data>
+  <data name="SetR_CrossScenes" xml:space="preserve"><value> Spielszenen: hohe Bälle {0:+0.00;−0.00}, Flügel flach {1:+0.00;−0.00} – entscheidend {2}.</value></data>
+  <data name="SetR_CornersBoxBetter" xml:space="preserve"><value> Ecken in den Strafraum passen besser zur Elf ({0}).</value></data>
+  <data name="SetR_SwitchScenes" xml:space="preserve"><value>Die Elf passt zu den Seitenwechsel-Szenen.</value></data>
   <data name="SetR_OffsideFast" xml:space="preserve"><value>Trainingsstand {0}; der Gegner hat schnelle Angreifer – riskant.</value></data>
   <data name="SetR_DribblingUp" xml:space="preserve"><value>Gegen den schwächeren Gegner lohnt sich mehr Risiko.</value></data>
   <data name="SetR_Diving" xml:space="preserve"><value>Trainingsstand {0}; birgt Kartenrisiko.</value></data>

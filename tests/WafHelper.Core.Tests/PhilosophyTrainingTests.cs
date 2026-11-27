@@ -31,15 +31,15 @@ public class PhilosophyTrainingTests
         var without = TrainingAdvisor.ForPlayer(p, today: today).Goals;
         var with = TrainingAdvisor.ForPlayer(p, today: today, philosophy: Ballbesitz).Goals;
 
-        var stellung = with.SingleOrDefault(g => g.Skill == Skill.Stellungsspiel);
-        Assert.NotNull(stellung);
+        var kopfball = with.SingleOrDefault(g => g.Skill == Skill.Kopfball);
+        Assert.NotNull(kopfball);
         // the gain grows by exactly the bonus share of the weight
-        var w = EngineData.TrainingWeight(Position.IV, Skill.Stellungsspiel);
-        if (without.SingleOrDefault(g => g.Skill == Skill.Stellungsspiel) is { } before)
-            Assert.Equal(before.Gain * (w + TrainingAdvisor.PhilosophyBonus) / w, stellung.Gain, 9);
+        var w = EngineData.TrainingWeight(Position.IV, Skill.Kopfball);
+        if (without.SingleOrDefault(g => g.Skill == Skill.Kopfball) is { } before)
+            Assert.Equal(before.Gain * (w + TrainingAdvisor.PhilosophyBonus) / w, kopfball.Gain, 9);
         else
-            Assert.True(stellung.Gain >= without.Min(g => g.Gain)); // moved into the top five
-        Assert.Contains("„", stellung.Reason);
+            Assert.True(kopfball.Gain >= without.Min(g => g.Gain)); // moved into the top five
+        Assert.Contains("„", kopfball.Reason);
         Assert.DoesNotContain(with.Where(g => !GuideData.PhilosophySkills[Ballbesitz].Contains(g.Skill)), g => g.Reason.Contains("„"));
     }
 }

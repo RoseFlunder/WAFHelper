@@ -2,58 +2,96 @@ using WafHelper.Core.Model;
 
 namespace WafHelper.Core.Coach;
 
-/// <summary>Participant groups of the match engine's attack scenes (see research/MATCH_ENGINE.md).</summary>
-public enum EngineRole
+/// <summary>
+/// Pitch zones of the match engine's attack scenes. The scenes are authored in one generic 4-3-3 per team (numpad
+/// grid: 1/2/3 backs, 5 central midfield, 7/8/9 attack); the three central midfielders are told apart by depth.
+/// </summary>
+public enum EngineZone
 {
-    /// <summary>Role 1: the player who has the ball when the attack starts.</summary>
-    Starter,
-    /// <summary>Role 2: the second attacker involved.</summary>
-    Support,
-    /// <summary>Roles 3–10: the later attackers, who receive, cross and finish.</summary>
-    Finish,
-    /// <summary>Roles 11–20: defenders.</summary>
-    Defend,
-    /// <summary>Role 32: the defending goalkeeper.</summary>
-    Keeper,
+    BackLeft, BackCentre, BackRight, MidDeep, MidCentre, MidHigh, AttackLeft, AttackCentre, AttackRight, Keeper,
 }
 
+/// <summary>Skill checks of one zone, for the attacking or the defending team: summed check weight and shares.</summary>
+public sealed record ZoneChecks(bool Attacking, EngineZone Zone, int Weight, (Skill Skill, double Share)[] Shares);
+
 /// <summary>
-/// What the match engine actually checks: the share of all skill-check weight per participant group in the game's
-/// scene library (<c>datafiles.wsz → gamedata/scenedata.bin</c>, 1 815 attack scenes), generated with
-/// <c>python -I research/waf_scenes.py --csharp</c> (shares ≥ 1 %).
+/// What the match engine actually checks, per pitch zone: the game's scene library
+/// (<c>datafiles.wsz → gamedata/scenedata.bin</c>, 5 497 attack scenes) lists every outfield player's zone and the
+/// skill checks of each participant. Generated with <c>python -I research/waf_scenes.py --csharp</c> (shares ≥ 1 %).
 /// Unlike <see cref="GuideData"/> (how a skill counts towards the displayed strength), this says which skills decide
-/// duels in a match. Set-piece skills only matter for the taker and are left out of <see cref="Relevance"/>.
+/// the scenes. Set-piece skills only matter for the taker (zone 0 in the scenes) and are left out.
 /// </summary>
 public static class EngineData
 {
-    public static readonly IReadOnlyDictionary<EngineRole, (Skill Skill, double Share)[]> Shares =
-        new Dictionary<EngineRole, (Skill Skill, double Share)[]>
-        {
-            [EngineRole.Starter] = [(Skill.Uebersicht, 0.150), (Skill.LangePaesse, 0.132), (Skill.KurzePaesse, 0.092), (Skill.Flanken, 0.085), (Skill.Aufbauspiel, 0.083), (Skill.Freistoesse, 0.075), (Skill.Schnelligkeit, 0.069), (Skill.Schusstechnik, 0.056), (Skill.Dribbling, 0.046), (Skill.Schusskraft, 0.042), (Skill.Ecken, 0.034), (Skill.Antritt, 0.021), (Skill.Torriecher, 0.021), (Skill.Kreativitaet, 0.021), (Skill.Einwuerfe, 0.018), (Skill.Technik, 0.018), (Skill.Stellungsspiel, 0.015)],
-            [EngineRole.Support] = [(Skill.Uebersicht, 0.144), (Skill.KurzePaesse, 0.118), (Skill.LangePaesse, 0.102), (Skill.Schnelligkeit, 0.086), (Skill.Flanken, 0.084), (Skill.Kopfball, 0.066), (Skill.Dribbling, 0.057), (Skill.Technik, 0.043), (Skill.Schusstechnik, 0.041), (Skill.Schusskraft, 0.038), (Skill.Torriecher, 0.038), (Skill.Kreativitaet, 0.030), (Skill.Antritt, 0.029), (Skill.Aufbauspiel, 0.029), (Skill.AlleinGegenTorwart, 0.024), (Skill.Stellungsspiel, 0.019), (Skill.Ballgewinne, 0.018), (Skill.Ballbehauptung, 0.017)],
-            [EngineRole.Finish] = [(Skill.Schnelligkeit, 0.133), (Skill.Uebersicht, 0.127), (Skill.Kopfball, 0.114), (Skill.KurzePaesse, 0.078), (Skill.AlleinGegenTorwart, 0.072), (Skill.Schusskraft, 0.065), (Skill.Schusstechnik, 0.061), (Skill.Torriecher, 0.060), (Skill.Flanken, 0.048), (Skill.Stellungsspiel, 0.044), (Skill.Volleys, 0.033), (Skill.Dribbling, 0.031), (Skill.LangePaesse, 0.029), (Skill.Antritt, 0.028), (Skill.Technik, 0.023), (Skill.Ballgewinne, 0.021), (Skill.Kreativitaet, 0.015), (Skill.Ballbehauptung, 0.012)],
-            [EngineRole.Defend] = [(Skill.Manndeckung, 0.201), (Skill.Kopfball, 0.177), (Skill.Zweikampf, 0.159), (Skill.Schnelligkeit, 0.157), (Skill.Stellungsspiel, 0.126), (Skill.Schusskraft, 0.038), (Skill.Ballbehauptung, 0.028), (Skill.Antritt, 0.027), (Skill.Schusstechnik, 0.020), (Skill.KurzePaesse, 0.016), (Skill.Torriecher, 0.015), (Skill.Ballgewinne, 0.015)],
-            [EngineRole.Keeper] = [(Skill.Paraden, 0.327), (Skill.Reflexe, 0.319), (Skill.Fangsicherheit, 0.237), (Skill.Herauslaufen, 0.091), (Skill.Fausten, 0.011)],
-        };
+    public static readonly IReadOnlyList<ZoneChecks> Zones =
+    [
+        new(true, EngineZone.BackLeft, 1749, [(Skill.Flanken, 0.244), (Skill.LangePaesse, 0.154), (Skill.Uebersicht, 0.146), (Skill.Schnelligkeit, 0.126), (Skill.Aufbauspiel, 0.094), (Skill.KurzePaesse, 0.074), (Skill.Ballgewinne, 0.033), (Skill.Dribbling, 0.029), (Skill.Antritt, 0.025), (Skill.Schusskraft, 0.021), (Skill.Schusstechnik, 0.019), (Skill.Kreativitaet, 0.012), (Skill.AlleinGegenTorwart, 0.011)]),
+        new(true, EngineZone.BackCentre, 1711, [(Skill.Aufbauspiel, 0.316), (Skill.Kopfball, 0.267), (Skill.LangePaesse, 0.155), (Skill.Uebersicht, 0.078), (Skill.KurzePaesse, 0.037), (Skill.Ballgewinne, 0.032), (Skill.Antritt, 0.026), (Skill.Ballbehauptung, 0.026), (Skill.Stellungsspiel, 0.014), (Skill.Zweikampf, 0.011)]),
+        new(true, EngineZone.BackRight, 633, [(Skill.Uebersicht, 0.232), (Skill.Flanken, 0.201), (Skill.LangePaesse, 0.199), (Skill.Aufbauspiel, 0.071), (Skill.Schnelligkeit, 0.062), (Skill.Schusskraft, 0.055), (Skill.KurzePaesse, 0.041), (Skill.Schusstechnik, 0.030), (Skill.Ballgewinne, 0.028), (Skill.Kopfball, 0.021), (Skill.Stellungsspiel, 0.019), (Skill.Torriecher, 0.014), (Skill.Dribbling, 0.013)]),
+        new(true, EngineZone.MidDeep, 1761, [(Skill.Uebersicht, 0.220), (Skill.LangePaesse, 0.213), (Skill.KurzePaesse, 0.128), (Skill.Schusskraft, 0.090), (Skill.Schnelligkeit, 0.077), (Skill.Schusstechnik, 0.064), (Skill.Flanken, 0.040), (Skill.Torriecher, 0.039), (Skill.Dribbling, 0.032), (Skill.Technik, 0.018), (Skill.Ballbehauptung, 0.017), (Skill.Antritt, 0.012), (Skill.Stellungsspiel, 0.010), (Skill.Zweikampf, 0.010), (Skill.Ballgewinne, 0.010)]),
+        new(true, EngineZone.MidHigh, 4384, [(Skill.Uebersicht, 0.170), (Skill.KurzePaesse, 0.153), (Skill.LangePaesse, 0.087), (Skill.Kopfball, 0.064), (Skill.Schusstechnik, 0.061), (Skill.Schusskraft, 0.059), (Skill.Torriecher, 0.057), (Skill.Schnelligkeit, 0.056), (Skill.Dribbling, 0.052), (Skill.AlleinGegenTorwart, 0.044), (Skill.Kreativitaet, 0.044), (Skill.Technik, 0.038), (Skill.Stellungsspiel, 0.036), (Skill.Antritt, 0.029), (Skill.Ballgewinne, 0.023), (Skill.Flanken, 0.014)]),
+        new(true, EngineZone.MidCentre, 2586, [(Skill.Uebersicht, 0.231), (Skill.KurzePaesse, 0.190), (Skill.LangePaesse, 0.186), (Skill.Schusskraft, 0.069), (Skill.Schusstechnik, 0.056), (Skill.Dribbling, 0.039), (Skill.Ballgewinne, 0.034), (Skill.Kreativitaet, 0.032), (Skill.Torriecher, 0.031), (Skill.Kopfball, 0.029), (Skill.Volleys, 0.026), (Skill.Schnelligkeit, 0.023), (Skill.Stellungsspiel, 0.018), (Skill.Technik, 0.018)]),
+        new(true, EngineZone.AttackLeft, 5727, [(Skill.Schnelligkeit, 0.161), (Skill.Flanken, 0.155), (Skill.Uebersicht, 0.154), (Skill.Dribbling, 0.077), (Skill.KurzePaesse, 0.069), (Skill.LangePaesse, 0.063), (Skill.Torriecher, 0.044), (Skill.Technik, 0.039), (Skill.AlleinGegenTorwart, 0.038), (Skill.Antritt, 0.036), (Skill.Schusskraft, 0.032), (Skill.Stellungsspiel, 0.026), (Skill.Schusstechnik, 0.026), (Skill.Kopfball, 0.022), (Skill.Kreativitaet, 0.021), (Skill.Ballgewinne, 0.011), (Skill.Ballbehauptung, 0.010)]),
+        new(true, EngineZone.AttackCentre, 7040, [(Skill.Kopfball, 0.162), (Skill.Schnelligkeit, 0.117), (Skill.Uebersicht, 0.099), (Skill.KurzePaesse, 0.092), (Skill.AlleinGegenTorwart, 0.079), (Skill.Torriecher, 0.069), (Skill.Schusskraft, 0.064), (Skill.Schusstechnik, 0.064), (Skill.Stellungsspiel, 0.056), (Skill.Antritt, 0.033), (Skill.Technik, 0.033), (Skill.Dribbling, 0.032), (Skill.Kreativitaet, 0.029), (Skill.Ballbehauptung, 0.027), (Skill.Volleys, 0.026)]),
+        new(true, EngineZone.AttackRight, 4281, [(Skill.Schnelligkeit, 0.180), (Skill.Uebersicht, 0.131), (Skill.KurzePaesse, 0.080), (Skill.Flanken, 0.067), (Skill.AlleinGegenTorwart, 0.067), (Skill.Dribbling, 0.061), (Skill.Kopfball, 0.060), (Skill.Schusstechnik, 0.055), (Skill.Torriecher, 0.054), (Skill.Schusskraft, 0.052), (Skill.Volleys, 0.052), (Skill.Technik, 0.038), (Skill.Antritt, 0.032), (Skill.LangePaesse, 0.025), (Skill.Stellungsspiel, 0.015), (Skill.Ballgewinne, 0.014)]),
+        new(false, EngineZone.BackLeft, 330, [(Skill.Schnelligkeit, 0.270), (Skill.Manndeckung, 0.239), (Skill.Zweikampf, 0.194), (Skill.Kopfball, 0.179), (Skill.Stellungsspiel, 0.085), (Skill.Antritt, 0.015)]),
+        new(false, EngineZone.BackCentre, 1593, [(Skill.Manndeckung, 0.195), (Skill.Kopfball, 0.173), (Skill.Zweikampf, 0.169), (Skill.Schnelligkeit, 0.132), (Skill.Stellungsspiel, 0.130), (Skill.Aufbauspiel, 0.072), (Skill.LangePaesse, 0.045), (Skill.KurzePaesse, 0.021), (Skill.Technik, 0.019), (Skill.Ballbehauptung, 0.019)]),
+        new(false, EngineZone.BackRight, 411, [(Skill.Aufbauspiel, 0.229), (Skill.Zweikampf, 0.221), (Skill.Schnelligkeit, 0.180), (Skill.Manndeckung, 0.146), (Skill.Stellungsspiel, 0.088), (Skill.Kopfball, 0.049), (Skill.Antritt, 0.029), (Skill.Uebersicht, 0.019), (Skill.KurzePaesse, 0.019), (Skill.Ballbehauptung, 0.015)]),
+        new(false, EngineZone.MidDeep, 189, [(Skill.Schnelligkeit, 0.296), (Skill.Manndeckung, 0.206), (Skill.Stellungsspiel, 0.132), (Skill.LangePaesse, 0.095), (Skill.Kopfball, 0.063), (Skill.Uebersicht, 0.053), (Skill.Zweikampf, 0.048), (Skill.Antritt, 0.032), (Skill.Ballbehauptung, 0.032), (Skill.Ballgewinne, 0.026), (Skill.Paraden, 0.016)]),
+        new(false, EngineZone.MidHigh, 46, [(Skill.Zweikampf, 0.326), (Skill.Manndeckung, 0.283), (Skill.Schnelligkeit, 0.130), (Skill.Kopfball, 0.065), (Skill.Uebersicht, 0.065), (Skill.Ballbehauptung, 0.065), (Skill.Stellungsspiel, 0.065)]),
+        new(false, EngineZone.MidCentre, 60, [(Skill.Kopfball, 0.217), (Skill.Manndeckung, 0.200), (Skill.Uebersicht, 0.167), (Skill.Zweikampf, 0.117), (Skill.Ballbehauptung, 0.067), (Skill.KurzePaesse, 0.067), (Skill.Schnelligkeit, 0.050), (Skill.Ballgewinne, 0.050), (Skill.Stellungsspiel, 0.033), (Skill.Aufbauspiel, 0.033)]),
+        new(false, EngineZone.AttackLeft, 22, [(Skill.Kopfball, 0.409), (Skill.Stellungsspiel, 0.318), (Skill.Manndeckung, 0.182), (Skill.Antritt, 0.091)]),
+        new(false, EngineZone.AttackCentre, 36, [(Skill.Stellungsspiel, 0.583), (Skill.KurzePaesse, 0.333), (Skill.Kopfball, 0.083)]),
+        new(false, EngineZone.AttackRight, 49, [(Skill.KurzePaesse, 0.286), (Skill.Uebersicht, 0.245), (Skill.LangePaesse, 0.122), (Skill.Stellungsspiel, 0.122), (Skill.Kopfball, 0.102), (Skill.Ballgewinne, 0.061), (Skill.Manndeckung, 0.061)]),
+        new(false, EngineZone.Keeper, 6112, [(Skill.Paraden, 0.328), (Skill.Reflexe, 0.319), (Skill.Fangsicherheit, 0.237), (Skill.Herauslaufen, 0.091), (Skill.Fausten, 0.011)]),
+    ];
 
     /// <summary>
-    /// Which scene roles a position plays. Assumption: the scenes store roles, not positions (the slot → position
-    /// part is not decoded yet), so this is how often a position typically starts, supports, finishes or defends.
+    /// Scene zones a position plays in. Left and right are pooled: the scenes use the left side about twice as often
+    /// (authoring, not a game rule) and the defending samples per side are small.
     /// </summary>
-    public static IReadOnlyList<(EngineRole Role, double Part)> RolesOf(Position p) => p switch
+    public static IReadOnlyList<EngineZone> ZonesOf(Position p) => p switch
     {
-        Position.TW => [(EngineRole.Keeper, 1)],
-        Position.IV or Position.LI => [(EngineRole.Defend, 0.75), (EngineRole.Starter, 0.25)],
-        Position.LAV or Position.RAV => [(EngineRole.Defend, 0.6), (EngineRole.Starter, 0.2), (EngineRole.Support, 0.2)],
-        Position.DM => [(EngineRole.Defend, 0.4), (EngineRole.Starter, 0.4), (EngineRole.Support, 0.2)],
-        Position.ZM => [(EngineRole.Starter, 0.35), (EngineRole.Support, 0.45), (EngineRole.Finish, 0.2)],
-        Position.LM or Position.RM => [(EngineRole.Starter, 0.2), (EngineRole.Support, 0.5), (EngineRole.Finish, 0.3)],
-        Position.OM => [(EngineRole.Support, 0.5), (EngineRole.Finish, 0.5)],
-        Position.LA or Position.RA => [(EngineRole.Support, 0.4), (EngineRole.Finish, 0.6)],
-        Position.HS => [(EngineRole.Support, 0.3), (EngineRole.Finish, 0.7)],
-        Position.ST => [(EngineRole.Support, 0.15), (EngineRole.Finish, 0.85)],
+        Position.TW => [EngineZone.Keeper],
+        Position.LAV or Position.RAV => [EngineZone.BackLeft, EngineZone.BackRight],
+        Position.IV or Position.LI => [EngineZone.BackCentre],
+        Position.DM => [EngineZone.MidDeep],
+        Position.ZM => [EngineZone.MidCentre],
+        Position.OM => [EngineZone.MidHigh],
+        Position.LM or Position.RM or Position.LA or Position.RA => [EngineZone.AttackLeft, EngineZone.AttackRight],
+        Position.ST => [EngineZone.AttackCentre],
+        Position.HS => [EngineZone.AttackCentre, EngineZone.MidHigh],
         _ => [],
     };
+
+    /// <summary>Below this summed weight a position's own defending checks are too few; its back zone stands in.</summary>
+    public const int MinDefendingWeight = 150;
+
+    private static IReadOnlyList<EngineZone> DefendingZonesOf(Position p)
+    {
+        var own = ZonesOf(p);
+        if (Zones.Where(z => !z.Attacking && own.Contains(z.Zone)).Sum(z => z.Weight) >= MinDefendingWeight) return own;
+        // forwards and wide midfielders hardly defend in the scenes: judge them like the back on their side
+        return p is Position.LM or Position.RM or Position.LA or Position.RA
+            ? [EngineZone.BackLeft, EngineZone.BackRight]
+            : [EngineZone.MidDeep];
+    }
+
+    /// <summary>Summed check weight per skill on a position: all checks, or only attacking / only defending ones.</summary>
+    private static Dictionary<Skill, double> Mix(Position p, bool? attacking)
+    {
+        var zones = attacking == false ? DefendingZonesOf(p) : ZonesOf(p);
+        var mix = new Dictionary<Skill, double>();
+        foreach (var z in Zones.Where(z => zones.Contains(z.Zone) && (attacking is null || z.Attacking == attacking)))
+            foreach (var (skill, share) in z.Shares)
+                if (!GuideData.SetPieceSkills.Contains(skill))
+                    mix[skill] = mix.GetValueOrDefault(skill) + z.Weight * share;
+        return mix;
+    }
+
+    private static readonly Dictionary<(Position, bool?), Dictionary<Skill, double>> Mixes =
+        (from p in Enum.GetValues<Position>() from a in new bool?[] { null, true, false } select (p, a))
+        .ToDictionary(x => x, x => Mix(x.p, x.a));
 
     private static readonly Dictionary<(Position, Skill), double> RelevanceTable = BuildRelevance();
 
@@ -62,11 +100,7 @@ public static class EngineData
         var d = new Dictionary<(Position, Skill), double>();
         foreach (var pos in Enum.GetValues<Position>())
         {
-            var mix = new Dictionary<Skill, double>();
-            foreach (var (role, part) in RolesOf(pos))
-                foreach (var (skill, share) in Shares[role])
-                    if (!GuideData.SetPieceSkills.Contains(skill))
-                        mix[skill] = mix.GetValueOrDefault(skill) + part * share;
+            var mix = Mixes[(pos, null)];
             if (mix.Count == 0) continue;
             var max = mix.Values.Max();
             foreach (var (skill, v) in mix) d[(pos, skill)] = v / max;
@@ -91,10 +125,14 @@ public static class EngineData
         GuideData.RelevantSkills(p).Select(x => x.Skill).Union(RelevantSkills(p).Select(x => x.Skill))
             .Select(s => (s, TrainingWeight(p, s))).Where(x => x.Item2 >= 0.1).OrderByDescending(x => x.Item2);
 
-    /// <summary>Weighted average skill value (−2…+2) of <paramref name="p"/> in the checks of <paramref name="role"/>.</summary>
-    public static double Score(Player p, EngineRole role)
+    /// <summary>
+    /// Weighted average skill value (−2…+2) of <paramref name="p"/> in the checks of <paramref name="position"/> when
+    /// its team attacks (<paramref name="attacking"/>) or defends.
+    /// </summary>
+    public static double Score(Player p, Position position, bool attacking)
     {
-        var shares = Shares[role].Where(x => !GuideData.SetPieceSkills.Contains(x.Skill)).ToList();
-        return shares.Sum(x => x.Share * p.SkillValue(x.Skill)) / shares.Sum(x => x.Share);
+        var mix = Mixes[(position, attacking)];
+        var total = mix.Values.Sum();
+        return total == 0 ? 0 : mix.Sum(kv => kv.Value * p.SkillValue(kv.Key)) / total;
     }
 }

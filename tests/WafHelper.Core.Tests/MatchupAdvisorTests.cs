@@ -55,35 +55,44 @@ public class MatchupAdvisorTests(ITestOutputHelper output)
     };
 
     [Fact]
-    public void Skill_edge_uses_the_engine_checks_of_defenders_and_finishers()
+    public void Skill_edge_uses_the_engine_checks_of_each_position()
     {
         var slowBack = P(1, (Skill.Schnelligkeit, -1));
         var fastStriker = P(2, (Skill.Schnelligkeit, 2), (Skill.Kopfball, 1), (Skill.AlleinGegenTorwart, 1));
-        var defending = MatchupAdvisor.SkillEdge([slowBack], [fastStriker], defending: true);
+        var defending = MatchupAdvisor.SkillEdge([(slowBack, Position.IV)], [(fastStriker, Position.ST)], defending: true);
         Assert.True(defending < -0.4, $"{defending}");
         // the same pair with us attacking: exactly the opposite
-        Assert.Equal(-defending, MatchupAdvisor.SkillEdge([fastStriker], [slowBack], defending: false), 9);
+        Assert.Equal(-defending, MatchupAdvisor.SkillEdge([(fastStriker, Position.ST)], [(slowBack, Position.IV)], defending: false), 9);
 
-        // Manndeckung is the defenders' most-checked skill; Dribbling barely counts for finishers
+        // a centre back defends with Manndeckung first; a striker barely needs Dribbling
         var marker = P(3, (Skill.Manndeckung, 2));
         var header = P(4, (Skill.Kopfball, 2));
         var dribbler = P(5, (Skill.Dribbling, 2));
-        Assert.True(MatchupAdvisor.SkillEdge([marker], [P(6)], defending: true) > MatchupAdvisor.SkillEdge([header], [P(6)], defending: true));
-        Assert.True(MatchupAdvisor.SkillEdge([P(7)], [dribbler], defending: true) > -0.1);
-        Assert.Equal(0, MatchupAdvisor.SkillEdge([], [fastStriker], defending: true));
+        Assert.True(MatchupAdvisor.SkillEdge([(marker, Position.IV)], [(P(6), Position.ST)], defending: true)
+                    > MatchupAdvisor.SkillEdge([(header, Position.IV)], [(P(6), Position.ST)], defending: true));
+        Assert.True(MatchupAdvisor.SkillEdge([(P(7), Position.IV)], [(dribbler, Position.ST)], defending: true) > -0.1);
+        // on the wing the same dribbler counts more
+        Assert.True(MatchupAdvisor.SkillEdge([(P(7), Position.LAV)], [(dribbler, Position.LA)], defending: true)
+                    < MatchupAdvisor.SkillEdge([(P(7), Position.IV)], [(dribbler, Position.ST)], defending: true));
+        Assert.Equal(0, MatchupAdvisor.SkillEdge([], [(fastStriker, Position.ST)], defending: true));
     }
 
     [Fact]
-    public void Engine_relevance_reflects_the_scene_checks()
+    public void Engine_relevance_differs_by_position()
     {
-        Assert.Equal(1, EngineData.Relevance(Position.IV, Skill.Manndeckung));
         Assert.True(EngineData.Relevance(Position.TW, Skill.Paraden) > 0.9);
         Assert.Equal(0, EngineData.Relevance(Position.TW, Skill.Abstoesse));
         Assert.Equal(0, EngineData.Relevance(Position.ST, Skill.Ausdauer));
-        // Übersicht counts only 0.25 for a striker's strength, but the engine checks it almost as often as pace
-        Assert.True(EngineData.Relevance(Position.ST, Skill.Uebersicht) > 0.8);
-        // set pieces are left to the taker
-        Assert.Equal(0, EngineData.Relevance(Position.DM, Skill.Freistoesse));
+        Assert.Equal(0, EngineData.Relevance(Position.DM, Skill.Freistoesse)); // set pieces are left to the taker
+        // centre backs head the ball and start the build-up; strikers are checked on heading most
+        Assert.Equal(1, EngineData.Relevance(Position.IV, Skill.Kopfball));
+        Assert.True(EngineData.Relevance(Position.IV, Skill.Aufbauspiel) > 0.8);
+        Assert.Equal(1, EngineData.Relevance(Position.ST, Skill.Kopfball));
+        // crosses come from the wings, long balls from deep
+        Assert.True(EngineData.Relevance(Position.LA, Skill.Flanken) > 2 * EngineData.Relevance(Position.ST, Skill.Flanken));
+        Assert.True(EngineData.Relevance(Position.DM, Skill.LangePaesse) > EngineData.Relevance(Position.OM, Skill.LangePaesse));
+        // left and right are pooled
+        Assert.Equal(EngineData.Relevance(Position.LAV, Skill.Flanken), EngineData.Relevance(Position.RAV, Skill.Flanken));
     }
 
     [Fact]

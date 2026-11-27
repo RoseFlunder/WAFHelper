@@ -410,7 +410,11 @@ Sum {1} · effort {2}/5</value></data>
   <data name="SetR_Trained" xml:space="preserve"><value>Training {0}.</value></data>
   <data name="SetR_NotTrained" xml:space="preserve"><value>Only {0} % trained – better not use it.</value></data>
   <data name="SetR_CounterUp" xml:space="preserve"><value>Suits this opponent (stronger or pressing high).</value></data>
-  <data name="SetR_LongShotsUp" xml:space="preserve"><value>The XI has good shooters.</value></data>
+  <data name="SetR_SceneFit" xml:space="preserve"><value> Match scenes: fit {0:+0.00;−0.00} – decided by {1}.</value></data>
+  <data name="SetR_SceneFitOpp" xml:space="preserve"><value> Match scenes: fit {0:+0.00;−0.00} (own XI {1:+0.00;−0.00}, opponent's defence {2:+0.00;−0.00}) – decided by {3}.</value></data>
+  <data name="SetR_CrossScenes" xml:space="preserve"><value> Match scenes: high balls {0:+0.00;−0.00}, low wing play {1:+0.00;−0.00} – decided by {2}.</value></data>
+  <data name="SetR_CornersBoxBetter" xml:space="preserve"><value> Corners into the box suit the XI better ({0}).</value></data>
+  <data name="SetR_SwitchScenes" xml:space="preserve"><value>The XI suits the switch-of-play scenes.</value></data>
   <data name="SetR_OffsideFast" xml:space="preserve"><value>Training {0}; the opponent has fast forwards – risky.</value></data>
   <data name="SetR_DribblingUp" xml:space="preserve"><value>Against the weaker opponent more risk pays off.</value></data>
   <data name="SetR_Diving" xml:space="preserve"><value>Training {0}; risks cards.</value></data>

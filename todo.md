@@ -1,6 +1,6 @@
 # WAF Co-Trainer – nächste Meilensteine
 
-Stand: 26.11.2026
+Stand: 27.11.2026
 
 Starten: `dotnet run --project src/WafHelper.App -c Release`
 
@@ -11,11 +11,12 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 - Verletzungen aus den Spielerdaten („verletzt bis“), Kader hakt Verletzte automatisch ab – geprüft gegen die Verletztenliste im Spiel (06.09. und 09.09.2027).
 - Datumswechsel geprüft: nach 3 simulierten Tagen sind Brunner und Eyüboğlu wieder verfügbar, Krasser/Klatt/Dehn mit 6/27/1 Tagen wie im Spiel.
 - **Spieldatum direkt gelesen** (`waf2024.exe + 0x16FB124`), Schätzung nur noch als Rückfall („≈“). *(noch committen)*
+- **Kaderplaner** (Tab „Kaderplaner“, `SquadPlanner`): Kadertiefe je Position in der empfohlenen Grundordnung (kein Backup / Schwachstelle / Vertrag läuft aus), eigener Nachwuchs (2. Mannschaft, U19 mit „letztem U19-Jahr“, auffällige U17), Scouting-Vorschläge im Rahmen von Transferbudget und Max.-Gehalt (Wechselbereitschaft, Ablöse/ablösefrei, Gehaltswunsch, Marktwert ≈, Spielertyp-Lücken, Charakter- und Verletzungshinweise, Potenzial), Vertragsempfehlungen (verlängern / kurz verlängern / auslaufen lassen / Transferliste). Neue Daten: **Vereins- und Mannschaftszugehörigkeit aller Spieler** (`ClubRoster`), **Marktwert-Jahreswerte** (`MarketValueTable`), **Verträge aller Vereine**, **Verletzungsanfälligkeit**. Geprüft gegen 2. Mannschaft (6) und U19 (5, davon 2 im letzten Jahr).
 
 ## ▶ Als Nächstes (Empfehlung)
 
 1. **Live-Spiel-Vorschläge** (M4b) – Plan in research/LIVE_MATCH.md; Tests + Tab „Spiel“ mit Handeingabe, dann Minute/Spielstand im Speicher suchen.
-2. **Marktwert dekodieren** (M5) – Schlüssel für die Gehaltsregel ab 31 (Referenz: Vukić 420 000 €, Božić 1,5 Mio €).
+2. **Kaderplaner im Spiel prüfen** (M5) – Vorschläge scouten, Wechselbereitschaft/Ablöse und Potenzial-Schätzung abgleichen.
 2. **Idealpunkte je Position** bestimmen (Koordinaten) für „wohin ziehen“-Hinweise.
 3. **Nachfolgende Trainingsziele (2–5)** finden (wie Ziel 1: Ziel im Spiel ändern, Speicher vergleichen).
 4. **Sperren/Gelbe Karten** (M1), sobald ein gesperrter Spieler als Referenz da ist.
@@ -85,12 +86,18 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 ## M5 · Kader & Nachwuchs
 
-- [ ] **2. Mannschaft, U19, U17** anzeigen (z. B. Krasser, Klatt, Dehn) – Kandidaten für Hochziehen. Stand 26.11.: nicht über Verträge (nur 6 Spieler außerhalb der Profis haben einen mit dem Verein), nicht über den Mannschaftsdatensatz der 2. Mannschaft (Kaderliste leer), nicht über Datensatz-Byte 36 → braucht die Kaderliste der 2. Mannschaft aus dem Spiel als Referenz (siehe SAVEFORMAT.md „Contracts“).
-- [ ] Kaderanalyse: Positionen ohne Backup, Altersstruktur, Spieler mit Potenzial (Talent, höchster Karrierewert).
+- [x] ~~**2. Mannschaft, U19, U17** anzeigen~~ – über die Vereinsliste (`ClubRoster`, SAVEFORMAT.md „Club roster“), im Kaderplaner mit Empfehlung (hochziehen / Vertrag im letzten U19-Jahr / entwickeln / keine Perspektive).
+- [x] ~~Kaderanalyse: Positionen ohne Backup, Spieler mit Potenzial~~ – Kaderplaner. Offen: Altersstruktur als Übersicht.
+- [ ] Kaderplaner im Spiel prüfen: Wechselbereitschaft und Ablöse der Vorschläge mit echten Verhandlungen abgleichen (Heuristik: Vereinsniveau Ø Top-14, Stammplatz, Zufriedenheit, Vertragsende); Potenzial-Schätzung mit dem „Entwicklungspotenzial“ im Spielerprofil (`ID_POTENZIAL_0…8`) kalibrieren.
+- [x] ~~Sprache im Kaderplaner~~ – Nationalität (Byte 56 = `ID_LAND_n`) → Sprachen des Landes; Kandidaten mit Vereinssprache bevorzugt (Deutschland, Österreich, Schweiz, Liechtenstein, Luxemburg optimal), Abzug bei „Wenige Kollegen mit gleicher Sprache“ / „Kaum Verständigung“ (eigene Trainersprachen im Tab mildern), Hinweis für eigene Spieler ohne Sprachpartner (Ilić, Božić).
+- [ ] **Gesprochene/gelernte Sprachen** der Spieler im Spielstand finden (nicht im Spielerdatensatz) – z. B. Ilić im Spiel prüfen: spricht er inzwischen Deutsch? Dann Warnung für ihn falsch. Ebenso die eigenen Sprachen des Trainers aus dem Spielstand lesen.
+- [ ] Liga/Land der Vereine bestimmen (Vorschläge bevorzugt aus Deutschland, Sprache/Scouting-Netzwerk) und die Transferliste des Spiels (Spieler „auf TL“) finden.
+- [ ] „Schwieriger Spieler“ und andere Spezialstatus (Positiver Typ, Träumt von großem Club …) dekodieren – bisher nur Hinweis aus Charakterwerten = 0.
+- [ ] Vereinsbudget (Transfer-/Gehaltsbudget) aus dem Spielstand lesen statt Eingabe im Tab.
 - [x] ~~**Vertragsende und Gehalt**~~ – Vertragsdatensätze (Start, Ende, Gehalt, drei weitere Werte); Tab „Verträge“ und Abschnitt „Vertrag & Gehalt“ im Spielerprofil: Gehalt gegen den Markt der eigenen Liga (526 Verträge), Richtwert für ein Angebot.
 - [x] ~~**Gehaltsbewertung des Spiels kalibrieren**~~ – an sechs Spielerprofilen: faires Gehalt = 0,915 × Liga-Markt bei der **Stärke** des Spielers, angemessen 91,5–109 %, stark überbezahlt ab 140 %; alle sechs stimmen. App zeigt „für beide Seiten akzeptabel: von – bis“.
 - [x] ~~Gehaltsbewertung neu kalibriert~~ – an zehn Profilen: nach **Stufe** (nicht Stärke, kein Torhüterfaktor – Vukić widerlegt beides), für Spieler ab 31 noch keine sichere Regel (Ochs, Niebuhr, Lühr, Ewers passen zu keiner Altersformel) – dort keine Bewertung; Vertragswerte benannt (Grundgehalt p.J., Handgeld, Sieg-, Einsatzprämie).
-- [ ] Marktwert finden (Vukić 420 000 €, Božić 1,5 Mio €) – nicht im Vertragsdatensatz; Gehaltsregel für Spieler ab 31 finden: vermutlich Marktwert oder höchster Karrierewert als zusätzliche Größe – beides noch nicht dekodiert.
+- [ ] Marktwert: Jahreswerte gefunden (`MarketValueTable`, ≈), der aktuelle Wert der Kaderliste (Vukić 440 000, Sinn 1,5 Mio) wird vom Spiel berechnet – Formel offen. Gehaltsregel für Spieler ab 31 damit neu prüfen.
 - [ ] Rückennummer, Einsätze/Tore der Saison dekodieren (Spielberichte mit Spieler-IDs als mögliche Quelle, Kaderliste vom 26.11.2026 als Referenz).
 
 ## M6 · Komfort & Auslieferung

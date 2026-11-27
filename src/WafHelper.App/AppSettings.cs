@@ -15,6 +15,12 @@ public sealed class AppSettings
     public string? SaveFolder { get; set; }
     /// <summary>Optional override; default is detected from Steam.</summary>
     public string? GameFolder { get; set; }
+    /// <summary>Kaderplaner: transfer budget (€); null = default.</summary>
+    public double? PlannerBudget { get; set; }
+    /// <summary>Kaderplaner: highest salary per year for new players (€); null = the squad's highest salary.</summary>
+    public double? PlannerMaxSalary { get; set; }
+    /// <summary>Kaderplaner: the manager's languages (game language IDs, 1 Deutsch, 2 Englisch, 4 Französisch); null = Deutsch.</summary>
+    public List<int>? CoachLanguages { get; set; }
 
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WafHelper", "settings.json");

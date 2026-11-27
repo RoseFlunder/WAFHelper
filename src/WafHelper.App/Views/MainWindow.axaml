@@ -90,7 +90,7 @@
     <DataTemplate x:Key="TrainingTemplate" x:DataType="vm:TrainingLineViewModel">
       <Border BorderBrush="{Binding Brush}" BorderThickness="3,0,0,0" Padding="8,4" Margin="0,3">
         <StackPanel>
-          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
           <TextBlock Text="{Binding Detail}" Classes="muted" TextWrapping="Wrap" />
         </StackPanel>
       </Border>
@@ -536,6 +536,68 @@
                   </StackPanel>
                 </StackPanel>
               </Panel>
+            </ScrollViewer>
+          </TabItem>
+
+          <TabItem Header="{l:Tr Ui_TabPlanner}">
+            <ScrollViewer>
+              <StackPanel Margin="6" Spacing="2">
+                <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerHint}" TextWrapping="Wrap" FontSize="12" />
+                <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerNoData}" IsVisible="{Binding !HasPlan}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding HasPlan}" Spacing="2">
+                  <WrapPanel Margin="0,6,0,2">
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,4">
+                      <TextBlock Text="{l:Tr Ui_PlannerBudget}" VerticalAlignment="Center" />
+                      <NumericUpDown Value="{Binding PlannerBudget}" Minimum="0" Maximum="100000000" Increment="50000"
+                                     FormatString="#,0" Width="150" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,4">
+                      <TextBlock Text="{l:Tr Ui_PlannerMaxSalary}" VerticalAlignment="Center" />
+                      <NumericUpDown Value="{Binding PlannerMaxSalary}" Minimum="0" Maximum="20000000" Increment="5000"
+                                     FormatString="#,0" Width="150" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,16,4">
+                      <TextBlock Text="{l:Tr Ui_PlannerCoachLanguages}" VerticalAlignment="Center" />
+                      <TextBox Text="{Binding CoachLanguagesText, UpdateSourceTrigger=LostFocus}" Width="240"
+                               ToolTip.Tip="{l:Tr Ui_PlannerCoachLanguagesHint}" />
+                    </StackPanel>
+                  </WrapPanel>
+                  <ItemsControl ItemsSource="{Binding PlanSummary}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerDepth}" />
+                  <ItemsControl ItemsSource="{Binding PlanDepth}" ItemTemplate="{StaticResource TrainingTemplate}" />
+
+                  <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerYouth}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerYouthHint}" TextWrapping="Wrap" FontSize="12" />
+                  <ItemsControl ItemsSource="{Binding PlanYouth}" ItemTemplate="{StaticResource TrainingTemplate}" />
+
+                  <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerScouting}" />
+                  <TextBlock Classes="muted" Text="{l:Tr Ui_PlannerScoutingHint}" TextWrapping="Wrap" FontSize="12" />
+                  <ItemsControl ItemsSource="{Binding PlanScouting}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:ScoutingNeedViewModel">
+                        <Border BorderBrush="{Binding Brush}" BorderThickness="3,0,0,0" Padding="8,4" Margin="0,6,0,2">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding Brief}" Classes="muted" TextWrapping="Wrap" />
+                            <TextBlock Text="{l:Tr Ui_PlannerNoTargets}" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !HasTargets}" />
+                            <ItemsControl ItemsSource="{Binding Targets}" ItemTemplate="{StaticResource TrainingTemplate}" Margin="8,2,0,0" />
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <TextBlock Classes="h2" Text="{l:Tr Ui_PlannerContracts}" />
+                  <ItemsControl ItemsSource="{Binding PlanContracts}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                </StackPanel>
+              </StackPanel>
             </ScrollViewer>
           </TabItem>
         </TabControl>

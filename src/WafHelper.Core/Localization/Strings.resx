@@ -432,4 +432,91 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Ui_Off" xml:space="preserve"><value>aus</value></data>
   <data name="Diff_In" xml:space="preserve"><value>Laut Empfehlung neu in die Startelf.</value></data>
   <data name="Diff_Out" xml:space="preserve"><value>Laut Empfehlung nicht in der Startelf.</value></data>
+  <data name="Ui_TabPlanner" xml:space="preserve"><value>Kaderplaner</value></data>
+  <data name="Ui_PlannerHint" xml:space="preserve"><value>Planung aus dem Spielstand: Kadertiefe in der empfohlenen Grundordnung, eigener Nachwuchs (2. Mannschaft, U19, auffällige U17), passende Spieler auf dem Markt und was mit den Verträgen passieren sollte. Marktwerte sind die Jahreswerte des Spiels (≈), Entwicklungspotenzial und Wechselbereitschaft sind Schätzungen – im Spiel scouten und prüfen.</value></data>
+  <data name="Ui_PlannerBudget" xml:space="preserve"><value>Transferbudget (€)</value></data>
+  <data name="Ui_PlannerMaxSalary" xml:space="preserve"><value>Max. Gehalt p.J. (€)</value></data>
+  <data name="Ui_PlannerDepth" xml:space="preserve"><value>Kadertiefe je Position</value></data>
+  <data name="Ui_PlannerYouth" xml:space="preserve"><value>Eigener Nachwuchs</value></data>
+  <data name="Ui_PlannerYouthHint" xml:space="preserve"><value>2. Mannschaft und U19 (U17 nur bei auffälligem Potenzial). Letztes U19-Jahr: am 30.6. 18 Jahre alt – danach Vertrag geben oder gehen lassen.</value></data>
+  <data name="Ui_PlannerScouting" xml:space="preserve"><value>Scouting &amp; Transfers</value></data>
+  <data name="Ui_PlannerScoutingHint" xml:space="preserve"><value>Nur Spieler, die ins Gehaltsgefüge passen (Gehaltswunsch ≤ Max. Gehalt), deren Ablöse ins Budget passt und die voraussichtlich wechseln würden. Spieler aus der U19/U17 anderer Vereine sind ausgenommen.</value></data>
+  <data name="Ui_PlannerContracts" xml:space="preserve"><value>Verträge: verlängern, auslaufen lassen, abgeben</value></data>
+  <data name="Ui_PlannerNoData" xml:space="preserve"><value>Keine Kaderplanung möglich (Kader, Vereinsliste oder Gehaltsmarkt nicht gefunden).</value></data>
+  <data name="Ui_PlannerNoTargets" xml:space="preserve"><value>Kein passender Spieler im Rahmen von Budget und Gehalt gefunden – Grenzen anheben oder im Spiel gezielt suchen.</value></data>
+  <data name="Plan_TypesShort" xml:space="preserve"><value>Spielertypen in der Startelf unter 2 (optimal sind 2 je Typ): {0} – bei Neuzugängen bevorzugen.</value></data>
+  <data name="Plan_WindowOpen" xml:space="preserve"><value>Transferfenster offen bis {0:dd.MM.yyyy}.</value></data>
+  <data name="Plan_WindowNext" xml:space="preserve"><value>Nächstes Transferfenster ab {0:dd.MM.yyyy} – jetzt scouten und verhandeln, der Wechsel erfolgt mit Öffnung des Fensters.</value></data>
+  <data name="Plan_SalaryStructure" xml:space="preserve"><value>Gehaltsgefüge: höchstes Gehalt {0}, Median {1} · Suche bis {2} Gehalt, Ablöse bis {3}.</value></data>
+  <data name="Plan_Difficult" xml:space="preserve"><value>Vorsicht, möglicherweise schwieriger Spieler: {0} = 0 (Teamgeist je −1)</value></data>
+  <data name="Plan_TraitZero" xml:space="preserve"><value>{0} = 0: kostet Teamgeist (−1)</value></data>
+  <data name="Plan_Injury" xml:space="preserve"><value>Verletzungsanfälligkeit: {0}</value></data>
+  <data name="Depth_NoBackup" xml:space="preserve"><value>Kein Backup – Ersatz braucht mindestens Stärke {0:0.0}</value></data>
+  <data name="Depth_WeakStarter" xml:space="preserve"><value>Schwachstelle: Stammspieler {0:0.0} gegen Ø Startelf {1:0.0} – Verstärkung lohnt</value></data>
+  <data name="Depth_Expiring" xml:space="preserve"><value>Vertrag läuft aus (ab 31 Jahren): {0} – Nachfolger planen</value></data>
+  <data name="Depth_Ok" xml:space="preserve"><value>gut besetzt</value></data>
+  <data name="Youth_PromoteNow" xml:space="preserve"><value>Jetzt hochziehen: schließt die Lücke als Backup {0} (Stärke {1:0.0})</value></data>
+  <data name="Youth_PromoteReady" xml:space="preserve"><value>Besser als der jetzige Ersatz {0} ({2}): Stärke {1:0.0} – hochziehen, sobald Platz ist</value></data>
+  <data name="Youth_LastYearSign" xml:space="preserve"><value>Letztes U19-Jahr: Vertrag geben (2. Mannschaft oder Profis) – Potenzial ≈ Stufe {0:0.0}</value></data>
+  <data name="Youth_LastYearRelease" xml:space="preserve"><value>Letztes U19-Jahr, Potenzial nur ≈ Stufe {0:0.0} – gehen lassen</value></data>
+  <data name="Youth_Develop" xml:space="preserve"><value>Entwicklungsfähig – Einsatzzeit in der eigenen Mannschaft, Potenzial ≈ Stufe {0:0.0}</value></data>
+  <data name="Youth_NoPerspective" xml:space="preserve"><value>Keine Perspektive für die Profis (Potenzial ≈ Stufe {0:0.0})</value></data>
+  <data name="Youth_Watch" xml:space="preserve"><value>Weiter beobachten (Potenzial ≈ Stufe {0:0.0})</value></data>
+  <data name="Scout_BriefBackup" xml:space="preserve"><value>Im Spiel suchen: {0}, Stärke ab {1:0.0}, bis 30 Jahre, Gehalt bis {2}</value></data>
+  <data name="Scout_BriefUpgrade" xml:space="preserve"><value>Im Spiel suchen: Stammspieler {0}, Stärke ab {1:0.0}, Gehalt bis {2}</value></data>
+  <data name="Target_NoClub" xml:space="preserve"><value>vereinslos</value></data>
+  <data name="Target_TypeMissing" xml:space="preserve"><value>bringt den fehlenden Typ {0}</value></data>
+  <data name="Target_TypeFew" xml:space="preserve"><value>stärkt den Typ {0} (nur 1 in der Startelf)</value></data>
+  <data name="Target_Line" xml:space="preserve"><value>{0} · {1} · {2} J. · {3} · Stufe {4} · Stärke {5:0.0} · Potenzial ≈ {6:0.0}</value></data>
+  <data name="Target_Money" xml:space="preserve"><value>Vertrag bis {0} · Gehalt jetzt {1} → Wunsch ≈ {2} · Marktwert ≈ {3} · Ablöse {4}</value></data>
+  <data name="Target_FeeFree" xml:space="preserve"><value>keine (vertragslos)</value></data>
+  <data name="Target_FeeSummer" xml:space="preserve"><value>ablösefrei ab Sommer (Winter ≈ {0})</value></data>
+  <data name="Target_Will" xml:space="preserve"><value>Wechselbereitschaft {0}: {1}</value></data>
+  <data name="Will_High" xml:space="preserve"><value>hoch</value></data>
+  <data name="Will_Medium" xml:space="preserve"><value>mittel</value></data>
+  <data name="Will_Free" xml:space="preserve"><value>vertragslos</value></data>
+  <data name="Will_Unknown" xml:space="preserve"><value>kein Verein bekannt</value></data>
+  <data name="Will_SecondTeam" xml:space="preserve"><value>spielt in einer 2. Mannschaft – Chance auf Profifußball</value></data>
+  <data name="Will_StepUp" xml:space="preserve"><value>Vereinsniveau Ø {0:0.0} gegen unser Ø {1:0.0} – für ihn kein Rückschritt</value></data>
+  <data name="Will_Bench" xml:space="preserve"><value>stärkerer Verein, aber dort kaum Stammplatz (Stammspieler ab Stufe {0:0})</value></data>
+  <data name="Will_Unhappy" xml:space="preserve"><value>stärkerer Verein, aber {0}</value></data>
+  <data name="Will_ContractEnds" xml:space="preserve"><value>stärkerer Verein, Vertrag läuft aus</value></data>
+  <data name="Contract_NoData" xml:space="preserve"><value>kein Vertrag gefunden</value></data>
+  <data name="Contract_Extend" xml:space="preserve"><value>Verlängern – angemessen {0:#,0} – {1:#,0} € p.J.</value></data>
+  <data name="Contract_ExtendShort" xml:space="preserve"><value>Nur kurz verlängern (1 Jahr): mit {0} baut er bald ab</value></data>
+  <data name="Contract_LetExpire" xml:space="preserve"><value>Auslaufen lassen (Marktwert ≈ {0}) – im Winter noch abgeben, falls ein Angebot kommt</value></data>
+  <data name="Contract_ExtendEarly" xml:space="preserve"><value>Früh verlängern: entwickelt sich noch – nach dem nächsten Stufenaufstieg wird es teurer</value></data>
+  <data name="Contract_TransferListSurplus" xml:space="preserve"><value>Auf die Transferliste: weder Stammspieler noch erster Ersatz (Marktwert ≈ {0}, spart {1} p.J.)</value></data>
+  <data name="Contract_TransferListVeteran" xml:space="preserve"><value>Auf die Transferliste, solange er noch Wert hat (≈ {0}; Gehalt {1}, ab 30 droht Abwertung)</value></data>
+  <data name="Contract_Keep" xml:space="preserve"><value>Kein Handlungsbedarf (Vertrag bis {0:dd.MM.yyyy})</value></data>
+  <data name="CAction_Extend" xml:space="preserve"><value>Verlängern</value></data>
+  <data name="CAction_ExtendShort" xml:space="preserve"><value>Kurz verlängern</value></data>
+  <data name="CAction_ExtendEarly" xml:space="preserve"><value>Früh verlängern</value></data>
+  <data name="CAction_LetExpire" xml:space="preserve"><value>Auslaufen lassen</value></data>
+  <data name="CAction_TransferList" xml:space="preserve"><value>Transferliste</value></data>
+  <data name="CAction_Keep" xml:space="preserve"><value>Behalten</value></data>
+  <data name="Team_Second" xml:space="preserve"><value>2. Mannschaft</value></data>
+  <data name="Team_U19" xml:space="preserve"><value>U19</value></data>
+  <data name="Team_U17" xml:space="preserve"><value>U17</value></data>
+  <data name="Team_First" xml:space="preserve"><value>Profis</value></data>
+  <data name="Youth_Line" xml:space="preserve"><value>{0} · {1} · {2} J. · {3} · Stufe {4} · {5}</value></data>
+  <data name="Youth_LastYearTag" xml:space="preserve"><value>letztes U19-Jahr</value></data>
+  <data name="Money" xml:space="preserve"><value>{0:#,0} €</value></data>
+  <data name="Money_Mio" xml:space="preserve"><value>{0:0.0} Mio €</value></data>
+  <data name="Depth_Fallback" xml:space="preserve"><value> (bester Ersatz jetzt: {0}, {1:0.0})</value></data>
+  <data name="Contract_LetExpireWeak" xml:space="preserve"><value>Auslaufen lassen: Schwachstelle der Startelf, Nachfolger holen (Marktwert ≈ {0})</value></data>
+  <data name="Ui_PlanBackup" xml:space="preserve"><value>Ersatz</value></data>
+  <data name="Ui_PlanLevel" xml:space="preserve"><value>Stufe</value></data>
+  <data name="Ui_PlanType" xml:space="preserve"><value>Spielertyp (geschätzt)</value></data>
+  <data name="Lang_Unknown" xml:space="preserve"><value>Sprache unbekannt</value></data>
+  <data name="Lang_Native" xml:space="preserve"><value>spricht {0} – optimal</value></data>
+  <data name="Lang_Speaks" xml:space="preserve"><value>spricht auch {0} – gut</value></data>
+  <data name="Lang_Teammates" xml:space="preserve"><value>spricht {0} wie {1} Mitspieler, aber kein {2} („Spricht Landessprache nicht“, lernt es mit der Zeit)</value></data>
+  <data name="Lang_FewTeammates" xml:space="preserve"><value>nur ein Mitspieler spricht {0}, kein {1} – „Wenige Kollegen mit gleicher Sprache“ macht unzufrieden</value></data>
+  <data name="Lang_CoachOnly" xml:space="preserve"><value>nur du sprichst {0}, kein Mitspieler, kein {1} – „Kaum Verständigung im Team“, Unzufriedenheit wahrscheinlich</value></data>
+  <data name="Lang_Nobody" xml:space="preserve"><value>niemand im Team spricht {0}, kein {1} – „Kaum Verständigung im Team“, sehr wahrscheinlich unzufrieden</value></data>
+  <data name="Plan_LanguageOk" xml:space="preserve"><value>Sprache: alle Spieler finden Gesprächspartner (Vereinssprache {0}).</value></data>
+  <data name="Plan_LanguageIssues" xml:space="preserve"><value>Sprachprobleme im Kader: {0} – ein Neuzugang mit derselben Sprache oder Geduld beim Sprachenlernen hilft.</value></data>
+  <data name="Ui_PlannerCoachLanguages" xml:space="preserve"><value>Deine Sprachen</value></data>
+  <data name="Ui_PlannerCoachLanguagesHint" xml:space="preserve"><value>Kommagetrennt, wie im Spiel (z. B. Deutsch, Englisch, Französisch). Spieler, die nur deine Sprache sprechen, sind etwas weniger problematisch. Sprachen der Spieler = Sprachen ihres Heimatlands; im Spiel dazugelernte Sprachen sind noch nicht lesbar.</value></data>
 </root>

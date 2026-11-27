@@ -45,6 +45,18 @@ public sealed class SaveGame
     /// <summary>Current contracts of all players of the league's first teams (salary market).</summary>
     public IReadOnlyList<(uint PlayerId, uint Club, Contract Contract)> LeagueContracts { get; init; } = [];
 
+    /// <summary>Newest contract of every player (any club; may have ended – compare with the game date).</summary>
+    public IReadOnlyDictionary<uint, (uint Club, Contract Contract)> AllContracts { get; init; } = new Dictionary<uint, (uint, Contract)>();
+
+    /// <summary>Club and team (first, second, U19, U17) of every player with a club.</summary>
+    public ClubRoster Roster { get; init; } = ClubRoster.Empty;
+
+    /// <summary>The game's latest yearly market value per player (see <see cref="MarketValueTable"/>).</summary>
+    public IReadOnlyDictionary<uint, (int Year, double Value)> MarketValues { get; init; } = new Dictionary<uint, (int, double)>();
+
+    /// <summary>Club ID of the manager's club (0 if unknown).</summary>
+    public int OwnClub => (int)(OwnTeam & 0xFFFFFF);
+
     /// <summary>Next match on or after <paramref name="today"/>.</summary>
     public Fixture? NextMatch(DateOnly today) => Fixtures.FirstOrDefault(f => f.Date >= today);
 
@@ -118,9 +130,16 @@ public static class SaveGameReader
             ? ownSheet.Squad
             : SquadLocator.Find(data, players.Keys, (blockStart, blockEnd));
         var contracts = ContractReader.Read(data, squadIds.Where(players.ContainsKey).ToList(), ownTeam, out var contractArea);
+        ct.ThrowIfCancellationRequested();
+        var allContracts = ContractReader.ReadAll(data, players, contractArea);
         // the league's first teams (team number 0) from the fixtures: their contracts are the salary market
         var leagueClubs = fixtures.Select(f => f.Opponent(ownTeam)).Append(ownTeam)
             .Where(t => t != 0 && t >> 24 == 0).Select(t => t & 0xFFFFFF).ToHashSet();
+        var anchors = squadIds.Where(players.ContainsKey).ToList();
+        var roster = ownTeam == 0 ? ClubRoster.Empty : ClubRoster.Read(data, anchors, (int)(ownTeam & 0xFFFFFF), players.ContainsKey);
+        var marketValues = gameDate is { } mvDate
+            ? MarketValueTable.Read(data, anchors, mvDate.Year, players.ContainsKey)
+            : new Dictionary<uint, (int, double)>();
         return new SaveGame
         {
             FilePath = path,
@@ -139,8 +158,12 @@ public static class SaveGameReader
             TeamSheets = sheets,
             TrainingGoals = TrainingTable.Read(data, squadIds.Where(players.ContainsKey).ToList()),
             Contracts = contracts,
-            LeagueContracts = leagueClubs.Count == 0 ? [] : ContractReader.ReadMarket(data, leagueClubs, players, contractArea)
-                .Where(c => gameDate is not { } today || c.Contract.End >= today).ToList(),
+            LeagueContracts = allContracts
+                .Where(kv => leagueClubs.Contains(kv.Value.Club) && (gameDate is not { } today || kv.Value.Contract.End >= today))
+                .Select(kv => (kv.Key, kv.Value.Club, kv.Value.Contract)).ToList(),
+            AllContracts = allContracts,
+            Roster = roster,
+            MarketValues = marketValues,
             FirstNames = first,
             LastNames = last,
             NameBlocks = nameBlocks,

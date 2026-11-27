@@ -260,6 +260,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         _suppressAvailability = false;
         UpdateSalaries();
         Recalculate();
+        UpdatePlanner();
         SelectedPlayer = null;
         if (selectedId is { } id && CurrentSquad.FirstOrDefault(p => p.Id == id) is { } sel) SelectPlayer(sel);
         else HasSelectedPlayer = false;

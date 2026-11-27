@@ -11,6 +11,8 @@ public sealed class Player
 
     public DateOnly? BirthDate { get; init; }
     public int HeightCm { get; init; }
+    /// <summary>Country ID (<c>ID_LAND_n</c>: 43 Deutschland, 139 Österreich, 162 Schweiz).</summary>
+    public int Nationality { get; init; }
     public int Talent { get; init; }
     public int Foot { get; init; }
 
@@ -44,6 +46,9 @@ public sealed class Player
 
     /// <summary>Fine satisfaction value 0..24 (level × 5 + step 0..4) – the bar in the player profile.</summary>
     public int SatisfactionScore { get; internal set; } = 12;
+
+    /// <summary>Injury proneness 0 "Sehr gering" … 4 "Stark erhöht" (✅ Sinn 1 "Recht gering"; changes during the game).</summary>
+    public int InjuryProneness { get; init; } = 2;
 
     public int Experience { get; init; }
     public int Hardness { get; init; }

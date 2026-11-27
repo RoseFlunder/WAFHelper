@@ -222,6 +222,47 @@ pays them ≈ 1.3 × more) but not monotonic → a hidden input (market value? h
 app gives no verdict from 31. Tried and rejected: a strength-based model and a
 goalkeeper factor (Vukić, TW at 5.7, is only "überbezahlt"), an age discount (Lühr is far above, Ewers far below).
 Margins are small (Welz 70 000 / Sinn 68 000 € on either side of the lower edge).
+## Club roster (club and team of every player)
+
+Found 27.11.2026 next to the own second team's players (`ClubRoster`). One table of **12-byte entries**, grouped by club
+(fixture ≈ raw 0x0309_398C, 84 803 entries, 83 153 players, all 1 771 clubs):
+
+| Offset | Content |
+|---|---|
+| +0 | u32 player ID; `0x7FFFFFFF` = free shirt number slot |
+| +4 | u16 club ID |
+| +6 | u8 **team**: 0 first team, 1 second team, **5 U19, 6 U17** (the editor DB numbers the youth teams 2 and 3) |
+| +7 | u8 team the player came from (own U19 products in the first team keep 5: Pauli, Weitzel; Krasser, Hollerer 5 in the second team) |
+| +8 | u8 9 (1 or 8 for 16 players), u8 shirt number (0 in the youth teams) |
+| +10 | u16 0 |
+
+Verified with the game: Oldenburg first team = the 24-man squad, second team 6 players (Silvestri, Yildirim, Freese,
+Hollerer, Krasser, Nachbaur), U19 5 (Klatt, Buck, Eyüboğlu, Steinlechner, Bretschneider – the two born 2009 in their
+last U19 year), U17 13. Players missing from the table (≈ 1 700) have no club; only those without a current contract
+are free agents. Second-team players often have no contract record at all.
+
+## Market value history
+
+Found 27.11.2026 (`MarketValueTable`): **24-byte records** `+0 u32 ?, +4 u32 ?, +8 u32 player ID, +12 u32 year,
++16 double market value (€)`, about four years per player (fixture ≈ raw 0x102A_F043, 316 700 records, values for
+84 679 players). Same values in RAM. The current year's value is **not** the live "Marktwert" column of the squad list
+(27.11.2026: Tölle 1.3 Mio both, Brunner 700 000 both, Vukić 400 000 vs. 440 000, Sinn 950 000 vs. 1.5 Mio,
+Kersten 32 000 vs. 19 000) – the game recomputes the live value (contract length, form, …) and keeps it only while the
+squad screen is open (a double at +384 of a UI structure, gone after closing). The app shows it as "≈".
+
+**Nationality** (byte 56) = the game's country ID `ID_LAND_n` (43 Deutschland, 139 Österreich, 162 Schweiz, 99 Kroatien;
+same IDs as `locavaluescountry.countryname` in the editor DB; the save's country-name pool lacks Liberia = 106, so pool
+index ≠ ID from there on). **Spoken languages are not in the player record** (no field or bit mask matches German vs.
+Croatian players) and the editor DB's player IDs don't match the save's; its country table has languages for 4
+countries only. The app therefore uses a hand-made country → languages table (`CountryLanguages`, language IDs
+`ID_SPRACHEN_n`); languages learned in the game remain unknown. Game reasons for dissatisfaction:
+`ID_ZUFRIEDENHEIT_PUNKT_40` "Kaum Verständigung im Team möglich", `_41` "Wenige Kollegen mit gleicher Sprache",
+`_42` "Spricht Landesprache nicht".
+
+**Injury proneness** (`92+0:3`) uses the game's five levels `ID_VERLETZUNGSANFAELLIGKEIT_0…4` (Sehr gering … Stark
+erhöht): Sinn 1 = "Recht gering" as in his profile. **Talent** `34+6:4` = `ID_TALENT_0…7` (0 none … 5 Jahrhunderttalent,
+6/7 special status; distribution 63 909 / 14 589 / 4 413 / 1 523 / 355 / 72).
+
 ## Current game date
 
 **Live (running game):** global u32 Julian day at **`waf2024.exe + 0x16FB124`** (`GameEdition.GameDateModuleOffset`) (module data, survives restarts

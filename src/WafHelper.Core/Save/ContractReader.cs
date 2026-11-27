@@ -67,6 +67,36 @@ public static class ContractReader
         return result.Values.ToList();
     }
 
+    /// <summary>
+    /// The newest contract of every player with any club (club IDs 1…4095), from the contract area ± 8 MB around
+    /// <paramref name="near"/> – the transfer market. Older contracts with former clubs are dropped.
+    /// </summary>
+    public static IReadOnlyDictionary<uint, (uint Club, Contract Contract)> ReadAll(byte[] data,
+        IReadOnlyDictionary<uint, Model.Player> players, (int From, int To) near)
+    {
+        var result = new Dictionary<uint, (uint, Contract)>();
+        if (near.To <= 0 || players.Count == 0) return result;
+        var maxId = players.Keys.Max();
+        var isPlayer = new bool[maxId + 1];
+        foreach (var id in players.Keys) isPlayer[id] = true;
+        var span = data.AsSpan();
+        var from = Math.Max(0, near.From - 8 * 1024 * 1024);
+        var to = Math.Min(span.Length - RecordSize, near.To + 8 * 1024 * 1024);
+        for (var i = from; i < to; i++)
+        {
+            var club = BinaryPrimitives.ReadUInt32LittleEndian(span[(i + 4)..]);
+            if (club is 0 or > 4095) continue;
+            var id = BinaryPrimitives.ReadUInt32LittleEndian(span[i..]);
+            if (id > maxId || !isPlayer[id]) continue;
+            // the start date is the cheapest strong check before decoding the doubles
+            var start = BinaryPrimitives.ReadUInt32LittleEndian(span[(i + 12)..]);
+            if (start is < 2_440_000 or > 2_475_000) continue;
+            if (Decode(span.Slice(i, RecordSize), id, club) is not { } c) continue;
+            if (!result.TryGetValue(id, out var old) || old.Item2.Start < c.Start) result[id] = (club, c);
+        }
+        return result;
+    }
+
     /// <summary>The own club's contract of every squad player (club ID = low 24 bits of the team reference).</summary>
     public static IReadOnlyDictionary<uint, Contract> Read(byte[] data, IReadOnlyCollection<uint> squad, uint ownTeam) =>
         Read(data, squad, ownTeam, out _);

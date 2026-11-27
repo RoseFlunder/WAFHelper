@@ -33,11 +33,17 @@ public static partial class GameTerms
             if (space <= 0 || !line.StartsWith("ID_", StringComparison.Ordinal)) continue;
             var key = line[..space];
             if (key.StartsWith("ID_POS_KURZ_") || key.StartsWith("ID_ATTRIBUT_") || key.StartsWith("ID_GLOSSAR_WORT_") ||
-                (key.StartsWith("ID_SPIELPHILOSOPHIE_") && key.Length == "ID_SPIELPHILOSOPHIE_0".Length))
+                (key.StartsWith("ID_SPIELPHILOSOPHIE_") && key.Length == "ID_SPIELPHILOSOPHIE_0".Length) ||
+                IsNumbered(key, "ID_LAND_") || IsNumbered(key, "ID_SPRACHEN_") || IsNumbered(key, "ID_TALENT_") ||
+                IsNumbered(key, "ID_VERLETZUNGSANFAELLIGKEIT_"))
                 _texts[key] = StripGenderMarkup(line[(space + 1)..].Trim());
         }
         LoadedFromGame = _texts.Count > 0;
     }
+
+    /// <summary>"ID_LAND_43" but not "ID_LAND_KUERZEL_43".</summary>
+    private static bool IsNumbered(string key, string prefix) =>
+        key.Length > prefix.Length && key.StartsWith(prefix, StringComparison.Ordinal) && key.AsSpan(prefix.Length).IndexOfAnyExceptInRange('0', '9') < 0;
 
     /// <summary>"{FF#Anführer|Anführerin}" → "Anführer".</summary>
     private static string StripGenderMarkup(string s) => GenderMarkup().Replace(s, m => m.Groups[1].Value);
@@ -95,6 +101,38 @@ public static partial class GameTerms
         4 => Get("ID_GLOSSAR_WORT_SELBSTSICHERHEIT", "Selbstsicherheit", "Confidence"),
         _ => Get("ID_GLOSSAR_WORT_VERHANDLUNGEN", "Verhandlungen", "Negotiations"),
     };
+
+    private static readonly string[] TalentDe = ["Kein besonderes Talent", "Talent", "Großes Talent", "Riesentalent", "Megatalent", "Jahrhunderttalent", "Unerfülltes Versprechen", "Ewiges Talent"];
+    private static readonly string[] TalentEn = ["No special talent", "Talent", "Hot prospect", "Huge prospect", "Mega prospect", "Prospect of the century", "Promise not yet fulfilled", "Never really made it"];
+
+    /// <summary>Talent 0..7 as the game names it (0 none … 5 Jahrhunderttalent, 6/7 special status).</summary>
+    public static string Talent(int value) => value is >= 0 and < 8
+        ? Get($"ID_TALENT_{value}", TalentDe[value], TalentEn[value])
+        : "?";
+
+    /// <summary>Country name (<c>ID_LAND_n</c>, same IDs as the player's nationality).</summary>
+    public static string Country(int id) => Get($"ID_LAND_{id}", $"#{id}", $"#{id}");
+
+    /// <summary>Language name (<c>ID_SPRACHEN_n</c>: 1 Deutsch, 2 Englisch, 4 Französisch …).</summary>
+    public static string Language(int id) => id switch
+    {
+        1 => Get("ID_SPRACHEN_1", "Deutsch", "German"),
+        2 => Get("ID_SPRACHEN_2", "Englisch", "English"),
+        3 => Get("ID_SPRACHEN_3", "Spanisch", "Spanish"),
+        4 => Get("ID_SPRACHEN_4", "Französisch", "French"),
+        _ => Get($"ID_SPRACHEN_{id}", $"#{id}", $"#{id}"),
+    };
+
+    /// <summary>All language IDs the game knows (1…117).</summary>
+    public const int LanguageCount = 117;
+
+    private static readonly string[] InjuryDe = ["Sehr gering", "Recht gering", "Normal", "Leicht erhöht", "Stark erhöht"];
+    private static readonly string[] InjuryEn = ["Very low", "Relatively minor", "Normal", "Slightly increased", "Significantly increased"];
+
+    /// <summary>Injury proneness 0..4 ("Sehr gering" … "Stark erhöht").</summary>
+    public static string InjuryProneness(int value) => value is >= 0 and < 5
+        ? Get($"ID_VERLETZUNGSANFAELLIGKEIT_{value}", InjuryDe[value], InjuryEn[value])
+        : "?";
 
     private static readonly string[] FallbackPositionsDe = ["-", "TW", "LAV", "RAV", "IV", "LI", "DM", "LM", "RM", "ZM", "OM", "LAS", "RAS", "HS", "ST"];
     private static readonly string[] FallbackPositionsEn = ["-", "GK", "LWB", "RWB", "CD", "SW", "DM", "LM", "RM", "CM", "AM", "LA", "RA", "DF", "ST"];

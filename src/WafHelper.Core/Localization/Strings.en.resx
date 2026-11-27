@@ -525,4 +525,7 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Ui_PageMatchday" xml:space="preserve"><value>Matchday</value></data>
   <data name="Ui_PageSquad" xml:space="preserve"><value>Squad &amp; contracts</value></data>
   <data name="Ui_SelectPlayerTraining" xml:space="preserve"><value>Click a player on the „Matchday“ page to see his training goals.</value></data>
+  <data name="Hint_MatrixLocked" xml:space="preserve"><value>Not choosable yet in the development matrix (needs an adjacent strength first): {0}</value></data>
+  <data name="Hint_MatrixNothing" xml:space="preserve"><value>The development matrix offers no useful goal for this position right now and there are no weaknesses – consider re-rolling the options in the game (3 action points).</value></data>
+  <data name="Hint_MatrixWeakness" xml:space="preserve"><value>Weaknesses on an edge block the way beyond – removing {0} may unlock nodes.</value></data>
 </root>

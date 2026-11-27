@@ -106,4 +106,5 @@ public sealed class FormationOptionViewModel(LineupProposal proposal, bool recom
 public sealed record BarViewModel(string Label, double Percent, string ValueText, IBrush Brush, string Tooltip = "");
 
 /// <summary>A training goal line.</summary>
-public sealed record TrainingLineViewModel(string Title, string Detail, IBrush Brush);
+/// <param name="Select">Optional click action (e.g. show the player's training goals).</param>
+public sealed record TrainingLineViewModel(string Title, string Detail, IBrush Brush, IRelayCommand? Select = null);

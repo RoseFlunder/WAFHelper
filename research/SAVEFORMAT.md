@@ -263,6 +263,16 @@ because they assumed nationality-based languages. The country table `CountryLang
 Game reasons for dissatisfaction: `ID_ZUFRIEDENHEIT_PUNKT_40` "Kaum Verständigung im Team möglich", `_41` "Wenige
 Kollegen mit gleicher Sprache", `_42` "Spricht Landesprache nicht".
 
+**Development matrix** ("Trainingsziel ändern", found 27.11.2026 with Bluhm's, Kast's and Fritsche's screens): bytes
+**184–236** = 42 entries × 10 bits (42 = options of a Jahrhunderttalent), low 6 bits skill (record skill enum), high
+4 bits state, 512 = empty. States: **2** learned (green), **3** learned second level ++ (own node, Fritsche: Zweikampf),
+**6** choosable now (white, edge to a learned node), **7** second level choosable (Niebuhr: Ballgewinne +1 → +2),
+**8** locked (faded; needs an adjacent strength, and a weakness on the edge blocks it – Fritsche's Manndeckung waits
+for his Übersicht −2), **9** second level locked. Weaknesses are not nodes of their own: they can always be trained.
+The graph's edges are not in the record (fixed geometry, nodes assigned per player) – the states already say what is
+reachable. Every squad player's current goal is choosable or a weakness (test). Bluhm's free-kick-wall node is skill 19,
+which `Skill` calls "Freistöße TW" – the 19/20 (and 14/15) names may be swapped, still to check.
+
 **Injury proneness** (`92+0:3`) uses the game's five levels `ID_VERLETZUNGSANFAELLIGKEIT_0…4` (Sehr gering … Stark
 erhöht): Sinn 1 = "Recht gering" as in his profile. **Talent** `34+6:4` = `ID_TALENT_0…7` (0 none … 5 Jahrhunderttalent,
 6/7 special status; distribution 63 909 / 14 589 / 4 413 / 1 523 / 355 / 72).

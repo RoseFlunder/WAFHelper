@@ -303,13 +303,16 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         if (value is not null) SelectPlayer(value.Player);
     }
 
-    private void SelectPlayer(Player p)
+    private void SelectPlayer(Player p) => SelectPlayer(p, switchTab: true);
+
+    /// <param name="switchTab">Show the profile tab on the matchday page (not when picking on the training page).</param>
+    private void SelectPlayer(Player p, bool switchTab)
     {
         // the game's date, not the computer's: ages (and the veteran pay rule) depend on it
         SelectedPlayer = new PlayerDetailViewModel(p, _evaluator, GameDate ?? DateOnly.FromDateTime(DateTime.Today),
             CurrentTrainingGoals.GetValueOrDefault(p.Id), _save?.Contracts.GetValueOrDefault(p.Id), _salaryMarket);
         HasSelectedPlayer = true;
-        SelectedTab = PlayerTabIndex;
+        if (switchTab) SelectedTab = PlayerTabIndex;
     }
 
     /// <summary>

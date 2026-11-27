@@ -83,3 +83,42 @@ public class TrainingTableTests(ITestOutputHelper output)
         Assert.Equal(s.Squad.Count, goals.Count);
     }
 }
+
+/// <summary>Development matrix (record bytes 184–236) against the "Trainingsziel ändern" screens of 27.11.2026.</summary>
+public class SkillMatrixTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    [Fact]
+    public void Bluhm_and_Fritsche_match_the_game()
+    {
+        if (Fixtures.OldenburgSave.Value is not { } s) return;
+        var bluhm = s.Players[43104];
+        Assert.Equal([Model.Skill.Einwuerfe, Model.Skill.Zweikampf, Model.Skill.Aufbauspiel, Model.Skill.Ballgewinne],
+            bluhm.SkillOptions.Where(o => o.State == Model.SkillOptionState.Learned).Select(o => o.Skill));
+        Assert.Contains(Model.Skill.Stellungsspiel, bluhm.ChoosableSkills);
+        Assert.Contains(Model.Skill.Antritt, bluhm.ChoosableSkills);
+        Assert.Contains(Model.Skill.Kopfball, bluhm.ChoosableSkills);
+        Assert.DoesNotContain(Model.Skill.Flanken, bluhm.ChoosableSkills); // faded node
+
+        var fritsche = s.Players[39345];
+        Assert.Equal([Model.Skill.Flanken], fritsche.ChoosableSkills);
+        Assert.Contains(fritsche.SkillOptions, o => o.Skill == Model.Skill.Zweikampf && o.State == Model.SkillOptionState.LearnedTwice);
+        var plan = Coach.TrainingAdvisor.ForPlayer(fritsche);
+        output.WriteLine(string.Join(", ", plan.Goals.Select(g => $"{g.Skill} {g.Current}→{g.Target}")));
+        output.WriteLine(string.Join(" | ", plan.Hints));
+        // weaknesses are always allowed, strengths only from the matrix: no Ausdauer, Technik, Torriecher yet
+        Assert.All(plan.Goals, g => Assert.True(g.Current < 0 || g.Skill == Model.Skill.Flanken, g.Skill.ToString()));
+        Assert.Contains(plan.Goals, g => g.Skill == Model.Skill.Uebersicht);
+    }
+
+    [Fact]
+    public void Every_current_goal_is_choosable_or_a_weakness()
+    {
+        if (Fixtures.OldenburgSave.Value is not { } s) return;
+        foreach (var p in s.Squad.Where(p => s.TrainingGoals.ContainsKey(p.Id)))
+        {
+            var goal = s.TrainingGoals[p.Id].Skill;
+            output.WriteLine($"{p.ShortName,-24} {goal,-18} {p.SkillValue(goal),2} options: {string.Join(" ", p.SkillOptions.Select(o => $"{o.Skill}:{(int)o.State}"))}");
+            Assert.True(p.SkillValue(goal) < 0 || p.ChoosableSkills.Contains(goal), $"{p.ShortName}: {goal}");
+        }
+    }
+}

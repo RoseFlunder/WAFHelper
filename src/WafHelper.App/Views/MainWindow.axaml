@@ -529,7 +529,16 @@
                   <StackPanel IsVisible="{Binding HasGoalsInGame}">
                     <TextBlock Classes="h2" Text="{l:Tr Ui_GoalsInGame}" />
                     <TextBlock Classes="muted" Text="{l:Tr Ui_GoalsInGameHint}" TextWrapping="Wrap" FontSize="12" />
-                    <ItemsControl ItemsSource="{Binding GoalsInGame}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                    <ItemsControl ItemsSource="{Binding GoalsInGame}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TrainingLineViewModel">
+                          <Button Classes="flat" Command="{Binding Select}" HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Stretch" Padding="0" Margin="0,1">
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TrainingTemplate}" />
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                   </StackPanel>
                 </StackPanel>
               </ScrollViewer>
@@ -542,6 +551,13 @@
                   <StackPanel IsVisible="{Binding HasSelectedPlayer}">
                     <TextBlock Text="{Binding SelectedPlayer.Header}" FontWeight="SemiBold" />
                     <ItemsControl ItemsSource="{Binding SelectedPlayer.Training}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                    <ItemsControl ItemsSource="{Binding SelectedPlayer.Hints}" Margin="0,8,0,0">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,1" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                   </StackPanel>
                 </StackPanel>
               </ScrollViewer>

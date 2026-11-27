@@ -27,10 +27,14 @@ public static class TrainingAdvisor
         var age = p.Age(today ?? DateOnly.FromDateTime(DateTime.Today)) ?? 25;
         var candidates = new List<TrainingGoal>();
 
+        // development matrix: a weakness can always be trained; a new strength (or the next +) only when its node has an
+        // edge to a learned one – the game offers exactly the "choosable" nodes
+        var choosable = p.HasSkillMatrix ? p.ChoosableSkills.ToHashSet() : null;
         foreach (var (skill, weight) in GuideData.RelevantSkills(pos))
         {
             var cur = p.SkillValue(skill);
             if (cur >= 2) continue;
+            if (choosable is not null && cur >= 0 && !choosable.Contains(skill)) continue;
             var target = cur + 1;
             var learn = GuideData.LearnTime(skill);
             var ageFactor = GuideData.AgeDependent(skill) && age > 28 ? 0.6 : 1.0;
@@ -44,6 +48,21 @@ public static class TrainingAdvisor
 
         var goals = candidates.OrderByDescending(g => g.Gain).Take(5).ToList();
         var hints = new List<string>();
+        if (choosable is not null)
+        {
+            // useful skills the matrix offers only later (they need another strength next to them first)
+            var locked = p.SkillOptions.Where(o => o.State is SkillOptionState.Locked or SkillOptionState.LockedTwice
+                                                   && p.SkillValue(o.Skill) >= 0 && GuideData.Weight(pos, o.Skill) >= 0.5)
+                .Select(o => o.Skill).Distinct().ToList();
+            if (locked.Count > 0)
+            {
+                hints.Add(Loc.F("Hint_MatrixLocked", string.Join(", ", locked.Select(s => s.Text()))));
+                // a weakness lying on an edge blocks that edge (Fritsche: Manndeckung only after Übersicht −)
+                var weaknesses = p.Skills.Where(kv => kv.Value < 0).Select(kv => kv.Key.Text()).ToList();
+                if (weaknesses.Count > 0) hints.Add(Loc.F("Hint_MatrixWeakness", string.Join(", ", weaknesses)));
+            }
+            if (goals.Count == 0) hints.Add(Loc.T("Hint_MatrixNothing"));
+        }
         var critical = pos == Position.TW ? 35 : 31;
         if (age >= critical)
             hints.Add(Loc.F("Hint_Age", critical, string.Join(", ", GuideData.DecayingWithAge.Select(s => s.Text()))));

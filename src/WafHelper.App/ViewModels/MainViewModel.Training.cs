@@ -38,7 +38,9 @@ public partial class MainViewModel
                      .OrderByDescending(x => x.check.Verdict).ThenBy(x => x.p.MainPosition))
         {
             var line = PlayerDetailViewModel.GoalLine(p, goal, check);
-            GoalsInGame.Add(new TrainingLineViewModel($"{p.ShortName} · {line.Title}", line.Detail, line.Brush));
+            var player = p;
+            GoalsInGame.Add(new TrainingLineViewModel($"{p.ShortName} · {line.Title}", line.Detail, line.Brush,
+                new RelayCommand(() => SelectPlayer(player, switchTab: false))));
         }
         HasGoalsInGame = GoalsInGame.Count > 0;
     }

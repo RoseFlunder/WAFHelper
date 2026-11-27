@@ -569,6 +569,9 @@ TABLE = [
     ("Ui_PageMatchday", "Spieltag", "Matchday"),
     ("Ui_PageSquad", "Kader & Verträge", "Squad & contracts"),
     ("Ui_SelectPlayerTraining", "Im Tab „Spieltag“ einen Spieler anklicken, um seine Trainingsziele zu sehen.", "Click a player on the „Matchday“ page to see his training goals."),
+    ("Hint_MatrixLocked", "Laut Entwicklungsmatrix noch nicht wählbar (erst über eine angrenzende Stärke erreichbar): {0}", "Not choosable yet in the development matrix (needs an adjacent strength first): {0}"),
+    ("Hint_MatrixNothing", "Die Entwicklungsmatrix bietet für diese Position gerade kein sinnvolles Ziel – Schwächen gibt es keine; ggf. Lernmöglichkeiten im Spiel neu auswürfeln (3 Aktionspunkte).", "The development matrix offers no useful goal for this position right now and there are no weaknesses – consider re-rolling the options in the game (3 action points)."),
+    ("Hint_MatrixWeakness", "Schwächen auf einer Kante sperren den Weg dahinter – das Beheben von {0} kann gesperrte Knoten freigeben.", "Weaknesses on an edge block the way beyond – removing {0} may unlock nodes."),
 ]
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>

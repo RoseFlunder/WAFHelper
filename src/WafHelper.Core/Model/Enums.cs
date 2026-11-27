@@ -24,6 +24,26 @@ public enum Skill : byte
 
 public enum PlayerType { Anfuehrer, Kuenstler, Analytiker, Teamspieler }
 
+/// <summary>State of a node in the development matrix (upper 4 bits of a matrix entry).</summary>
+public enum SkillOptionState
+{
+    /// <summary>Learned strength (green node).</summary>
+    Learned = 2,
+    /// <summary>Learned second level (++), its own node (Fritsche: Zweikampf ++).</summary>
+    LearnedTwice = 3,
+    /// <summary>Can be chosen as training goal now (white node, edge to a learned one).</summary>
+    Choosable = 6,
+    /// <summary>Second level (+ → ++) can be chosen now (Niebuhr: Ballgewinne +1 in training).</summary>
+    ChoosableTwice = 7,
+    /// <summary>Visible but not reachable yet (faded node) – needs an adjacent strength, and no weakness on the edge.</summary>
+    Locked = 8,
+    /// <summary>Second level not reachable yet.</summary>
+    LockedTwice = 9,
+}
+
+/// <summary>A node of the development matrix. States other than the named ones (seen: 7, 9) are kept as they are.</summary>
+public readonly record struct SkillOption(Skill Skill, SkillOptionState State);
+
 public enum Line { Tor, Abwehr, Mittelfeld, Angriff }
 
 /// <summary>Satisfaction levels as stored by the game (record byte 256, bits 3–5).</summary>

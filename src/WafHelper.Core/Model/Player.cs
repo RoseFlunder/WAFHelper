@@ -20,6 +20,20 @@ public sealed class Player
     /// <summary>Language the player is learning (0 = none) and its progress in %.</summary>
     public int LearningLanguage { get; init; }
     public int LearningProgress { get; init; }
+
+    /// <summary>
+    /// The player's development matrix ("Trainingsziel ändern"): skill nodes with their state – learned strengths,
+    /// options he can choose now (an edge to a learned node) and locked nodes further out. Weaknesses are not part of it;
+    /// they can always be trained.
+    /// </summary>
+    public IReadOnlyList<SkillOption> SkillOptions { get; init; } = [];
+
+    /// <summary>Skills the player can choose as a new strength right now.</summary>
+    public IEnumerable<Skill> ChoosableSkills => SkillOptions
+        .Where(o => o.State is SkillOptionState.Choosable or SkillOptionState.ChoosableTwice).Select(o => o.Skill);
+
+    /// <summary>True when the matrix is known (record bytes 184–236 filled).</summary>
+    public bool HasSkillMatrix => SkillOptions.Count > 0;
     public int Talent { get; init; }
     public int Foot { get; init; }
 

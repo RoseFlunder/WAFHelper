@@ -43,6 +43,29 @@ public static class RecordLayout
             ? DateOnly.FromDayNumber((int)(jd - JulianDayOfDateOnlyMin))
             : null;
 
+    public const int SkillMatrixOffset = 184, SkillMatrixEntries = 42;
+    private const int EmptyMatrixEntry = 512;
+
+    /// <summary>
+    /// Development matrix: 42 entries × 10 bits from byte 184 (42 = options of a Jahrhunderttalent); low 6 bits skill,
+    /// high 4 bits state (2 learned, 6 choosable, 8 locked); 512 = empty. Verified on Bluhm's and Kast's matrices
+    /// (27.11.2026).
+    /// </summary>
+    public static IReadOnlyList<SkillOption> DecodeSkillMatrix(ReadOnlySpan<byte> rec)
+    {
+        if (rec.Length < SkillMatrixOffset + (SkillMatrixEntries * 10 + 7) / 8) return [];
+        var list = new List<SkillOption>();
+        for (var i = 0; i < SkillMatrixEntries; i++)
+        {
+            var bit = i * 10;
+            var v = B(rec, SkillMatrixOffset + bit / 8, bit % 8, 10);
+            var skill = v & 63;
+            if (v == EmptyMatrixEntry || skill is 0 or > 37) continue;
+            list.Add(new SkillOption((Skill)skill, (SkillOptionState)(v >> 6)));
+        }
+        return list;
+    }
+
     public static Player Decode(ReadOnlySpan<byte> rec, IReadOnlyList<string> firstNames, IReadOnlyList<string> lastNames)
     {
         var fi = B(rec, 8, 0, 18);
@@ -91,6 +114,7 @@ public static class RecordLayout
             SatisfactionScore = Math.Clamp(B(rec, 256, 3, 3), 0, 4) * 5 + Math.Min(B(rec, 256, 0, 3), 4),
             Character = [B(rec, 80, 0, 3), B(rec, 80, 3, 3), B(rec, 80, 6, 3), B(rec, 81, 1, 3), B(rec, 81, 4, 3), B(rec, 81, 7, 3)],
             InjuryProneness = Math.Min(B(rec, 92, 0, 3), 4),
+            SkillOptions = DecodeSkillMatrix(rec),
             FlexibilitySkill = B(rec, 92, 3, 3),
             FlexibilityWill = B(rec, 92, 6, 3),
             Experience = B(rec, 93, 1, 3),

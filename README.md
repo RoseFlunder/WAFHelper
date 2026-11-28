@@ -49,6 +49,15 @@ database). Put your own save there to run those tests; they skip silently when t
 
 ### Release (single file)
 
+GitHub Actions (`.github/workflows/build.yml`) builds and tests every push. A version tag publishes the single-file exe
+as a GitHub release:
+
+```powershell
+git tag v0.2.0; git push origin v0.2.0
+```
+
+Local build:
+
 ```powershell
 .\tools\publish.ps1
 ```

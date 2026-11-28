@@ -28,7 +28,8 @@ public sealed record ManagerRecord(uint Id, int Nationality, IReadOnlyList<int> 
         foreach (var f in firstIdx)
             foreach (var l in lastIdx)
             {
-                var block = (ulong)f | ((ulong)l << 18);
+                // 36-bit block: keep it 64-bit; indices are non-negative, cast via uint (no sign extension)
+                var block = (ulong)(uint)f | ((ulong)(uint)l << 18);
                 BinaryPrimitives.WriteUInt32LittleEndian(pattern, (uint)block);
                 for (var from = 0; from < data.Length;)
                 {

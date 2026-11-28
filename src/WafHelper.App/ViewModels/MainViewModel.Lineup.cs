@@ -113,7 +113,20 @@ public partial class MainViewModel
                 p.StartingEleven.Count == 0 ? 0 : p.StartingEleven.Average(x => x.Rating.Strength)),
             p.StartingEleven.Select(a => new PitchSlotViewModel(a, SelectPlayer, diff(a))).ToList(),
             p.Bench.Select((b, i) => new BenchItemViewModel(b, i + 1, SelectPlayer)).ToList(),
+            Reserves(p),
             accent);
+
+    /// <summary>Everybody of the squad outside the eleven and the bench, in squad-list order; unavailable ones dimmed.</summary>
+    private List<BenchItemViewModel> Reserves(LineupProposal p)
+    {
+        var used = p.StartingEleven.Select(a => a.Player.Id).Concat(p.Bench.Select(b => b.Player.Id)).ToHashSet();
+        return Squad.Where(r => !used.Contains(r.Player.Id))
+            .Select(r => new BenchItemViewModel(
+                new BenchPick(r.Player, r.Player.MainPosition, _evaluator.Rate(r.Player, r.Player.MainPosition),
+                    Loc.T(r.IsAvailable ? "Reserve_Available" : "Reserve_Unavailable"), PlayerTypeEstimator.Estimate(r.Player)),
+                0, SelectPlayer, unavailable: !r.IsAvailable))
+            .ToList();
+    }
 
     /// <summary>The lineup currently set in the game (live mode), placed at the game's own pitch coordinates.</summary>
     private LineupProposal? BuildInGameProposal() =>

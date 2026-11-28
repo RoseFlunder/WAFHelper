@@ -69,10 +69,12 @@ public sealed partial class PitchSlotViewModel(SlotAssignment a, Action<Player> 
     private void Select() => select(a.Player);
 }
 
-/// <summary>A bench player.</summary>
-public sealed partial class BenchItemViewModel(BenchPick b, int number, Action<Player> select) : ViewModelBase
+/// <summary>A bench player (<paramref name="number"/> 1–9), or a reserve outside the matchday squad (0, no slot label).</summary>
+public sealed partial class BenchItemViewModel(BenchPick b, int number, Action<Player> select, bool unavailable = false) : ViewModelBase
 {
-    public string Slot => $"B{number}";
+    public string Slot => number > 0 ? $"B{number}" : "";
+    /// <summary>Reserves that are injured, suspended or unticked in the squad list are dimmed.</summary>
+    public double Opacity => unavailable ? 0.45 : 1;
     public Player Player => b.Player;
     public string Position => b.CoversPosition.Text();
     public string Name => b.Player.LastName;
@@ -93,7 +95,11 @@ public sealed record PitchViewModel(
     string Subtitle,
     IReadOnlyList<PitchSlotViewModel> Slots,
     IReadOnlyList<BenchItemViewModel> Bench,
-    IBrush Accent);
+    IReadOnlyList<BenchItemViewModel> Reserves,
+    IBrush Accent)
+{
+    public bool HasReserves => Reserves.Count > 0;
+}
 
 /// <summary>Entry of the formation selector.</summary>
 public sealed class FormationOptionViewModel(LineupProposal proposal, bool recommended)

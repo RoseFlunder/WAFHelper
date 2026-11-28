@@ -210,6 +210,9 @@
   <data name="Ui_Average" xml:space="preserve"><value>Ø</value></data>
   <data name="Ui_StartingEleven" xml:space="preserve"><value>Startelf</value></data>
   <data name="Ui_Bench" xml:space="preserve"><value>Bank</value></data>
+  <data name="Ui_Reserves" xml:space="preserve"><value>Reservisten</value></data>
+  <data name="Reserve_Available" xml:space="preserve"><value>Reservist – nicht im Spieltagskader</value></data>
+  <data name="Reserve_Unavailable" xml:space="preserve"><value>nicht verfügbar (verletzt, gesperrt oder abgehakt)</value></data>
   <data name="Ui_Notes" xml:space="preserve"><value>Hinweise</value></data>
   <data name="Ui_TabTactic" xml:space="preserve"><value>Taktik</value></data>
   <data name="Ui_TabTraining" xml:space="preserve"><value>Training</value></data>

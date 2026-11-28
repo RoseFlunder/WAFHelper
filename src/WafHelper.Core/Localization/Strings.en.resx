@@ -210,6 +210,9 @@
   <data name="Ui_Average" xml:space="preserve"><value>avg</value></data>
   <data name="Ui_StartingEleven" xml:space="preserve"><value>Starting eleven</value></data>
   <data name="Ui_Bench" xml:space="preserve"><value>Bench</value></data>
+  <data name="Ui_Reserves" xml:space="preserve"><value>Reserves</value></data>
+  <data name="Reserve_Available" xml:space="preserve"><value>Reserve – not in the matchday squad</value></data>
+  <data name="Reserve_Unavailable" xml:space="preserve"><value>unavailable (injured, suspended or unticked)</value></data>
   <data name="Ui_Notes" xml:space="preserve"><value>Notes</value></data>
   <data name="Ui_TabTactic" xml:space="preserve"><value>Tactics</value></data>
   <data name="Ui_TabTraining" xml:space="preserve"><value>Training</value></data>

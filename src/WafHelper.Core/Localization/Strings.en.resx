@@ -582,6 +582,7 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Ui_WeekAway" xml:space="preserve"><value>Away</value></data>
   <data name="Ui_WeekGroupTitle" xml:space="preserve"><value>Training group {0}</value></data>
   <data name="Ui_WeekGroupWeek" xml:space="preserve"><value>Training week</value></data>
+  <data name="Ui_GroupIntensity" xml:space="preserve"><value>Intensity {0} (1 = 80 %, 2 = 100 %, 3 = 120 % effect and load)</value></data>
   <data name="Ui_ColNps" xml:space="preserve"><value>SPs</value></data>
   <data name="Ui_ColAge" xml:space="preserve"><value>Age</value></data>
   <data name="Ui_ColCond" xml:space="preserve"><value>Cond.</value></data>

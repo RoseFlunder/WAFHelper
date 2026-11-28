@@ -100,7 +100,7 @@ public partial class MainViewModel
 
         var number = 2; // the game's group 1 is everybody else
         foreach (var g in plan.Groups)
-            WeekGroups.Add(new WeekGroupViewModel(Loc.F("Ui_WeekGroupTitle", number++), GameTerms.TrainingGroup(g.Kind), g.Reason,
+            WeekGroups.Add(new WeekGroupViewModel(Loc.F("Ui_WeekGroupTitle", number++), GameTerms.TrainingGroup(g.Kind), g.Reason, g.Intensity,
                 g.Players.Select(p => new WeekGroupRowViewModel(p.MainPosition.Text(), p.SecondaryPositions.Positions(), p.ShortName,
                     _evaluator.EstimatedStrength(p).ToString("0.0"), p.Form, p.Age(today)?.ToString() ?? "", p.Condition, p.Freshness)).ToList()));
         HasWeekGroups = WeekGroups.Count > 0;

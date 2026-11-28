@@ -632,13 +632,25 @@
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:WeekGroupViewModel">
                           <StackPanel Margin="0,4,0,12">
-                            <Grid ColumnDefinitions="*,Auto">
+                            <Grid ColumnDefinitions="*,Auto,Auto">
                               <TextBlock Text="{Binding Title}" FontSize="16" />
                               <TextBlock Grid.Column="1" VerticalAlignment="Center">
                                 <Run Text="{l:Tr Ui_WeekGroupWeek}" Foreground="#8B949E" />
                                 <Run Text=" " />
                                 <Run Text="{Binding WeekType}" FontWeight="SemiBold" />
                               </TextBlock>
+                              <!-- intensity 1–3 like under a unit -->
+                              <ItemsControl Grid.Column="2" ItemsSource="{Binding Bars}" VerticalAlignment="Bottom" Margin="10,0,0,2"
+                                            Background="Transparent" ToolTip.Tip="{Binding IntensityTip}">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:WeekBarViewModel">
+                                    <Border Width="6" Height="{Binding Height}" Background="{Binding Brush}" VerticalAlignment="Bottom" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
                             </Grid>
                             <Border Height="1" Background="#3A4048" Margin="0,3" />
                             <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,2,0,6" />

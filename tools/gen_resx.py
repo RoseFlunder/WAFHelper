@@ -655,6 +655,7 @@ TABLE = [
     ("Ui_WeekAway", "Auswärts", "Away"),
     ("Ui_WeekGroupTitle", "Trainingsgruppe {0}", "Training group {0}"),
     ("Ui_WeekGroupWeek", "Trainingswoche", "Training week"),
+    ("Ui_GroupIntensity", "Intensität {0} (1 = 80 %, 2 = 100 %, 3 = 120 % Wirkung und Belastung)", "Intensity {0} (1 = 80 %, 2 = 100 %, 3 = 120 % effect and load)"),
     ("Ui_ColNps", "NPs", "SPs"),
     ("Ui_ColAge", "Alt.", "Age"),
     ("Ui_ColCond", "Kond.", "Cond."),

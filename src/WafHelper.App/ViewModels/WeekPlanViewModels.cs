@@ -30,6 +30,10 @@ public sealed class WeekSlotViewModel
     private static readonly IBrush BarOff = Palette.Brush("#14181D");
     private static readonly IBrush BarOn = Palette.Brush("#F08A1C");
 
+    /// <summary>The game's three rising intensity bars, <paramref name="intensity"/> of them lit.</summary>
+    public static IReadOnlyList<WeekBarViewModel> IntensityBars(int intensity) =>
+        Enumerable.Range(0, 3).Select(i => new WeekBarViewModel(i < intensity ? BarOn : BarOff, 6 + i * 5)).ToList();
+
     public static WeekSlotViewModel For(PlannedUnit unit, int intensity, string opponent)
     {
         var load = WeeklyPlanAdvisor.Load(unit.Unit);
@@ -50,7 +54,7 @@ public sealed class WeekSlotViewModel
             Reason = unit.Reason,
             Group = unit.Unit == TrainingUnit.Anreise ? "" : GameTerms.TrainingParticipants(unit.Who),
             Dots = noLoad ? [] : Enumerable.Range(0, 5).Select(i => new WeekDotViewModel(i < count ? on : DotOff)).ToList(),
-            Bars = noLoad ? [] : Enumerable.Range(0, 3).Select(i => new WeekBarViewModel(i < intensity ? BarOn : BarOff, 6 + i * 5)).ToList(),
+            Bars = noLoad ? [] : IntensityBars(intensity),
         };
     }
 }
@@ -86,4 +90,8 @@ public sealed record WeekGroupRowViewModel(string Position, string Secondary, st
     int Condition, int Freshness);
 
 /// <summary>A training group like the game's "Trainingsgruppe n": week type, description and players.</summary>
-public sealed record WeekGroupViewModel(string Title, string WeekType, string Description, IReadOnlyList<WeekGroupRowViewModel> Rows);
+public sealed record WeekGroupViewModel(string Title, string WeekType, string Description, int Intensity, IReadOnlyList<WeekGroupRowViewModel> Rows)
+{
+    public IReadOnlyList<WeekBarViewModel> Bars { get; } = WeekSlotViewModel.IntensityBars(Intensity);
+    public string IntensityTip => Loc.F("Ui_GroupIntensity", Intensity);
+}

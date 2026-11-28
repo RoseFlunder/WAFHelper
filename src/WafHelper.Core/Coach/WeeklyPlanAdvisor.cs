@@ -30,7 +30,8 @@ public sealed record PlannedUnit(TrainingUnit Unit, string Reason, Participants 
 /// <summary>One day of the week plan; <paramref name="Intensity"/> 1–3 as in the game (0 = no training).</summary>
 public sealed record PlanDay(DateOnly Date, DayKind Kind, int Intensity, IReadOnlyList<PlannedUnit> Units, string Reason);
 
-public sealed record PlanGroup(GroupKind Kind, IReadOnlyList<Player> Players, string Reason);
+/// <summary>A training group of the week (game: groups 2–4, group 1 is everybody else); <paramref name="Intensity"/> 1–3 as for a day.</summary>
+public sealed record PlanGroup(GroupKind Kind, IReadOnlyList<Player> Players, string Reason, int Intensity);
 
 public sealed record WeekPlan(IReadOnlyList<PlanDay> Days, IReadOnlyList<PlanGroup> Groups, IReadOnlyList<string> Hints);
 
@@ -77,6 +78,10 @@ public static class WeeklyPlanAdvisor
     public const int LowCondition = 85;
     /// <summary>Goal progress from which a player is worth the "Fähigkeiten" group and the boost at the start of the week.</summary>
     public const int NearGoal = 70;
+    /// <summary>The game offers training groups 2–4 besides the main group.</summary>
+    public const int MaxGroups = 3;
+    /// <summary>Below this freshness a group's hard week (intensity 3) is eased to 2.</summary>
+    public const int HardWeekFreshness = 85;
     /// <summary>Two matches at most this many days apart form an English week.</summary>
     public const int EnglishWeekGap = 3;
     /// <summary>Strain days in a row before a regeneration day (game's standard week has three to five).</summary>
@@ -330,31 +335,50 @@ public static class WeeklyPlanAdvisor
         _ => TrainingUnit.IndividuelleFaehigkeiten,
     };
 
+    /// <summary>
+    /// At most <see cref="MaxGroups"/> groups, by priority: rebuild, regeneration, condition, skills.
+    /// A player is in one group only (the first that wants him).
+    /// </summary>
     private static List<PlanGroup> Groups(WeekInput input, List<Player> starters, List<Player> reserves)
     {
         var today = input.Today;
         var groups = new List<PlanGroup>();
+        var taken = new HashSet<uint>();
+
+        void Add(GroupKind kind, IEnumerable<Player> candidates, string reason)
+        {
+            if (groups.Count >= MaxGroups) return;
+            var players = candidates.Where(p => !taken.Contains(p.Id)).ToList();
+            if (players.Count == 0) return;
+            taken.UnionWith(players.Select(p => p.Id));
+            groups.Add(new PlanGroup(kind, players, reason, GroupIntensity(kind, players)));
+        }
 
         // back from an injury within the last week, or coming back within the next one
-        var rebuild = input.Squad.Where(p => p.InjuredUntil is { } u && u >= today.AddDays(-7) && u < today.AddDays(7))
-            .OrderBy(p => p.InjuredUntil).ToList();
-        if (rebuild.Count > 0) groups.Add(new PlanGroup(GroupKind.Rebuild, rebuild, Loc.T("Group_Rebuild")));
+        Add(GroupKind.Rebuild, input.Squad.Where(p => p.InjuredUntil is { } u && u >= today.AddDays(-7) && u < today.AddDays(7))
+            .OrderBy(p => p.InjuredUntil), Loc.T("Group_Rebuild"));
 
-        var regen = starters.Concat(reserves).Where(p => p.Freshness < RegenerationFreshness).OrderBy(p => p.Freshness).ToList();
-        if (regen.Count > 0) groups.Add(new PlanGroup(GroupKind.Regeneration, regen, Loc.F("Group_Regen", RegenerationFreshness)));
+        Add(GroupKind.Regeneration, starters.Concat(reserves).Where(p => p.Freshness < RegenerationFreshness).OrderBy(p => p.Freshness),
+            Loc.F("Group_Regen", RegenerationFreshness));
 
-        var condition = reserves.Where(p => p.Condition < LowCondition && p.MainPosition != Position.TW && !rebuild.Contains(p))
-            .OrderBy(p => p.Condition).ToList();
-        if (condition.Count > 0) groups.Add(new PlanGroup(GroupKind.Condition, condition, Loc.F("Group_Condition", LowCondition)));
+        Add(GroupKind.Condition, reserves.Where(p => p.Condition < LowCondition && p.MainPosition != Position.TW).OrderBy(p => p.Condition),
+            Loc.F("Group_Condition", LowCondition));
 
         if (input.Goals is { } goals)
-        {
-            var near = input.Squad.Where(p => goals.TryGetValue(p.Id, out var g) && g.Progress is >= NearGoal and < 100 && !p.IsInjured(today))
-                .OrderByDescending(p => goals[p.Id].Progress).ToList();
-            if (near.Count > 0) groups.Add(new PlanGroup(GroupKind.Skills, near, Loc.F("Group_Skills", NearGoal)));
-        }
+            Add(GroupKind.Skills, input.Squad.Where(p => goals.TryGetValue(p.Id, out var g) && g.Progress is >= NearGoal and < 100 && !p.IsInjured(today))
+                .OrderByDescending(p => goals[p.Id].Progress), Loc.F("Group_Skills", NearGoal));
         return groups;
     }
+
+    /// <summary>
+    /// Rebuild and regeneration train gently (1); condition and skills groups train hard (3),
+    /// eased to 2 when one of them is below <see cref="HardWeekFreshness"/> % freshness.
+    /// </summary>
+    public static int GroupIntensity(GroupKind kind, IReadOnlyList<Player> players) => kind switch
+    {
+        GroupKind.Rebuild or GroupKind.Regeneration => 1,
+        _ => players.Any(p => p.Freshness < HardWeekFreshness) ? 2 : 3,
+    };
 
     private static List<string> Hints(WeekInput input, List<DateOnly> matches, double fresh)
     {

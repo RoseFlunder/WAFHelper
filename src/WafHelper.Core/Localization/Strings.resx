@@ -582,6 +582,7 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Ui_WeekAway" xml:space="preserve"><value>Auswärts</value></data>
   <data name="Ui_WeekGroupTitle" xml:space="preserve"><value>Trainingsgruppe {0}</value></data>
   <data name="Ui_WeekGroupWeek" xml:space="preserve"><value>Trainingswoche</value></data>
+  <data name="Ui_GroupIntensity" xml:space="preserve"><value>Intensität {0} (1 = 80 %, 2 = 100 %, 3 = 120 % Wirkung und Belastung)</value></data>
   <data name="Ui_ColNps" xml:space="preserve"><value>NPs</value></data>
   <data name="Ui_ColAge" xml:space="preserve"><value>Alt.</value></data>
   <data name="Ui_ColCond" xml:space="preserve"><value>Kond.</value></data>

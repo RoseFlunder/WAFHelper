@@ -122,6 +122,35 @@ public class WeeklyPlanTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void At_most_three_groups_each_player_in_one_with_an_intensity()
+    {
+        var unfit = P(condition: 70);
+        var back = P(injuredUntil: Sunday.AddDays(3));
+        var learner = P();
+        var (squad, starters) = Squad(65, unfit, back, learner);
+        var goals = new Dictionary<uint, CurrentTrainingGoal>
+        {
+            [squad[3].Id] = new(Skill.Technik, 85, null),   // tired starter: already in regeneration
+            [learner.Id] = new(Skill.Technik, 85, null),
+        };
+        var plan = WeeklyPlanAdvisor.Plan(new WeekInput(Sunday, [Sunday.AddDays(-1), Sunday.AddDays(6)], squad, starters, Goals: goals));
+        Dump(plan);
+        // four groups would qualify; the game has room for three, by priority
+        Assert.Equal([GroupKind.Rebuild, GroupKind.Regeneration, GroupKind.Condition], plan.Groups.Select(g => g.Kind));
+        var all = plan.Groups.SelectMany(g => g.Players).ToList();
+        Assert.Equal(all.Count, all.Distinct().Count());
+        Assert.Equal([1, 1, 3], plan.Groups.Select(g => g.Intensity));
+    }
+
+    [Fact]
+    public void Group_intensity_eases_for_tired_players()
+    {
+        Assert.Equal(3, WeeklyPlanAdvisor.GroupIntensity(GroupKind.Skills, [P(fresh: 90)]));
+        Assert.Equal(2, WeeklyPlanAdvisor.GroupIntensity(GroupKind.Skills, [P(fresh: 90), P(fresh: 82)]));
+        Assert.Equal(1, WeeklyPlanAdvisor.GroupIntensity(GroupKind.Rebuild, [P(fresh: 100)]));
+    }
+
+    [Fact]
     public void Weak_tactics_and_team_weaknesses_are_trained_first()
     {
         var (squad, starters) = Squad();

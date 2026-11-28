@@ -152,7 +152,7 @@
 
     <TabControl Classes="pages" SelectedIndex="{Binding SelectedPage}">
         <TabItem Header="{l:Tr Ui_PageMatchday}">
-          <Grid ColumnDefinitions="450,12,*,12,400">
+          <Grid ColumnDefinitions="480,12,*,12,400">
 
             <!-- ===================================================== squad -->
             <Border Classes="card">
@@ -160,46 +160,50 @@
                 <StackPanel DockPanel.Dock="Top">
                   <TextBlock Classes="h2" Margin="0,0,0,2" Text="{l:Tr Ui_Squad}" />
                   <TextBlock Classes="muted" Text="{l:Tr Ui_SquadHint}" TextWrapping="Wrap" Margin="0,0,0,8" />
-                  <Grid ColumnDefinitions="26,40,36,*,58,26,50,30,30" Margin="12,0,12,4" Opacity="0.75">
+                  <!-- header lives in a ListBoxItem so it gets exactly the rows' inset; same ColumnDefinitions as the rows,
+                       last column = room for the list's scrollbar -->
+                  <ListBoxItem IsHitTestVisible="False" Focusable="False" Background="Transparent" Margin="0,0,0,2">
+                  <Grid ColumnDefinitions="24,40,38,110,62,30,54,30,30,*" Opacity="0.75">
                     <TextBlock Grid.Column="2" Text="{l:Tr Ui_ColPos}" FontSize="12" />
                     <TextBlock Grid.Column="3" Text="{l:Tr Ui_ColName}" FontSize="12" />
                     <TextBlock Grid.Column="4" Text="{l:Tr Ui_ColLevel}" FontSize="12" />
-                    <TextBlock Grid.Column="5" Text="{l:Tr Ui_ColForm}" FontSize="12" />
+                    <TextBlock Grid.Column="5" Text="{l:Tr Ui_ColForm}" FontSize="12" HorizontalAlignment="Center" />
                     <TextBlock Grid.Column="6" Text="{l:Tr Ui_ColFit}" FontSize="12" />
-                    <TextBlock Grid.Column="7" Text="{l:Tr Ui_ColSat}" FontSize="12" />
-                    <TextBlock Grid.Column="8" Text="{l:Tr Ui_ColType}" FontSize="12" />
+                    <TextBlock Grid.Column="7" Text="{l:Tr Ui_ColSat}" FontSize="12" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="8" Text="{l:Tr Ui_ColType}" FontSize="12" HorizontalAlignment="Center" />
                   </Grid>
+                  </ListBoxItem>
                 </StackPanel>
-                <ListBox ItemsSource="{Binding Squad}" SelectedItem="{Binding SelectedRow}" Background="Transparent">
+                <ListBox ItemsSource="{Binding Squad}" SelectedItem="{Binding SelectedRow}" Background="Transparent" Padding="0" BorderThickness="0">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:PlayerRowViewModel">
-                      <Grid ColumnDefinitions="26,40,36,*,58,26,50,30,30" ToolTip.Tip="{Binding Tooltip}" Background="Transparent">
+                      <Grid ColumnDefinitions="24,40,38,110,62,30,54,30,30,*" ToolTip.Tip="{Binding Tooltip}" Background="Transparent">
                         <CheckBox IsChecked="{Binding IsAvailable}" IsEnabled="{Binding CanToggle}" MinWidth="0" Padding="0" VerticalAlignment="Center" />
                         <Border Grid.Column="1" Background="{Binding RoleBrush}" CornerRadius="4" Padding="3,1" HorizontalAlignment="Left" VerticalAlignment="Center">
                           <TextBlock Text="{Binding Role}" FontSize="11" FontWeight="SemiBold" />
                         </Border>
                         <TextBlock Grid.Column="2" Text="{Binding Position}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                        <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,6,0" ClipToBounds="True">
                           <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                          <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Border Background="#E5484D" CornerRadius="4" Padding="4,0" IsVisible="{Binding HasBadge}">
+                          <DockPanel>
+                            <Border DockPanel.Dock="Left" Background="#E5484D" CornerRadius="4" Padding="4,0" Margin="0,0,6,0" IsVisible="{Binding HasBadge}">
                               <TextBlock Text="{Binding InjuryBadge}" FontSize="10" FontWeight="SemiBold" Foreground="White" />
                             </Border>
-                            <TextBlock Text="{Binding SecondaryPositions}" FontSize="11" Opacity="0.6" />
-                          </StackPanel>
+                            <TextBlock Text="{Binding SecondaryPositions}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" />
+                          </DockPanel>
                         </StackPanel>
                         <StackPanel Grid.Column="4" VerticalAlignment="Center">
                           <TextBlock Text="{Binding Stars}" Foreground="{Binding StarBrush}" FontSize="11" />
                           <TextBlock Text="{Binding StrengthText}" FontSize="11" Opacity="0.75" />
                         </StackPanel>
-                        <TextBlock Grid.Column="5" Text="{Binding Form}" Foreground="{Binding FormBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="5" Text="{Binding Form}" Foreground="{Binding FormBrush}" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
                         <StackPanel Grid.Column="6" VerticalAlignment="Center" Spacing="2">
                           <TextBlock Text="{Binding Fitness}" FontSize="12" />
                           <ProgressBar Classes="bar" Height="4" MinHeight="4" MinWidth="0" Width="40" Value="{Binding Fitness}" Foreground="{Binding FitnessBrush}" HorizontalAlignment="Left" />
                         </StackPanel>
-                        <TextBlock Grid.Column="7" Text="{Binding SatisfactionGlyph}" FontSize="15" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="7" Text="{Binding SatisfactionGlyph}" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center"
                                    ToolTip.Tip="{Binding SatisfactionTip}" />
-                        <TextBlock Grid.Column="8" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="16" VerticalAlignment="Center"
+                        <TextBlock Grid.Column="8" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Center"
                                    ToolTip.Tip="{Binding TypeName}" />
                       </Grid>
                     </DataTemplate>
@@ -520,9 +524,8 @@
         </TabItem>
 
         <TabItem Header="{l:Tr Ui_TabTraining}">
-          <!-- top: week plan (wide) + training groups; bottom: team focus + players' training goals -->
-          <Grid RowDefinitions="*,12,*" Margin="0,8,0,0">
-            <Grid ColumnDefinitions="3*,12,*">
+          <!-- top: week plan over the full width (as tall as it needs); bottom: training groups | team focus | players' training goals -->
+          <Grid RowDefinitions="Auto,12,*" Margin="0,8,0,0">
               <!-- week plan like the game's "Trainingsplanung": Monday–Sunday, two slots per day -->
               <Border Classes="card">
                 <Grid RowDefinitions="Auto,*,Auto" Margin="6">
@@ -567,8 +570,8 @@
                                       <Grid>
                                         <TextBlock Text="+" IsVisible="{Binding IsEmpty}" FontSize="34" Foreground="#4A5A70"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        <DockPanel IsVisible="{Binding !IsEmpty}">
-                                          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,4,0,0">
+                                        <Grid IsVisible="{Binding !IsEmpty}" RowDefinitions="*,Auto,Auto">
+                                          <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                                             <TextBlock Text="{Binding Group}" FontSize="11" VerticalAlignment="Bottom" Classes="muted" />
                                             <ItemsControl Grid.Column="1" ItemsSource="{Binding Bars}" VerticalAlignment="Bottom">
                                               <ItemsControl.ItemsPanel>
@@ -581,7 +584,7 @@
                                               </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                           </Grid>
-                                          <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding Dots}" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                          <ItemsControl Grid.Row="1" ItemsSource="{Binding Dots}" HorizontalAlignment="Center" Margin="0,4,0,0">
                                             <ItemsControl.ItemsPanel>
                                               <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
@@ -597,7 +600,7 @@
                                                        TextWrapping="Wrap" Foreground="#F0A030" />
                                             <TextBlock Text="{Binding Reason}" FontSize="11" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" />
                                           </StackPanel>
-                                        </DockPanel>
+                                        </Grid>
                                       </Grid>
                                     </Border>
                                   </DataTemplate>
@@ -618,8 +621,9 @@
                   </ItemsControl>
                 </Grid>
               </Border>
+            <Grid Grid.Row="2" ColumnDefinitions="*,12,*,12,*">
               <!-- training groups like the game's group list -->
-              <Border Grid.Column="2" Classes="card">
+              <Border Classes="card">
                 <ScrollViewer>
                   <StackPanel Margin="6">
                     <TextBlock Classes="h2" Text="{l:Tr Ui_WeekGroups}" />
@@ -671,9 +675,7 @@
                   </StackPanel>
                 </ScrollViewer>
               </Border>
-            </Grid>
-            <Grid Grid.Row="2" ColumnDefinitions="*,12,*">
-              <Border Classes="card">
+              <Border Grid.Column="2" Classes="card">
                 <ScrollViewer>
                   <StackPanel Margin="6">
                     <TextBlock Classes="h2" Text="{l:Tr Ui_TeamFocus}" />
@@ -681,7 +683,7 @@
                   </StackPanel>
                 </ScrollViewer>
               </Border>
-              <Border Grid.Column="2" Classes="card">
+              <Border Grid.Column="4" Classes="card">
                 <ScrollViewer>
                   <StackPanel Margin="6">
                     <TextBlock Classes="h2" Text="{l:Tr Ui_TrainingGoals}" />

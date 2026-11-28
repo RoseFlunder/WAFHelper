@@ -7,5 +7,4 @@
 *.ico binary
 *.png binary
 
-# Anonymised test save games (≈58 MB) are stored with Git LFS
-tests/Fixtures/*.bin filter=lfs diff=lfs merge=lfs -text
+tests/Fixtures/*.bin binary

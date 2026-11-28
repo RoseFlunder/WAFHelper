@@ -15,9 +15,10 @@ __pycache__/
 ## Local Claude Code settings
 .claude/settings.local.json
 
-## Raw save games never go into git – only the anonymised fixture in tests/Fixtures (via Git LFS)
+## Save games never go into git (they contain the game's database); tests skip without the local fixture
 *.raw
 *.zst
+tests/Fixtures/*.bin
 
 ## Release build (tools/publish.ps1)
 publish/

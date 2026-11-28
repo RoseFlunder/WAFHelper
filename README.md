@@ -44,8 +44,8 @@ The fast run above takes ~3 s (Debug ~9 s). The fixture save is
 decoded once per run and shared (`Fixtures.OldenburgSave`). Plain `dotnet test` also runs the `Live` tests, which
 read the running game (~10 s) and skip when it is not running.
 
-The test fixture `tests/Fixtures/*.bin` is stored with **Git LFS** (`git lfs install` once per machine).
-Tests skip silently when the fixture is missing.
+The test fixture `tests/Fixtures/*.bin` is a WAF2024 save and is not in the repository (it contains the game's
+database). Put your own save there to run those tests; they skip silently when the fixture is missing.
 
 ### Release (single file)
 

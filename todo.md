@@ -139,7 +139,7 @@ Starten: `dotnet run --project src/WafHelper.App -c Release`
 
 - [ ] Weitere **anonymisierte Fixtures** (anderer Verein / andere Saison) für robustere Tests.
 - [ ] Tests für Kader-/Aufstellungserkennung mit neuen Spielern, die noch nicht im Spielstand sind.
-- [ ] **Git-Remote** (z. B. GitHub, privat) einrichten und pushen; Git LFS für Fixtures ist bereits konfiguriert.
+- [x] **Git-Remote** auf GitHub eingerichtet; Spielstände (Fixtures) bleiben lokal.
 - [ ] README um Screenshots ergänzen.
 
 ---

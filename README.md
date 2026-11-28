@@ -5,6 +5,7 @@
 [![Downloads](https://img.shields.io/github/downloads/RoseFlunder/WAFHelper/total)](https://github.com/RoseFlunder/WAFHelper/releases)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
 ![Windows](https://img.shields.io/badge/platform-Windows-0078D6)
+[![License: MIT](https://img.shields.io/github/license/RoseFlunder/WAFHelper)](LICENSE)
 
 A side-by-side assistant coach for **We Are Football 2024** (Windows, .NET 10, Avalonia 12).
 It reads your current save game and proposes the starting eleven, the bench, a playing style and training goals —
@@ -84,3 +85,7 @@ start it next to the running game; it finds the save folder and the game on its 
 - Player type is an estimate from the six character traits (16/19 matched the game's symbols).
 - The save game and the game process are only ever read, never modified.
 - Live tests (`Category=Live`) run only while the game is running.
+
+## License
+
+[MIT](LICENSE). A fan-made tool, not affiliated with the makers of *We Are Football 2024*; it ships no game data.

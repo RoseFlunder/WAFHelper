@@ -1,5 +1,11 @@
 # WAF Co-Trainer
 
+[![Build](https://github.com/RoseFlunder/WAFHelper/actions/workflows/build.yml/badge.svg)](https://github.com/RoseFlunder/WAFHelper/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/RoseFlunder/WAFHelper)](https://github.com/RoseFlunder/WAFHelper/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/RoseFlunder/WAFHelper/total)](https://github.com/RoseFlunder/WAFHelper/releases)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![Windows](https://img.shields.io/badge/platform-Windows-0078D6)
+
 A side-by-side assistant coach for **We Are Football 2024** (Windows, .NET 10, Avalonia 12).
 It reads your current save game and proposes the starting eleven, the bench, a playing style and training goals —
 following the rules from *"WAF2024 – Der ultimative Guide"*. UI in German and English.

@@ -164,7 +164,7 @@ public static class SaveGameReader
             ManagerName = ReadCString(header, 0x14, 0x40),
             ClubBadge = ReadCString(header, 0x54, 0x40),
             Players = players,
-            Squad = squadIds.Where(players.ContainsKey).Select(id => players[id]).ToList(),
+            Squad = squadIds.Distinct().Where(players.ContainsKey).Select(id => players[id]).ToList(),
             GameDate = gameDate,
             Clubs = clubs,
             OwnTeam = ownTeam,

@@ -27,7 +27,7 @@ public sealed record MatchAdvice(MatchAdviceKind Kind, string Title, string Deta
 /// bench. Rules: Ausrichtung by score within the philosophy's range (offer a more offensive, trained philosophy when
 /// the range is not enough); Einsatz by score and freshness; substitutions for tired players, offensive changes when
 /// behind, a "Bollwerk" (guide: substitution bonus) to hold a narrow lead, and minutes for unhappy, young or
-/// out-of-form players when the match is decided (guide: even a short appearance helps).
+/// out-of-form players when a clear lead decides the match (guide: even a short appearance helps).
 /// </summary>
 public static class MatchAdvisor
 {
@@ -169,8 +169,9 @@ public static class MatchAdvisor
                 Sub(off, on, bollwerk.level == 2 ? "Match_SubSuperBollwerk" : "Match_SubBollwerk", on.LastName);
         }
 
-        // 4. decided match (2+ goals either way late): minutes for unhappy, young or out-of-form bench players
-        if (late && Math.Abs(d) >= 2)
+        // 4. decided match (a lead of 2+ goals late): minutes for unhappy, young or out-of-form bench players;
+        //    behind is never "decided" – there the changes go towards scoring
+        if (late && d >= 2)
         {
             static int Need(Player p, DateOnly today) =>
                 (p.Satisfaction <= Satisfaction.Unzufrieden ? 3 : 0) + (p.Age(today) <= YoungAge ? 2 : 0) + (p.Form <= 6 ? 1 : 0);

@@ -60,7 +60,7 @@ Einwechselspieler brauchen Fitness ≥ 75 und dürfen nicht verletzt sein; Torh�
    Angreifer oder Mittelfeldspieler. Bollwerk-Punkte = Summe der positiven Werte von Zweikampf, Kopfball,
    Robustheit, Ballgewinne, Manndeckung, Antritt; nötig 4 / 6, weniger bei schwächeren Spielern
    (Stärke < 4: 1 / 2, < 7: 2 / 3, < 10: 3 / 4).
-4. **Spiel entschieden** (2+ Tore Abstand ab der 70.): Einsatzminuten für **unzufriedene** (Guide: schon ein kurzer
+4. **Spiel entschieden** (2+ Tore Führung ab der 70.; ein Rückstand gilt nie als entschieden – dann zählen Tore): Einsatzminuten für **unzufriedene** (Guide: schon ein kurzer
    Einsatz hilft), **junge** (≤ 21) und Spieler im **Formtief** (Form ≤ 6; Guide: Kurzauftritte helfen aus der
    Krise) – möglichst auf einer Position, die sie spielen können.
 
@@ -113,12 +113,15 @@ nur durch die eine Änderung verändern.
 ## 6. Stand des Codes
 
 - `MatchAdvisor` (Core) mit Texten DE/EN in `tools/gen_resx.py` (`Match_*`, `Ui_Match*`); die vorgeschlagene
-  Ausrichtung steht zusätzlich als Zahl in `MatchAdvice.Orientation`. Noch **nicht** in der Oberfläche.
+  Ausrichtung steht zusätzlich als Zahl in `MatchAdvice.Orientation`.
+- **Tab „Spiel“** (rechte Spalte der Spieltag-Seite, `MainViewModel.Match.cs`): Zeitpunkt Halbzeit / 70. Minute,
+  Spielstand von Hand, Ausrichtung vor dem Spiel (vorbelegt mit dem App-Vorschlag für die aktive Philosophie aus dem
+  eigenen Mannschaftsdatensatz, Byte +330). Grundlage ist die Aufstellung im Spiel (Live-Modus), sonst die Empfehlung;
+  Kräftevergleich aus der Gegneranalyse. Fitness ist noch der Stand vor dem Spiel.
 - **37 Regeltests** (`MatchAdvisorTests.Rules.cs`) mit selbst gebauten Kadern: Ausrichtung je Spielstand und immer im
   Bereich der Philosophie, Alternative Philosophie nur wenn einstudiert, Einsatz nach Spielstand/Frische, platte
   Spieler raus (Halbzeit ≤ 60, 70. ≤ 70), Torhüter nur für Torhüter, keine verletzten/müden Einwechsler, höchstens
   2 / 3 Wechsel, niemand doppelt, Angreifer bei Rückstand, Bollwerk bei knapper Führung, Einsatzzeit für
   Unzufriedene > Junge > Formtief, Bollwerk-Punkte laut Guide. Gegenprobe: zwei absichtlich eingebaute Regelfehler
   werden von 1 bzw. 3 Tests erkannt.
-- Nächster Schritt: Tab „Spiel“ mit Handeingabe, dann gemeinsam im laufenden Spiel Minute, Spielstand und Fitness
-  suchen.
+- Nächster Schritt: gemeinsam im laufenden Spiel Minute, Spielstand und Fitness suchen (Abschnitt 3).

@@ -228,8 +228,8 @@ public class MatchAdvisorRuleTests(ITestOutputHelper output)
         Assert.Equal([unhappy, young, slump], subs.Select(s => s.In!).ToList()); // order: unhappy > young > form
         Assert.DoesNotContain(subs, s => s.In == happyVeteran);
         Assert.DoesNotContain(subs, s => s.Out!.MainPosition == Position.TW);
-        // also when clearly behind (nothing to lose)
-        Assert.Contains(Subs(Advise(Lineup([unhappy]), MatchMoment.Minute70, 0, 3)), s => s.In == unhappy);
+        // not when clearly behind: then the changes go towards scoring
+        Assert.DoesNotContain(Subs(Advise(Lineup([unhappy]), MatchMoment.Minute70, 0, 3)), s => s.In == unhappy);
         // but not in a close match or at half time
         Assert.Empty(Subs(Advise(Lineup([unhappy]), MatchMoment.Minute70, 1, 1)));
         Assert.Empty(Subs(Advise(Lineup([unhappy]), MatchMoment.HalfTime, 3, 0)));

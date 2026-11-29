@@ -167,11 +167,14 @@ public sealed class LiveGameReader : IDisposable
         var rec = new byte[RecordLayout.SaveRecordSize];
         // players listed neither in the eleven nor on the bench (e.g. injured) still belong to the squad
         var everyone = lineup.Concat(save.Squad.Select(p => p.Id).Where(id => !lineup.Contains(id)));
+        var seen = new HashSet<uint>();
         foreach (var id in everyone)
         {
             if (!_recordAddress.TryGetValue(id, out var addr)) continue;
             if (_memory.Read(addr, rec) != rec.Length) continue;
             var player = RecordLayout.Decode(rec, save.FirstNames, save.LastNames);
+            // a player listed twice, or two IDs pointing at the same record, must appear only once
+            if (!seen.Add(player.Id)) continue;
             player.SuspendedGames = LiveSuspension(id);
             squad.Add(player);
         }
@@ -534,7 +537,7 @@ public sealed class LiveGameReader : IDisposable
         if (best.Eleven.Ids is null) return [];
         _elevenAddress = best.Eleven.Address;
         _benchAddress = best.Bench.Address;
-        List<uint> lineup = [.. best.Eleven.Ids, .. best.Bench.Ids.Where(id => !best.Eleven.Ids.Contains(id))];
+        List<uint> lineup = [.. best.Eleven.Ids.Concat(best.Bench.Ids).Distinct()];
 
         foreach (var id in lineup.Concat(saveSquad))
             if (recordCandidates.TryGetValue(id, out var addrs))

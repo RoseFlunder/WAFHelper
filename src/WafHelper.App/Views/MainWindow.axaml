@@ -544,6 +544,50 @@
                   </ScrollViewer>
                 </TabItem>
 
+                <TabItem Header="{l:Tr Ui_TabMatch}">
+                  <ScrollViewer>
+                    <StackPanel Margin="6" Spacing="4">
+                      <TextBlock Classes="h2" Text="{l:Tr Ui_MatchTitle}" Margin="0" />
+                      <TextBlock Classes="muted" Text="{l:Tr Ui_MatchHint}" TextWrapping="Wrap" FontSize="12" />
+
+                      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="0,6,0,0">
+                        <TextBlock Text="{l:Tr Ui_MatchMoment}" Opacity="0.8" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                          <RadioButton GroupName="MatchMoment" Content="{l:Tr Ui_MatchHalfTime}"
+                                       IsChecked="{Binding MatchAtHalfTime}" />
+                          <RadioButton GroupName="MatchMoment" Content="{l:Tr Ui_Match70}"
+                                       IsChecked="{Binding MatchAt70}" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1" Text="{l:Tr Ui_MatchScore}" Opacity="0.8" VerticalAlignment="Center" Margin="0,6,10,0" />
+                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
+                          <StackPanel Spacing="1">
+                            <TextBlock Classes="muted" Text="{l:Tr Ui_MatchOwn}" FontSize="12" />
+                            <NumericUpDown Value="{Binding MatchOwnGoals}" Minimum="0" Maximum="20" Increment="1" FormatString="0" Width="110" />
+                          </StackPanel>
+                          <TextBlock Text=":" FontSize="20" FontWeight="Bold" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                          <StackPanel Spacing="1">
+                            <TextBlock Classes="muted" Text="{l:Tr Ui_MatchOpponent}" FontSize="12" />
+                            <NumericUpDown Value="{Binding MatchOpponentGoals}" Minimum="0" Maximum="20" Increment="1" FormatString="0" Width="110" />
+                          </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="2" Text="{l:Tr Ui_MatchPlanned}" Opacity="0.8" VerticalAlignment="Center" Margin="0,6,10,0"
+                                   TextWrapping="Wrap" MaxWidth="110" />
+                        <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding OrientationNames}" SelectedIndex="{Binding MatchPlannedOrientation}"
+                                  ToolTip.Tip="{l:Tr Ui_MatchPlannedTip}" HorizontalAlignment="Stretch" Margin="0,6,0,0" />
+                      </Grid>
+                      <Button Content="{l:Tr Ui_MatchReset}" Command="{Binding ResetMatchCommand}" HorizontalAlignment="Right" />
+
+                      <TextBlock Classes="muted" Text="{l:Tr Ui_MatchNoData}" IsVisible="{Binding !HasMatchAdvice}" />
+                      <StackPanel IsVisible="{Binding HasMatchAdvice}">
+                        <TextBlock Classes="muted" Text="{Binding MatchBasisText}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,4" />
+                        <ItemsControl ItemsSource="{Binding MatchAdviceItems}" ItemTemplate="{StaticResource TrainingTemplate}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </ScrollViewer>
+                </TabItem>
+
               </TabControl>
             </Border>
           </Grid>

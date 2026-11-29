@@ -49,6 +49,14 @@
   <data name="Ui_MatchOpponent" xml:space="preserve"><value>Gegner</value></data>
   <data name="Ui_MatchHalfTime" xml:space="preserve"><value>Halbzeit</value></data>
   <data name="Ui_Match70" xml:space="preserve"><value>70. Minute</value></data>
+  <data name="Ui_MatchMoment" xml:space="preserve"><value>Zeitpunkt</value></data>
+  <data name="Ui_MatchScore" xml:space="preserve"><value>Spielstand</value></data>
+  <data name="Ui_MatchPlanned" xml:space="preserve"><value>Ausrichtung vor dem Spiel</value></data>
+  <data name="Ui_MatchPlannedTip" xml:space="preserve"><value>Vorbelegt mit dem Vorschlag der App für die aktive Philosophie – stell hier ein, was du im Spiel gewählt hast.</value></data>
+  <data name="Ui_MatchReset" xml:space="preserve"><value>Zurücksetzen</value></data>
+  <data name="Ui_MatchBasisInGame" xml:space="preserve"><value>Grundlage: Aufstellung im Spiel · Philosophie „{0}“ (Ausrichtung „{1}“ bis „{2}“)</value></data>
+  <data name="Ui_MatchBasisRecommended" xml:space="preserve"><value>Grundlage: empfohlene Aufstellung · Philosophie „{0}“ (Ausrichtung „{1}“ bis „{2}“)</value></data>
+  <data name="Ui_MatchNoData" xml:space="preserve"><value>Noch kein Spielstand geladen.</value></data>
   <data name="Match_OrientStay" xml:space="preserve"><value>Ausrichtung: bei „{0}“ bleiben</value></data>
   <data name="Match_OrientTo" xml:space="preserve"><value>Ausrichtung: „{0}“ → „{1}“</value></data>
   <data name="Match_OrientSafe" xml:space="preserve"><value>Deutliche Führung: kontrolliert verwalten, Kräfte und Karten sparen.</value></data>

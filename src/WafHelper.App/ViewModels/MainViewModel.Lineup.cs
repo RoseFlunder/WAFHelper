@@ -101,6 +101,7 @@ public partial class MainViewModel
         _shownInGame = current;
         HasInGameLineup = current is not null;
         ShowTactics();
+        UpdateMatchBasis(proposal, current);
 
         UpdateComparison(proposal);
         UpdateOpponent(Analyze(proposal));

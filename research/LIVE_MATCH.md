@@ -93,6 +93,49 @@ vergleichen** (`tests/WafHelper.Core.Tests/StrengthCacheProbe.cs`, Modi `vsnap` 
 Wichtig: Das Spiel nur **anhalten**, nicht beenden – der Speicher darf sich zwischen Schnappschuss und Vergleich
 nur durch die eine Änderung verändern.
 
+### Gefunden am 29.11.2026 (Oldenburg – Mainz 2, Spiel angehalten bei 0:0 / 19. / 1:0 in der 22.)
+
+Spieldatensatz im Heap, Bezugspunkt **A** = zwei float32 Teamstärken (Heim, Gast; im Spiel „Teamstärke“ 108,84 / 71,79).
+Ab A+0x168 folgen die Startelf-IDs (Heim), dann Positionswerte, ab A+0x2B8 die Gast-IDs; Zuschauer (u32) bei A+0xA0.
+
+Je Mannschaft ein Statistikblock, **Gast = Heim + 0x960**:
+
+| Was | Heim | Gast | geprüft |
+|---|---|---|---|
+| ~~Tore~~ Schüsse aufs Tor? (u8) | A−0x9EC | A−0x8C | 0 / 0 / 1 / **2** zur Halbzeit bei 1:0 – also nicht die Tore |
+| **xG** (float32) | A−0xA04 | A−0xA4 | 0,24 / 0,80 / 1,30 / 1,83 / 2,86 : **0,27** am Ende = Anzeige (Gast-Spiegel bestätigt) |
+| **Chancen** (u8) | A−0x9ED | A−0x8D | 1 / 2 / 3 / 4 / **7 : 1** am Ende = Anzeige (bestätigt) |
+| Minute (u8, „zuletzt aktualisiert“) | A−0x9AB, A−0x99C | A−0x3C | 1 / 19 / 22 |
+
+Tore: Kandidaten mit 0 / 0 / 1 / 1 (Minute 1 / 19 / 22 / Halbzeit) sind u32 **A−0x960** (nach „11“ Spielern) und
+u32 **A+0x8C8** (davor eine 0 – evtl. Gast). Endstand 1:0 – beide blieben 1, unentschieden. Beim nächsten Spiel mit
+einem Gegentor oder einem 2. eigenen Tor entscheiden.
+
+Die Startelf-IDs bei A+0x168 (Heim) und A+0x2B8 (Gast) bleiben nach Wechseln unverändert (4 Wechsel 71./88.,
+Liste gleich) – gut als Signatur, aber wer gerade auf dem Platz steht, steht woanders.
+
+Wichtig für das Finden von A: die **Teamstärken ändern sich im Spiel** (108,84 / 71,79 → Halbzeit 106,52 / 70,14 →
+Ende 96,12 / 68,04). Suche daher über die Startelf-IDs bei A+0x168, nicht über die Stärkewerte. Minute (u8 A−0x9AB)
+zum Schluss 91; xG am Ende 2,86.
+
+Fitness/Noten im Spiel: stehen **nicht** in den Spielerdatensätzen (die bleiben während des Spiels auf dem Stand vor
+dem Spiel) und auch nicht als u8/float in Aufstellungsreihenfolge innerhalb ±32 KB um A; auch nicht neben den
+Spieler-IDs im Heap (Fitness als u8 + Note ×10 als u8). Mannschaftswerte zur Halbzeit: Kondition 88 / Frische 80,
+Gegner 80 / 69.
+
+Noch offen: Fitness im Spiel (Byte-Felder um A−0x840 sinken mit), Spielnoten,
+Wechsel, und eine stabile Signatur zum Finden von A (Kandidat: Startelf-ID-Folge bei A+0x168).
+
+### Umsetzung (`src/WafHelper.Core/Live/LiveMatch.cs`)
+
+- `LiveMatchReader` sucht A über die eigene Startelf (≥ 9 eigene IDs, danach u32 500) bei A+0x168 (Heimspiel) oder
+  A+0x228 (Auswärtsspiel; **noch ungeprüft**, ebenso dass der erste Statistikblock dem Heimteam gehört).
+- `LiveMatchLayout.Decode` prüft Teamstärken (1…1000), beide Marker und die Minute (1…130); `LiveMatchTests` prüft es an
+  den fünf Speicherauszügen dieses Spiels (per `WAF_MATCH_SNAPS`, nicht im Repo).
+- Nach dem Spiel nutzt das Spiel denselben Datensatz für andere Partien weiter (andere IDs) – er wird dann abgelehnt.
+- Tore vorläufig aus A+0x8C8 (Heim) / A+0x8C4 (Gast). Jede Änderung der Kandidaten landet in
+  `%APPDATA%\WafHelper\match-log.csv`; ein Gegentor oder ein 2:0 klärt, welche Stelle stimmt.
+
 ## 4. Umsetzung in der App
 
 1. **Tab „Spiel“**: Spielstand (Wir / Gegner), Zeitpunkt (Halbzeit / 70. Minute), Vorschlagsliste

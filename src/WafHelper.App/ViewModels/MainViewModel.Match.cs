@@ -1,15 +1,17 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WafHelper.Core.Coach;
+using WafHelper.Core.Live;
 using WafHelper.Core.Localization;
 using WafHelper.Core.Model;
 
 namespace WafHelper.App.ViewModels;
 
 /// <summary>
-/// Match tab: suggestions at half time and around the 70th minute (research/LIVE_MATCH.md). The score and the moment
-/// are typed in until they can be read from the running game.
+/// Match tab: suggestions at half time and around the 70th minute (research/LIVE_MATCH.md). In live mode the minute
+/// and the score come from the running match; otherwise (or to correct them) they are typed in.
 /// </summary>
 public partial class MainViewModel
 {
@@ -40,6 +42,59 @@ public partial class MainViewModel
     [ObservableProperty] public partial string MatchBasisText { get; set; } = "";
     [ObservableProperty] public partial bool HasMatchAdvice { get; set; }
     public ObservableCollection<TrainingLineViewModel> MatchAdviceItems { get; } = [];
+
+    /// <summary>Live mode: minute, score and xG of the running match ("" when none is running).</summary>
+    [ObservableProperty] public partial string LiveMatchText { get; set; } = "";
+    [ObservableProperty] public partial bool HasLiveMatch { get; set; }
+    /// <summary>Last live values copied into the input fields – they are only overwritten when these change.</summary>
+    private (int Own, int Opp, bool HalfTime)? _appliedLive;
+    private string _matchLogLine = "";
+
+    /// <summary>Takes minute and score from the running match (the user can still correct them until they change).</summary>
+    private void ApplyLiveMatch(LiveMatchState? m)
+    {
+        HasLiveMatch = m is not null;
+        if (m is null)
+        {
+            LiveMatchText = "";
+            _appliedLive = null;
+            return;
+        }
+        LiveMatchText = Loc.F(m.IsFinished ? "Ui_MatchLiveFinished" : "Ui_MatchLive", m.Minute, m.OwnGoals, m.OpponentGoals, m.OwnXg, m.OpponentXg,
+            m.OwnChances, m.OpponentChances);
+        LogLiveMatch(m);
+        var live = (m.OwnGoals, m.OpponentGoals, m.Minute < 60);
+        if (_appliedLive == live) return;
+        _appliedLive = live;
+        MatchOwnGoals = m.OwnGoals;
+        MatchOpponentGoals = m.OpponentGoals;
+        MatchAtHalfTime = live.Item3;
+    }
+
+    /// <summary>
+    /// The score field is not confirmed yet: every change of the candidate fields goes to
+    /// %APPDATA%\WafHelper\match-log.csv so that the next goal against (or a second goal) settles it.
+    /// </summary>
+    private void LogLiveMatch(LiveMatchState m)
+    {
+        var inv = CultureInfo.InvariantCulture;
+        var values = string.Join(';', m.Candidates.OrderBy(kv => kv.Key).Select(kv => kv.Value.ToString(inv)));
+        var line = string.Join(';', m.Minute, m.IsHome ? "H" : "A", m.OwnXg.ToString("0.000", inv), m.OpponentXg.ToString("0.000", inv),
+            m.OwnChances, m.OpponentChances, values);
+        if (line == _matchLogLine) return;
+        _matchLogLine = line;
+        try
+        {
+            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WafHelper", "match-log.csv");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            if (!File.Exists(path))
+                File.AppendAllText(path, "time;address;minute;side;xg_own;xg_opp;chances_own;chances_opp;" +
+                                         string.Join(';', m.Candidates.Keys.Order()) + Environment.NewLine);
+            File.AppendAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss};{m.Address:X};{line}{Environment.NewLine}");
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
 
     partial void OnMatchOwnGoalsChanged(decimal? value) => ShowMatchAdvice();
     partial void OnMatchOpponentGoalsChanged(decimal? value) => ShowMatchAdvice();

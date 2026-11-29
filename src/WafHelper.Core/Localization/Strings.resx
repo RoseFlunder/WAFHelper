@@ -50,6 +50,9 @@
   <data name="Ui_MatchHalfTime" xml:space="preserve"><value>Halbzeit</value></data>
   <data name="Ui_Match70" xml:space="preserve"><value>70. Minute</value></data>
   <data name="Ui_MatchMoment" xml:space="preserve"><value>Zeitpunkt</value></data>
+  <data name="Ui_MatchLive" xml:space="preserve"><value>Live: {0}. Minute · {1}:{2} · xG {3:0.00} : {4:0.00} · Chancen {5} : {6}</value></data>
+  <data name="Ui_MatchLiveFinished" xml:space="preserve"><value>Spiel beendet ({0}.) · {1}:{2} · xG {3:0.00} : {4:0.00} · Chancen {5} : {6}</value></data>
+  <data name="Ui_MatchLiveHint" xml:space="preserve"><value>Spielstand und Zeitpunkt kommen aus dem laufenden Spiel. Die Tor-Stelle im Speicher ist noch nicht ganz sicher – stimmt der Spielstand nicht, einfach korrigieren.</value></data>
   <data name="Ui_MatchScore" xml:space="preserve"><value>Spielstand</value></data>
   <data name="Ui_MatchPlanned" xml:space="preserve"><value>Ausrichtung vor dem Spiel</value></data>
   <data name="Ui_MatchPlannedTip" xml:space="preserve"><value>Vorbelegt mit dem Vorschlag der App für die aktive Philosophie – stell hier ein, was du im Spiel gewählt hast.</value></data>

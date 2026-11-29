@@ -19,6 +19,7 @@ public partial class MainViewModel
     // live game reading
     private readonly DispatcherTimer _liveTimer;
     private LiveGameReader? _live;
+    private LiveMatchReader? _matchReader;
     private LiveSnapshot? _snapshot;
     private string _liveSignature = "";
     private bool _liveBusy;
@@ -81,13 +82,19 @@ public partial class MainViewModel
         var save = _save;
         try
         {
-            var snap = await Task.Run(() =>
+            var matchReader = _matchReader ??= reader.CreateMatchReader();
+            var (snap, match) = await Task.Run(() =>
             {
                 var s = reader.Read(save);
                 if (s.FullScan) ReleaseMemory(); // a full heap scan leaves ~150 MB of buffers and candidate lists behind
-                return s;
+                var own = save.Squad.Select(p => p.Id).Concat(s.Squad.Select(p => p.Id)).ToHashSet();
+                LiveMatchState? m = null;
+                try { m = matchReader.Read(own); }
+                catch (Exception ex) { Debug.WriteLine($"live match: {ex.Message}"); }
+                return (s, m);
             });
             if (!LiveMode || reader != _live) return;
+            ApplyLiveMatch(match);
             if (snap.LineupOrder.Count == 0)
             {
                 _snapshot = null;
@@ -136,6 +143,8 @@ public partial class MainViewModel
     {
         _live?.Dispose();
         _live = null;
+        _matchReader = null;
+        ApplyLiveMatch(null);
         var hadSnapshot = _snapshot is not null;
         _snapshot = null;
         _liveSignature = "";

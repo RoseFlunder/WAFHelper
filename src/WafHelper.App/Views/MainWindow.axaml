@@ -549,6 +549,12 @@
                     <StackPanel Margin="6" Spacing="4">
                       <TextBlock Classes="h2" Text="{l:Tr Ui_MatchTitle}" Margin="0" />
                       <TextBlock Classes="muted" Text="{l:Tr Ui_MatchHint}" TextWrapping="Wrap" FontSize="12" />
+                      <Border IsVisible="{Binding HasLiveMatch}" BorderBrush="{Binding LiveBrush}" BorderThickness="3,0,0,0" Padding="8,4" Margin="0,4,0,0">
+                        <StackPanel>
+                          <TextBlock Text="{Binding LiveMatchText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Classes="muted" Text="{l:Tr Ui_MatchLiveHint}" TextWrapping="Wrap" FontSize="12" />
+                        </StackPanel>
+                      </Border>
 
                       <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="0,6,0,0">
                         <TextBlock Text="{l:Tr Ui_MatchMoment}" Opacity="0.8" VerticalAlignment="Center" Margin="0,0,10,0" />

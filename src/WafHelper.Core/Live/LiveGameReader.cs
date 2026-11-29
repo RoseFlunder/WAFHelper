@@ -105,6 +105,9 @@ public sealed class LiveGameReader : IDisposable
 
     internal ProcessMemory Memory => _memory;
 
+    /// <summary>Reader for the running match (half time / 70th-minute advice) on the same process.</summary>
+    public LiveMatchReader CreateMatchReader() => new(_memory);
+
     /// <summary>Address of a player's live record from the last scan (research probes).</summary>
     internal ulong? RecordAddress(uint id) => _recordAddress.TryGetValue(id, out var a) ? a : null;
 

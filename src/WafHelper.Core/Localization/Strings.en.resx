@@ -50,6 +50,9 @@
   <data name="Ui_MatchHalfTime" xml:space="preserve"><value>Half time</value></data>
   <data name="Ui_Match70" xml:space="preserve"><value>70th minute</value></data>
   <data name="Ui_MatchMoment" xml:space="preserve"><value>Moment</value></data>
+  <data name="Ui_MatchLive" xml:space="preserve"><value>Live: minute {0} · {1}:{2} · xG {3:0.00} : {4:0.00} · chances {5} : {6}</value></data>
+  <data name="Ui_MatchLiveFinished" xml:space="preserve"><value>Match over ({0}') · {1}:{2} · xG {3:0.00} : {4:0.00} · chances {5} : {6}</value></data>
+  <data name="Ui_MatchLiveHint" xml:space="preserve"><value>Score and moment come from the running match. The score's memory location is not fully confirmed yet – if it is wrong, just correct it.</value></data>
   <data name="Ui_MatchScore" xml:space="preserve"><value>Score</value></data>
   <data name="Ui_MatchPlanned" xml:space="preserve"><value>Orientation before the match</value></data>
   <data name="Ui_MatchPlannedTip" xml:space="preserve"><value>Preset with the app's suggestion for the active philosophy – set what you chose in the game.</value></data>

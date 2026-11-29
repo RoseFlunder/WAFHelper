@@ -72,8 +72,8 @@ public partial class MainViewModel
     }
 
     /// <summary>
-    /// The score field is not confirmed yet: every change of the candidate fields goes to
-    /// %APPDATA%\WafHelper\match-log.csv so that the next goal against (or a second goal) settles it.
+    /// Research log: every change of the fields around the score goes to %APPDATA%\WafHelper\match-log.csv
+    /// (the away-goals field and away matches are not fully confirmed yet).
     /// </summary>
     private void LogLiveMatch(LiveMatchState m)
     {
@@ -87,9 +87,11 @@ public partial class MainViewModel
         {
             var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WafHelper", "match-log.csv");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            if (!File.Exists(path))
-                File.AppendAllText(path, "time;address;minute;side;xg_own;xg_opp;chances_own;chances_opp;" +
-                                         string.Join(';', m.Candidates.Keys.Order()) + Environment.NewLine);
+            var header = "time;address;minute;side;xg_own;xg_opp;chances_own;chances_opp;" + string.Join(';', m.Candidates.Keys.Order());
+            // other columns than an older version wrote: keep that file aside and start a new one
+            if (File.Exists(path) && File.ReadLines(path).FirstOrDefault() != header)
+                File.Move(path, Path.ChangeExtension(path, $".{DateTime.Now:yyyyMMdd-HHmmss}.csv"));
+            if (!File.Exists(path)) File.AppendAllText(path, header + Environment.NewLine);
             File.AppendAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss};{m.Address:X};{line}{Environment.NewLine}");
         }
         catch (IOException) { }

@@ -6,8 +6,7 @@ namespace WafHelper.Core.Live;
 /// <summary>State of the running match as held by the game's match engine.</summary>
 /// <param name="Minute">Match minute (1 … 90+; 45 during the break).</param>
 /// <param name="IsHome">The manager's team plays at home (its eleven is the first one in the record).</param>
-/// <param name="OwnGoals">Best guess for the own goals – see <see cref="LiveMatchLayout.HomeGoalsOffset"/>.</param>
-/// <param name="Candidates">Raw values of the not yet confirmed score fields, by offset name (research log).</param>
+/// <param name="Candidates">Raw values around the score fields, by offset name (research log).</param>
 public sealed record LiveMatchState(
     int Minute, bool IsHome,
     int OwnGoals, int OpponentGoals,
@@ -33,10 +32,11 @@ public static class LiveMatchLayout
     public const int XgOffset = -0xA04, ChancesOffset = -0x9ED, MinuteOffset = -0x99C;
 
     /// <summary>
-    /// Score: two fields went 0 → 0 → 1 → 1 → 1 with the only goal (1:0 at home) – A+0x8C8 (with A+0x8C4 = 0 right
-    /// before it) and A−0x960. Not confirmed yet: the guess is A+0x8C8 = home, A+0x8C4 = away; both are logged.
+    /// Score: three u32 per team from A+0x8C8 (home) and A+0x8D4 (away), the goals first. Home confirmed with 1:0
+    /// (Mainz) and 1:0 / 2:0 (Essen); away with Essen's goal to 2:1 (A+0x8D4 0 → 1; A+0x8C4 stayed 0). A+0x8DC also
+    /// went 0 → 1 then, so it is logged until a second goal against settles it.
     /// </summary>
-    public const int HomeGoalsOffset = 0x8C8, AwayGoalsOffset = 0x8C4, AltGoalsOffset = -0x960, NextToGoalsOffset = 0x8CC;
+    public const int HomeGoalsOffset = 0x8C8, AwayGoalsOffset = 0x8D4, AltAwayGoalsOffset = 0x8DC;
 
     /// <summary>Bytes read around <c>A</c>: from <see cref="WindowBefore"/> before it to <see cref="WindowAfter"/> after.</summary>
     public const int WindowBefore = 0xA20, WindowAfter = 0x900;
@@ -76,12 +76,12 @@ public static class LiveMatchLayout
 
         var candidates = new Dictionary<string, uint>
         {
-            ["A+0x8C4"] = U(AwayGoalsOffset),
             ["A+0x8C8"] = U(HomeGoalsOffset),
-            ["A+0x8CC"] = U(NextToGoalsOffset),
-            ["A-0x960"] = U(AltGoalsOffset),
-            ["A-0x9EC"] = B(-0x9EC),
-            ["A-0x8C"] = B(-0x9EC + AwayBlock),
+            ["A+0x8CC"] = U(HomeGoalsOffset + 4),
+            ["A+0x8D0"] = U(HomeGoalsOffset + 8),
+            ["A+0x8D4"] = U(AwayGoalsOffset),
+            ["A+0x8D8"] = U(AwayGoalsOffset + 4),
+            ["A+0x8DC"] = U(AltAwayGoalsOffset),
         };
         return isHome
             ? new LiveMatchState(minute, true, homeGoals, awayGoals, homeXg, awayXg, homeChances, awayChances, home, away, address, candidates)

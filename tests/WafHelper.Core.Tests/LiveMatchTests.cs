@@ -74,8 +74,9 @@ public class LiveMatchTests
     }
 
     /// <summary>
-    /// Real windows dumped from the game (research): set WAF_MATCH_SNAPS to a folder with t0…t4_match.bin
-    /// (each read from A − 0x1000). Skipped otherwise – the dumps are not part of the repository.
+    /// Real windows dumped from the game (research): set WAF_MATCH_SNAPS to a folder with t0…t4_match.bin (1:0 against
+    /// Mainz) and e77_match.bin (2:1 against Essen), each read from A − 0x1000. Skipped otherwise – the dumps are not
+    /// part of the repository.
     /// </summary>
     [Fact]
     public void Decodes_dumped_match_records()
@@ -84,11 +85,14 @@ public class LiveMatchTests
         if (dir is null || !File.Exists(Path.Combine(dir, "t0_match.bin"))) return;
         uint[] eleven = [39353, 43104, 39345, 42660, 39341, 37620, 39346, 39362, 39350, 38382, 41177];
         var own = eleven.ToHashSet();
-        var expected = new (int Minute, int Own, int Opp, double Xg, int Chances)[]
-            { (1, 0, 0, 0.24, 1), (19, 0, 0, 0.80, 2), (22, 1, 0, 1.30, 3), (45, 1, 0, 1.83, 4), (91, 1, 0, 2.86, 7) };
+        var expected = new (string File, int Minute, int Own, int Opp, double Xg, int Chances)[]
+        {
+            ("t0", 1, 0, 0, 0.24, 1), ("t1", 19, 0, 0, 0.80, 2), ("t2", 22, 1, 0, 1.30, 3), ("t3", 45, 1, 0, 1.83, 4),
+            ("t4", 91, 1, 0, 2.86, 7), ("e77", 77, 2, 1, 3.38, 8),
+        };
         for (var t = 0; t < expected.Length; t++)
         {
-            var dump = File.ReadAllBytes(Path.Combine(dir, $"t{t}_match.bin"));
+            var dump = File.ReadAllBytes(Path.Combine(dir, $"{expected[t].File}_match.bin"));
             var window = dump.AsSpan(0x1000 - LiveMatchLayout.WindowBefore, LiveMatchLayout.WindowSize).ToArray();
             var m = LiveMatchLayout.Decode(window, 0, own)!;
             Assert.True(m.IsHome);

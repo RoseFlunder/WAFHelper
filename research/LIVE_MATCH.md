@@ -133,7 +133,14 @@ Wechsel, und eine stabile Signatur zum Finden von A (Kandidat: Startelf-ID-Folge
 - `LiveMatchLayout.Decode` prüft Teamstärken (1…1000), beide Marker und die Minute (1…130); `LiveMatchTests` prüft es an
   den fünf Speicherauszügen dieses Spiels (per `WAF_MATCH_SNAPS`, nicht im Repo).
 - Nach dem Spiel nutzt das Spiel denselben Datensatz für andere Partien weiter (andere IDs) – er wird dann abgelehnt.
-- Tore vorläufig aus A+0x8C8 (Heim) / A+0x8C4 (Gast). Jede Änderung der Kandidaten landet in
+- 2. Spiel (Oldenburg – R. Essen, 5.2.2028, Heimspiel, gleiche Adresse A wiederverwendet): live gefunden ab Minute 23;
+  beim 1:0 in der 55. gingen **A+0x8C8 und A−0x960 wieder gemeinsam** 0 → 1, A+0x8C4 blieb 0. Beim **2:0 in der 68.**
+  ging A+0x8C8 auf 2, A−0x960 blieb 1 → **Heimtore = u32 A+0x8C8 (bestätigt)**; A−0x960 ist etwas anderes.
+  Beim **2:1 (Gegentor 75.)** blieb A+0x8C4 bei 0 (falsche Vermutung); 0 → 1 gingen **A+0x8D4** und A+0x8DC.
+  Die Felder bilden je Team drei u32 (Tore, ?, ?) ab A+0x8C8 (Heim) bzw. **A+0x8D4 (Gast)**; A+0x8DC (drittes Gastfeld)
+  war beim Mainz-Spiel 0 und das Heim-Gegenstück A+0x8D0 dort 1 – also kein Torzähler. Gasttore = A+0x8D4, A+0x8DC
+  wird bis zum nächsten Gegentor mitgeloggt.
+- Tore aus A+0x8C8 (Heim) / A+0x8D4 (Gast). Jede Änderung der Kandidaten landet in
   `%APPDATA%\WafHelper\match-log.csv`; ein Gegentor oder ein 2:0 klärt, welche Stelle stimmt.
 
 ## 4. Umsetzung in der App

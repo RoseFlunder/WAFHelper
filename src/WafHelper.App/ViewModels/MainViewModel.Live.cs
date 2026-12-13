@@ -102,6 +102,7 @@ public partial class MainViewModel
                 return;
             }
             _snapshot = snap;
+            LogFitness(snap, save);
             var tableCount = snap.StrengthTables?.Count ?? 0;
             LiveStatus = Loc.F("Live_Connected", snap.ReadAt) +
                          (tableCount > 0 ? Loc.F("Live_Tables", tableCount) : Loc.T("Live_NoTables"));
@@ -132,6 +133,51 @@ public partial class MainViewModel
         }
     }
 
+
+    // ---------------------------------------------------------------- freshness research log
+    private readonly FitnessLog _fitnessLog = new(FitnessLog.DefaultPath);
+    private bool _fitnessLogOpened;
+
+    /// <summary>"Frische-Log: 312 Einträge seit 24.04.2028" – or how it starts while still empty.</summary>
+    [ObservableProperty] public partial string FitnessLogText { get; set; } = "";
+
+    private void UpdateFitnessLogText()
+    {
+        if (!_fitnessLogOpened)
+        {
+            try { _fitnessLog.Open(); } catch (IOException) { }
+            _fitnessLogOpened = true;
+        }
+        FitnessLogText = _fitnessLog.Rows == 0
+            ? Loc.T("Ui_FitnessLogEmpty")
+            : Loc.F("Ui_FitnessLog", _fitnessLog.Rows, _fitnessLog.FirstDate);
+    }
+
+    /// <summary>Appends the squad's fatigue to the log when it changed (one row per player and change).</summary>
+    private void LogFitness(LiveSnapshot snap, SaveGame save)
+    {
+        if (snap.GameDate is not { } date || save.OwnTeam == 0) return;
+        try
+        {
+            _fitnessLog.Record(date, save.OwnTeam, snap.Squad, snap.LineupOrder, save.Fixtures);
+            _fitnessLogOpened = true;
+        }
+        catch (IOException ex)
+        {
+            Debug.WriteLine($"fitness log: {ex.Message}");
+        }
+        UpdateFitnessLogText();
+    }
+
+    [RelayCommand]
+    private void OpenFitnessLog()
+    {
+        var path = _fitnessLog.FilePath;
+        var folder = Path.GetDirectoryName(path)!;
+        Directory.CreateDirectory(folder);
+        var args = File.Exists(path) ? $"/select,\"{path}\"" : $"\"{folder}\"";
+        Process.Start(new ProcessStartInfo("explorer.exe", args) { UseShellExecute = true });
+    }
 
     private void SetLiveStatus(string key)
     {

@@ -687,7 +687,14 @@
               <Border Classes="card">
                 <Grid RowDefinitions="Auto,*,Auto" Margin="6">
                   <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,6">
-                    <TextBlock Classes="h2" Text="{l:Tr Ui_WeekPlan}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <TextBlock Classes="h2" Text="{l:Tr Ui_WeekPlan}" VerticalAlignment="Center" />
+                      <!-- research: freshness of every squad player per game day, written by the live mode -->
+                      <Button Classes="flat" Command="{Binding OpenFitnessLogCommand}" VerticalAlignment="Center"
+                              ToolTip.Tip="{l:Tr Ui_FitnessLogTip}">
+                        <TextBlock Text="{Binding FitnessLogText}" Classes="muted" />
+                      </Button>
+                    </StackPanel>
                     <Button Grid.Column="1" Content="◀" Command="{Binding PreviousWeekCommand}" IsEnabled="{Binding CanShowPreviousWeek}" Padding="10,2" />
                     <TextBlock Grid.Column="2" Text="{Binding WeekTitle}" VerticalAlignment="Center" Margin="10,0" FontWeight="SemiBold" />
                     <Button Grid.Column="3" Content="▶" Command="{Binding NextWeekCommand}" IsEnabled="{Binding CanShowNextWeek}" Padding="10,2" />

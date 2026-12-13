@@ -107,6 +107,9 @@ public static class RecordLayout
             MaxLevel = B(rec, 33, 5, 5),
             Condition = rec[41],
             Freshness = Math.Clamp(100 - rec[50], 0, 100),
+            // byte 50 = sum of bytes 42–48 (all saves of a career checked, 13.12.2026)
+            FatigueParts = [rec[42], rec[43], rec[44], rec[45], rec[46], rec[47], rec[48]],
+            FatigueFlags = rec[49],
             LevelProgress = BinaryPrimitives.ReadUInt16LittleEndian(rec[118..]),
             InjuredUntil = JulianToDate(BinaryPrimitives.ReadUInt32LittleEndian(rec[96..])),
             // byte 256: bits 0–2 fine step (0..4), bits 3–5 level (0 will weg … 4 glücklich)

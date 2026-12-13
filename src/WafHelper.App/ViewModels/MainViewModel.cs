@@ -43,6 +43,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         AlwaysOnTop = settings.AlwaysOnTop;
         LiveMode = settings.LiveMode;
         LiveStatus = Loc.T(LiveMode ? "Live_NotRunning" : "Live_Off");
+        UpdateFitnessLogText();
 
         _liveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _liveTimer.Tick += async (_, _) => await PollLiveAsync();
@@ -79,6 +80,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             _settings.Save();
             OnPropertyChanged(nameof(RotationOptions));
             OnPropertyChanged(nameof(SelectedRotation));
+            UpdateFitnessLogText();
             RebuildAll();
         }
     }

@@ -599,6 +599,9 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Hint_PhilosophyTraining" xml:space="preserve"><value>Spielphilosophie „{0}“ steht bei {1} % – Taktikeinheiten zahlen darauf ein.</value></data>
   <data name="Hint_Boost" xml:space="preserve"><value>Wochenstart: {0} boosten ({1}, {2} %).</value></data>
   <data name="Hint_Intensity" xml:space="preserve"><value>Intensität 1/2/3 = 80/100/120 % der Wirkung und der Belastung. Welche Fähigkeiten eine Einheit genau trainiert, zeigt der Tooltip im Spiel.</value></data>
+  <data name="Ui_FitnessLog" xml:space="preserve"><value>Frische-Log: {0} Einträge seit {1:dd.MM.yyyy}</value></data>
+  <data name="Ui_FitnessLogEmpty" xml:space="preserve"><value>Frische-Log: startet, sobald der Live-Modus das Spiel liest</value></data>
+  <data name="Ui_FitnessLogTip" xml:space="preserve"><value>Der Live-Modus schreibt die Frische aller Spieler (die sieben Ermüdungswerte, Kondition, Form) für jeden Spieltag mit, sobald sie sich ändert. Daraus lernen wir, wie schnell sich Spieler erholen und was Regenerationsgruppe und Aktive Erholung bewirken. Klicken öffnet den Ordner.</value></data>
   <data name="Ui_WeekPlan" xml:space="preserve"><value>Trainingswoche</value></data>
   <data name="Ui_WeekGroups" xml:space="preserve"><value>Trainingsgruppen</value></data>
   <data name="Ui_WeekNoGroups" xml:space="preserve"><value>Diese Woche braucht niemand eine eigene Gruppe.</value></data>

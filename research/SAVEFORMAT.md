@@ -45,7 +45,7 @@ records live in RAM with a 416-byte stride; the first ~345 bytes are byte-identi
 | **Form** | `32+5:4` | 0..10; ✅ exact for 19 players |
 | **Höchster Karrierewert** | `33+5:5` | equals level for all sampled players, ✅ profile stars |
 | **Kondition** | `41` u8 | 0..100; ✅ profile (Bluhm 97) |
-| **Fatigue** | `50` u8 | **Frische = 100 − value**; byte 50 = bytes 46+47+48 (sub-components) ✅ |
+| **Fatigue** | `50` u8 | **Frische = 100 − value**; byte 50 = **sum of bytes 42–48** (seven parts, see "Freshness recovery") ✅ |
 | *derived* Fit. (squad list) | — | `Kondition × Frische / 100`, exact for all 19 |
 | **Fortschritt** (level progress) | `118` u16 | 263 for Bluhm (profile "263 / 550"); threshold not stored here |
 | Team strength rank | `160+3:5` | 1 = strongest in own team |
@@ -392,6 +392,26 @@ saves around "Spielermarkt sondieren" for a new country.
   training state (Pressing 52, Gegenpressing 98, Freistöße 68, Abseitsfalle 37 …). Implemented in `TeamSheet`.
 * `PitchZones`: central players at depth ≥ 695 are HS (game shows depth 700 as HS, 691 still as OM – Ilić's
   current-spot value 4.73 is above his HS value 4.44, below his OM value 5.00).
+
+### Freshness recovery (open, log running)
+* Byte 50 (fatigue, Frische = 100 − value) is the **sum of bytes 42–48** in every save of the Oldenburg career
+  (13 saves, 397 player rows, 13.12.2026; research tool `FreshnessProbe`, `WAF_PROBE=fresh`). Byte 49 next to them
+  is 96 for first-team players and 64 for the second team in all of them.
+* The seven parts look like loads of single days or matches, each fading on its own:
+  - the weekly autosaves are all Mondays, two days after the Saturday match; only the players of that match carry a
+    large part (about 10–18, Ilić once 37), some a second one;
+  - a part of 2 for the whole squad, players who didn't play included, looks like a training day;
+  - the Wednesday match of an English week (05.04.2028) has left nothing by the Monday after (10.04.) – a match's
+    load is gone within about five days, so this is not a fixed seven-day window;
+  - in the off-season (28.06.2027) the whole squad has the same small parts 8 / 0 / 2 / 4 / 2, the second-team
+    player the same values one slot further – a ring buffer with a moving position, values halving per day?
+* Consequence for training: if each load fades at its own rate, the regeneration group cannot make it vanish faster;
+  it only adds less new load. Whether "Aktive Erholung" lowers existing parts is open.
+* **Daily log:** the app's live mode appends every change of a squad player's fatigue parts, condition and form to
+  `%APPDATA%\WafHelper\fitness-log.csv` (`FitnessLog`, one row per player and change, with game date, weekday,
+  role XI/B/R and a match-day flag). Open questions it should answer: decay per day, which part a day or match
+  writes into, and the effect of the regeneration group (intensity 1) and "Aktive Erholung". Note the training units
+  of each day next to the log; the game does not store them readably.
 
 ### Training impression and satisfaction reasons (open)
 * Game texts: training impression `ID_TRAININGSEINDRUCK_0…7` = hat nicht trainiert, miserabel, schwach, unauffällig,

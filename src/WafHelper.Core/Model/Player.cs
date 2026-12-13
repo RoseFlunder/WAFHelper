@@ -49,6 +49,13 @@ public sealed class Player
     public int Condition { get; init; }
     /// <summary>Frische 0..100.</summary>
     public int Freshness { get; init; }
+    /// <summary>
+    /// The seven parts of fatigue (record bytes 42–48); Frische = 100 − their sum. They look like the loads of
+    /// recent days or matches, each fading on its own (research: SAVEFORMAT.md "Fatigue", logged by FitnessLog).
+    /// </summary>
+    public IReadOnlyList<int> FatigueParts { get; init; } = [];
+    /// <summary>Record byte 49 next to the fatigue parts (96 first team, 64 second team so far; meaning open).</summary>
+    public int FatigueFlags { get; init; }
     /// <summary>"Fit." as in the squad screen = Kondition × Frische.</summary>
     public int Fitness => Condition * Freshness / 100;
     public int LevelProgress { get; init; }

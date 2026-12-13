@@ -599,6 +599,9 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Hint_PhilosophyTraining" xml:space="preserve"><value>Playing philosophy „{0}“ is at {1} % – tactics units add to it.</value></data>
   <data name="Hint_Boost" xml:space="preserve"><value>Start of the week: boost {0} ({1}, {2} %).</value></data>
   <data name="Hint_Intensity" xml:space="preserve"><value>Intensity 1/2/3 = 80/100/120 % of effect and strain. The game's tooltip shows exactly which skills a unit trains.</value></data>
+  <data name="Ui_FitnessLog" xml:space="preserve"><value>Freshness log: {0} rows since {1:yyyy-MM-dd}</value></data>
+  <data name="Ui_FitnessLogEmpty" xml:space="preserve"><value>Freshness log: starts once live mode reads the game</value></data>
+  <data name="Ui_FitnessLogTip" xml:space="preserve"><value>Live mode records every player's freshness (the seven fatigue values, condition, form) for each game day whenever it changes. That shows how fast players recover and what the regeneration group and active recovery do. Click to open the folder.</value></data>
   <data name="Ui_WeekPlan" xml:space="preserve"><value>Training week</value></data>
   <data name="Ui_WeekGroups" xml:space="preserve"><value>Training groups</value></data>
   <data name="Ui_WeekNoGroups" xml:space="preserve"><value>Nobody needs a group of their own this week.</value></data>

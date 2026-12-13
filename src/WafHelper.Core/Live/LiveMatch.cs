@@ -32,11 +32,13 @@ public static class LiveMatchLayout
     public const int XgOffset = -0xA04, ChancesOffset = -0x9ED, MinuteOffset = -0x99C;
 
     /// <summary>
-    /// Score: three u32 per team from A+0x8C8 (home) and A+0x8D4 (away), the goals first. Home confirmed with 1:0
-    /// (Mainz) and 1:0 / 2:0 (Essen); away with Essen's goal to 2:1 (A+0x8D4 0 → 1; A+0x8C4 stayed 0). A+0x8DC also
-    /// went 0 → 1 then, so it is logged until a second goal against settles it.
+    /// Score: home goals u32 at A+0x8C8, away goals u32 at A+0x8DC. Checked with five matches of 29.11.2026
+    /// (research/LIVE_MATCH.md): A+0x8DC rises with every goal of the away side – the opponent at home, the own team
+    /// away – together with its xG and chances, and matches the known results 1:0 (Mainz 2) and 2:1 (Essen).
+    /// A+0x8D4, read before, is something else: it stays 0 in away matches and jumped 0 → 2 after the final whistle
+    /// of a 3:0 at home.
     /// </summary>
-    public const int HomeGoalsOffset = 0x8C8, AwayGoalsOffset = 0x8D4, AltAwayGoalsOffset = 0x8DC;
+    public const int HomeGoalsOffset = 0x8C8, AwayGoalsOffset = 0x8DC;
 
     /// <summary>Bytes read around <c>A</c>: from <see cref="WindowBefore"/> before it to <see cref="WindowAfter"/> after.</summary>
     public const int WindowBefore = 0xA20, WindowAfter = 0x900;
@@ -79,9 +81,9 @@ public static class LiveMatchLayout
             ["A+0x8C8"] = U(HomeGoalsOffset),
             ["A+0x8CC"] = U(HomeGoalsOffset + 4),
             ["A+0x8D0"] = U(HomeGoalsOffset + 8),
-            ["A+0x8D4"] = U(AwayGoalsOffset),
-            ["A+0x8D8"] = U(AwayGoalsOffset + 4),
-            ["A+0x8DC"] = U(AltAwayGoalsOffset),
+            ["A+0x8D4"] = U(HomeGoalsOffset + 12),
+            ["A+0x8D8"] = U(HomeGoalsOffset + 16),
+            ["A+0x8DC"] = U(AwayGoalsOffset),
         };
         return isHome
             ? new LiveMatchState(minute, true, homeGoals, awayGoals, homeXg, awayXg, homeChances, awayChances, home, away, address, candidates)

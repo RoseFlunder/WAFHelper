@@ -11,7 +11,8 @@ public class LiveMatchTests
     private static readonly HashSet<uint> OwnIds = [.. Own, 112, 113];
 
     /// <summary>A window as read from the game; <paramref name="ownHome"/> puts the own eleven first.</summary>
-    private static byte[] Window(bool ownHome, int minute = 45, uint homeGoals = 1, uint awayGoals = 0)
+    /// <param name="atA8D4">Value of A+0x8D4, the field next to the score that was wrongly read as away goals.</param>
+    private static byte[] Window(bool ownHome, int minute = 45, uint homeGoals = 1, uint awayGoals = 0, uint atA8D4 = 0)
     {
         var w = new byte[LiveMatchLayout.WindowSize];
         void U(int rel, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(w.AsSpan(LiveMatchLayout.WindowBefore + rel), v);
@@ -35,6 +36,7 @@ public class LiveMatchTests
         B(LiveMatchLayout.ChancesOffset + LiveMatchLayout.AwayBlock, 1);
         U(LiveMatchLayout.HomeGoalsOffset, homeGoals);
         U(LiveMatchLayout.AwayGoalsOffset, awayGoals);
+        U(0x8D4, atA8D4);
         return w;
     }
 
@@ -59,6 +61,22 @@ public class LiveMatchTests
         Assert.Equal((1, 2), (m.OwnGoals, m.OpponentGoals));
         Assert.Equal(0.27, m.OwnXg, 2);
         Assert.Equal((1, 4), (m.OwnChances, m.OpponentChances));
+    }
+
+    /// <summary>29.11.2026, home 3:0: A+0x8D4 jumped 0 → 2 after the final whistle, the away goals (A+0x8DC) stayed 0.</summary>
+    [Fact]
+    public void Home_win_is_not_spoiled_by_the_field_next_to_the_score()
+    {
+        var m = LiveMatchLayout.Decode(Window(ownHome: true, minute: 92, homeGoals: 3, awayGoals: 0, atA8D4: 2), 0x1000, OwnIds)!;
+        Assert.Equal((3, 0), (m.OwnGoals, m.OpponentGoals));
+    }
+
+    /// <summary>29.11.2026, away: the own goals rose in A+0x8DC (25., 29., 93.) while A+0x8D4 stayed 0.</summary>
+    [Fact]
+    public void Away_goals_of_the_own_team_count()
+    {
+        var m = LiveMatchLayout.Decode(Window(ownHome: false, minute: 93, homeGoals: 1, awayGoals: 3, atA8D4: 0), 0x1000, OwnIds)!;
+        Assert.Equal((3, 1), (m.OwnGoals, m.OpponentGoals));
     }
 
     [Fact]

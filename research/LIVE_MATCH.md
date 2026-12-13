@@ -129,7 +129,8 @@ Wechsel, und eine stabile Signatur zum Finden von A (Kandidat: Startelf-ID-Folge
 ### Umsetzung (`src/WafHelper.Core/Live/LiveMatch.cs`)
 
 - `LiveMatchReader` sucht A über die eigene Startelf (≥ 9 eigene IDs, danach u32 500) bei A+0x168 (Heimspiel) oder
-  A+0x228 (Auswärtsspiel; **noch ungeprüft**, ebenso dass der erste Statistikblock dem Heimteam gehört).
+  A+0x228 (Auswärtsspiel; im Log vom 29.11.2026 bestätigt: zwei Auswärtsspiele erkannt, unsere xG/Chancen im zweiten
+  Statistikblock passen zu unseren Toren).
 - `LiveMatchLayout.Decode` prüft Teamstärken (1…1000), beide Marker und die Minute (1…130); `LiveMatchTests` prüft es an
   den fünf Speicherauszügen dieses Spiels (per `WAF_MATCH_SNAPS`, nicht im Repo).
 - Nach dem Spiel nutzt das Spiel denselben Datensatz für andere Partien weiter (andere IDs) – er wird dann abgelehnt.
@@ -142,6 +143,17 @@ Wechsel, und eine stabile Signatur zum Finden von A (Kandidat: Startelf-ID-Folge
   wird bis zum nächsten Gegentor mitgeloggt.
 - Tore aus A+0x8C8 (Heim) / A+0x8D4 (Gast). Jede Änderung der Kandidaten landet in
   `%APPDATA%\WafHelper\match-log.csv`; ein Gegentor oder ein 2:0 klärt, welche Stelle stimmt.
+- **Geklärt am 13.12.2026 mit dem Log von fünf Spielen (29.11.2026, zwei davon auswärts): Gasttore = u32 A+0x8DC.**
+  A+0x8DC steigt mit jedem Tor der Gastmannschaft, jeweils zusammen mit deren xG/Chancen – im Heimspiel 18:26 in der
+  54. und 89. (Gegner-xG 0,58 → 0,76 → 1,26), auswärts mit unseren Toren in der 25., 29. und 93.
+  A+0x8D4 ist etwas anderes: auswärts blieb es immer 0, im Heimspiel 18:26 stieg es in der 51. ohne Gegnerchance,
+  beim 3:0 (18:42) sprang es nach dem Abpfiff von 0 auf 2. Bisher zeigte die App daher Gegentore, die es nicht gab,
+  und auswärts nie eigene Tore. Mainz 1:0 und Essen 2:1 passen zu A+0x8DC. A+0x8C8 (Heimtore) stimmt in allen fünf
+  Spielen; ein Heimtor ohne neue Chance (82., 3:0) war vermutlich ein Elfmeter.
+- **Live bestätigt am 13.12.2026** mit sechs Spielen (drei auswärts), Endstände vom Spieler abgeglichen: 0:1 (A),
+  0:2 (H), 5:1 (H), 1:2 (A), 2:0 (A), 2:2 (H). A+0x8DC stieg jedes Mal genau mit dem Tor der Gastmannschaft, auch
+  mit den eigenen Auswärtstoren. A+0x8D4 stieg dagegen ohne Gegnerchance (5:1: auf 2 in der 35., der Gegner hatte
+  noch keine) und meist bei Chancen ohne Tor – vermutlich Paraden, nicht weiter verfolgt.
 
 ## 4. Umsetzung in der App
 

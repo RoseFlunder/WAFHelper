@@ -91,7 +91,7 @@ public partial class MainViewModel
         PlanContracts.Clear();
         OnPropertyChanged(nameof(CoachLanguagesText)); // language names follow the UI language
         OnPropertyChanged(nameof(CoachLanguagesFromSave));
-        var proposal = Formations.FirstOrDefault()?.Proposal;
+        var proposal = _strongestProposal;
         if (_save is not { } save || proposal is null || save.Squad.Count == 0) { HasPlan = false; return; }
         var today = GameDate ?? DateOnly.FromDateTime(DateTime.Today);
 

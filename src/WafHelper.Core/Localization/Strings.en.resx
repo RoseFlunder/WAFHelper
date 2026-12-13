@@ -18,6 +18,7 @@
   <data name="Matchup_Attack" xml:space="preserve"><value>attacks {0} against {1} (duel {2:+0.0;−0.0} instead of {3:+0.0;−0.0})</value></data>
   <data name="Ui_TacticsForRecommended" xml:space="preserve"><value>For the recommended eleven</value></data>
   <data name="Ui_TacticsForInGame" xml:space="preserve"><value>For the lineup set in the game</value></data>
+  <data name="Ui_PitchSwitchTip" xml:space="preserve"><value>Live mode: switch between the recommended lineup and the one set in the game. The tactics tab follows; + and − mark the differences.</value></data>
   <data name="Ui_TacticsForTip" xml:space="preserve"><value>Live mode: tactics, player types and tasks for the lineup currently set in the game</value></data>
   <data name="GoalCheck_Unknown" xml:space="preserve"><value>training goal in the game unknown</value></data>
   <data name="GoalCheck_Best" xml:space="preserve"><value>fits – also our first recommendation</value></data>
@@ -127,6 +128,11 @@
   <data name="Sat_SehrZufrieden" xml:space="preserve"><value>very satisfied</value></data>
   <data name="Sat_Gluecklich" xml:space="preserve"><value>happy</value></data>
   <data name="Sat_Tip" xml:space="preserve"><value>Satisfaction: {0} ({1:+0.0;-0.0;±0} strength in matches)</value></data>
+  <data name="Rot_Off" xml:space="preserve"><value>Minutes: no rotation</value></data>
+  <data name="Rot_Balanced" xml:space="preserve"><value>Minutes: balanced</value></data>
+  <data name="Rot_Generous" xml:space="preserve"><value>Minutes: rotate a lot</value></data>
+  <data name="Rot_Tip" xml:space="preserve"><value>How readily unhappy players start. More rotation against clearly weaker opponents, none against stronger ones; the cost is listed in the notes.</value></data>
+  <data name="Note_Rotation" xml:space="preserve"><value>{0} starts instead of {1} ({2}, needs minutes) – costs the eleven {3:0.0} strength.</value></data>
   <data name="Note_GiveMinutes" xml:space="preserve"><value>{0} is {1} – bring them on, even a few minutes help.</value></data>
   <data name="Note_UnhappyLeftOut" xml:space="preserve"><value>{0} is {1} and not in the matchday squad – without minutes they'll get unhappier.</value></data>
   <data name="Note_Unhappy" xml:space="preserve"><value>{0} is {1} ({2:+0.0;-0.0} strength) – a talk, playing time or a new contract can help.</value></data>
@@ -367,6 +373,10 @@ Fitness {2} · form {3}</value></data>
   <data name="Ui_PhilosophyFitHint" xml:space="preserve"><value>Stars as in the game (sum of matching skills, 4 points per star) – here for the recommended XI; the game rates the XI set there. Right: trained (%).</value></data>
   <data name="Ui_PhilosophyFitTip" xml:space="preserve"><value>Matching skills: {0}
 Sum {1} · effort {2}/5</value></data>
+  <data name="TPhil_EffortSaved" xml:space="preserve"><value>“{0}” would be more attacking but costs more energy (effort {1} instead of {2}) – not needed here.</value></data>
+  <data name="TPhil_Congested" xml:space="preserve"><value>The next match is only {0} days later – save energy.</value></data>
+  <data name="Effort_WeakerOpponent" xml:space="preserve"><value> Enough against the weaker opponent – saves freshness for the next matches.</value></data>
+  <data name="Effort_Congested" xml:space="preserve"><value> The next match is only {0} days later – save freshness.</value></data>
   <data name="TPhil_Tired" xml:space="preserve"><value>Your XI isn't fresh (avg freshness {0:0}) – high-effort philosophies are avoided.</value></data>
   <data name="Orient_0" xml:space="preserve"><value>Extremely defensive</value></data>
   <data name="Press_Freq_0" xml:space="preserve"><value>No pressing.</value></data>
@@ -403,6 +413,10 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Lane_2" xml:space="preserve"><value>Centre</value></data>
   <data name="Lane_3" xml:space="preserve"><value>Right</value></data>
   <data name="Lane_4" xml:space="preserve"><value>Right wing</value></data>
+  <data name="SetEnd_Defensive" xml:space="preserve"><value>Defensive</value></data>
+  <data name="SetEnd_Offensive" xml:space="preserve"><value>Attacking</value></data>
+  <data name="SetEnd_Low" xml:space="preserve"><value>Low</value></data>
+  <data name="SetEnd_High" xml:space="preserve"><value>High</value></data>
   <data name="Set_Orientation" xml:space="preserve"><value>Orientation</value></data>
   <data name="Set_Pressing" xml:space="preserve"><value>Pressing – frequency</value></data>
   <data name="Set_CounterPressing" xml:space="preserve"><value>Counter-pressing – frequency</value></data>

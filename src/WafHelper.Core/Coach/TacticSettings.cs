@@ -13,8 +13,10 @@ public sealed record LaneAdvice(int Index, double Advantage, int Percent)
 }
 
 /// <summary>A recommended value for one slider or dropdown of the game's tactics screen.</summary>
-/// <param name="Level">Game level where the control has named steps (Ausrichtung 0–10, Pressing 0–10, Fouls 0–7), else −1.</param>
-public sealed record SettingAdvice(string Key, string Value, string Reason, int Level = -1)
+/// <param name="Level">Slider position: Ausrichtung/Pressing 0–10, Flanken 0–2 (flach … hoch), Ecken 0–20 %,
+/// Konter … Schwalben 0–3 (aus … viel), Fouls 0–7; −1 when unknown.</param>
+/// <param name="Trained">The team's training level for this control (0–100, the game's "Trainingszustand"), if any.</param>
+public sealed record SettingAdvice(string Key, string Value, string Reason, int Level = -1, int? Trained = null)
 {
     public string Name => Loc.T($"Set_{Key}");
 }
@@ -77,8 +79,8 @@ public static class TacticSettingsAdvisor
         {
             var press = Math.Clamp((int)Math.Round(training.Pressing / 10.0 * freshFactor), 0, 10);
             var counter = Math.Clamp((int)Math.Round(training.CounterPressing / 10.0 * freshFactor), 0, 10);
-            settings.Add(new SettingAdvice("Pressing", Loc.T($"Press_Freq_{press}"), Loc.F("SetR_Press", training.Pressing, avgFresh), press));
-            settings.Add(new SettingAdvice("CounterPressing", Loc.T($"Press_Freq_{counter}"), Loc.F("SetR_Press", training.CounterPressing, avgFresh), counter));
+            settings.Add(new SettingAdvice("Pressing", Loc.T($"Press_Freq_{press}"), Loc.F("SetR_Press", training.Pressing, avgFresh), press, training.Pressing));
+            settings.Add(new SettingAdvice("CounterPressing", Loc.T($"Press_Freq_{counter}"), Loc.F("SetR_Press", training.CounterPressing, avgFresh), counter, training.CounterPressing));
         }
 
         // ---- Flanken flach ↔ hoch: fit to the high-ball scenes vs. the wing attacks without them (crossers, our forwards'
@@ -97,7 +99,8 @@ public static class TacticSettingsAdvisor
             var key = edge >= 0.5 ? "Cross_High" : edge <= -0.5 ? "Cross_Low" : "Cross_Mixed";
             settings.Add(new SettingAdvice("Crosses", Loc.T(key),
                 Loc.F("SetR_Crosses", ownHeight, oppBacks.Count > 0 ? oppHeight : 0, trainedHigh, trainedLow)
-                + Loc.F("SetR_CrossScenes", high.Fit, low.Fit, high.KeyChecks)));
+                + Loc.F("SetR_CrossScenes", high.Fit, low.Fit, high.KeyChecks),
+                key switch { "Cross_Low" => 0, "Cross_High" => 2, _ => 1 }));
         }
 
         // ---- Corners short / edge of the box (max 20 % each): only what has been trained
@@ -146,7 +149,7 @@ public static class TacticSettingsAdvisor
     private static SettingAdvice Slider(string key, int trained, int minTrained, int max)
     {
         var percent = trained < minTrained ? 0 : (int)Math.Round(max * trained / 100.0 / 5) * 5;
-        return new SettingAdvice(key, $"{percent} %", Loc.F(trained < minTrained ? "SetR_NotTrained" : "SetR_Trained", trained), percent);
+        return new SettingAdvice(key, $"{percent} %", Loc.F(trained < minTrained ? "SetR_NotTrained" : "SetR_Trained", trained), percent, trained);
     }
 
     /// <summary>
@@ -168,7 +171,7 @@ public static class TacticSettingsAdvisor
         var why = Loc.F(trained < 30 ? "SetR_NotTrained" : reason, trained);
         if (raise && level > 0 && raiseReason.Length > 0) why += " " + Loc.T(raiseReason);
         if (fit is not null && !untrained) why += SceneText(fit);
-        return new SettingAdvice(key, Loc.T($"Amount_{level}"), why, level);
+        return new SettingAdvice(key, Loc.T($"Amount_{level}"), why, level, trained);
     }
 
     /// <summary>" Spielszenen: Passung +0.21 …" with the own and the opponent's part and the key checks.</summary>

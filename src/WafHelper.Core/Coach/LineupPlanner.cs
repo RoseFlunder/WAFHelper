@@ -19,6 +19,41 @@ public sealed record LineupProposal(
     public IEnumerable<PlayerType> MissingTypes => Enum.GetValues<PlayerType>().Where(t => TypeCounts.GetValueOrDefault(t) == 0);
 }
 
+/// <summary>How readily the planner starts unhappy players (user setting).</summary>
+public enum RotationMode { Off, Balanced, Generous }
+
+/// <summary>
+/// How much strength the starting eleven may give up to let players who need minutes start, and in how many swaps.
+/// Playing is what lifts a player's mood (game: "hat nicht gespielt", "zu wenige Minuten"), so a weak opponent is the
+/// time to give them a start; against a stronger one they only get a bench spot.
+/// </summary>
+public sealed record RotationPolicy(double Budget, int MaxSwaps)
+{
+    public static readonly RotationPolicy None = new(0, 0);
+
+    /// <summary>Own average match-day value minus the opponent's at or above which we count as clearly stronger.</summary>
+    public const double ClearlyStronger = 0.5;
+    /// <summary>Below this gap the opponent counts as clearly stronger.</summary>
+    public const double ClearlyWeaker = -0.3;
+
+    /// <param name="strengthGap">Own minus opponent average (null: no next opponent known – treated as even).</param>
+    public static RotationPolicy For(RotationMode mode, double? strengthGap)
+    {
+        var gap = strengthGap ?? 0;
+        var level = gap >= ClearlyStronger ? 2 : gap >= ClearlyWeaker ? 1 : 0;
+        return (mode, level) switch
+        {
+            (RotationMode.Off, _) => None,
+            (RotationMode.Balanced, 2) => new(1.5, 2),
+            (RotationMode.Balanced, 1) => new(0.5, 1),
+            (RotationMode.Balanced, _) => None,
+            (_, 2) => new(3.0, 3),
+            (_, 1) => new(1.5, 2),
+            _ => new(0.5, 1),
+        };
+    }
+}
+
 /// <summary>
 /// Picks the best eleven for a formation (optimal assignment), enforces the guide's player-type rule
 /// ("mindestens ein Anführer, Künstler, Analytiker und Teamspieler auf dem Feld — verzichte lieber auf 2–3 Stufen")
@@ -40,10 +75,23 @@ public sealed class LineupPlanner(PlayerEvaluator evaluator)
         Satisfaction.Zufrieden => 0.2,
         _ => 0,
     };
+    /// <summary>
+    /// Who should be rotated into the eleven, most urgent first (0 = not needed): "will weg", "unzufrieden", and
+    /// "zufrieden" at the bottom of its bar (about to drop a level). Goalkeepers take it calmly (guide).
+    /// </summary>
+    public static int StartNeed(Player p) => p.MainPosition == Position.TW ? 0
+        : p.Satisfaction == Satisfaction.WillWeg ? 3
+        : p.Satisfaction == Satisfaction.Unzufrieden ? 2
+        : p.Satisfaction == Satisfaction.Zufrieden && p.SatisfactionScore <= (int)Satisfaction.Zufrieden * 5 ? 1
+        : 0;
+
+    /// <summary>A tired player gains little from a start; he gets his minutes off the bench.</summary>
+    public const int MinRotationFitness = 65;
+
     /// <summary>Maximum total strength we give up to get a missing player type onto the pitch.</summary>
     public double MaxTypeBalanceCost { get; init; } = 3.0;
 
-    public LineupProposal Plan(Formation formation, IReadOnlyList<Player> available)
+    public LineupProposal Plan(Formation formation, IReadOnlyList<Player> available, RotationPolicy? rotation = null)
     {
         var notes = new List<string>();
         if (available.Count < formation.Slots.Count)
@@ -87,6 +135,8 @@ public sealed class LineupPlanner(PlayerEvaluator evaluator)
             }
         }
 
+        var rotated = Rotate(formation, available, eleven, types, rotation ?? RotationPolicy.None, notes);
+
         var starting = formation.Slots
             .Select((slot, i) => new SlotAssignment(slot, eleven[i], evaluator.Rate(eleven[i], slot.Position), types[eleven[i].Id]))
             .ToList();
@@ -95,7 +145,7 @@ public sealed class LineupPlanner(PlayerEvaluator evaluator)
         {
             if (a.Rating.Fit == PositionFit.Fremd)
                 notes.Add(Loc.F("Note_Foreign", a.Player.ShortName, a.Slot.Position.Text()));
-            if (a.Player.Satisfaction <= Satisfaction.Unzufrieden)
+            if (a.Player.Satisfaction <= Satisfaction.Unzufrieden && !rotated.Contains(a.Player.Id))
                 notes.Add(Loc.F("Note_Unhappy", a.Player.ShortName, a.Player.Satisfaction.Text(), a.Player.Satisfaction.StrengthEffect()));
             if (a.Player.Fitness < 65)
                 notes.Add(Loc.F("Note_FitnessRed", a.Player.ShortName, a.Player.Fitness));
@@ -116,8 +166,50 @@ public sealed class LineupPlanner(PlayerEvaluator evaluator)
     }
 
     /// <summary>Plans every formation and returns them best first.</summary>
-    public IReadOnlyList<LineupProposal> PlanAll(IReadOnlyList<Player> available) =>
-        Formation.All.Select(f => Plan(f, available)).OrderByDescending(p => p.TotalValue).ToList();
+    public IReadOnlyList<LineupProposal> PlanAll(IReadOnlyList<Player> available, RotationPolicy? rotation = null) =>
+        Formation.All.Select(f => Plan(f, available, rotation)).OrderByDescending(p => p.TotalValue).ToList();
+
+    /// <summary>
+    /// Lets players who need minutes start where it costs the eleven little: each one, most urgent first, takes the
+    /// slot on one of his own positions (never a foreign one – "spielt auf falscher Position" is a complaint of its
+    /// own) where the loss is smallest. The loss is counted on his value without the satisfaction penalty, because
+    /// playing is what removes it. Unhappy starters and the only player of a type are not dropped for it.
+    /// </summary>
+    /// <returns>IDs of the players rotated in.</returns>
+    private HashSet<uint> Rotate(Formation formation, IReadOnlyList<Player> available, List<Player> eleven,
+        Dictionary<uint, PlayerType> types, RotationPolicy policy, List<string> notes)
+    {
+        var rotated = new HashSet<uint>();
+        if (policy.MaxSwaps <= 0 || policy.Budget <= 0) return rotated;
+        var spent = 0.0;
+        var candidates = available
+            .Where(p => !eleven.Contains(p) && StartNeed(p) > 0 && p.Fitness >= MinRotationFitness)
+            .OrderByDescending(StartNeed).ThenBy(p => p.SatisfactionScore);
+
+        foreach (var cand in candidates)
+        {
+            if (rotated.Count >= policy.MaxSwaps) break;
+            var best = (Cost: double.MaxValue, Slot: -1);
+            for (var s = 0; s < formation.Slots.Count; s++)
+            {
+                var pos = formation.Slots[s].Position;
+                var current = eleven[s];
+                if (!cand.CanPlay(pos) || rotated.Contains(current.Id) || StartNeed(current) >= 2) continue;
+                if (types[current.Id] != types[cand.Id] && eleven.Count(p => types[p.Id] == types[current.Id]) == 1) continue;
+                var r = evaluator.Rate(cand, pos);
+                var cost = evaluator.Rate(current, pos).Value - (r.Value - r.SatisfactionEffect);
+                if (cost < best.Cost) best = (cost, s);
+            }
+            if (best.Slot < 0) continue;
+            var loss = Math.Max(0, best.Cost);
+            if (spent + loss > policy.Budget) continue;
+            spent += loss;
+            notes.Add(Loc.F("Note_Rotation", cand.ShortName, eleven[best.Slot].ShortName, cand.Satisfaction.Text(), loss));
+            eleven[best.Slot] = cand;
+            rotated.Add(cand.Id);
+        }
+        return rotated;
+    }
 
     private List<Player> Assign(Formation formation, IReadOnlyList<Player> players)
     {

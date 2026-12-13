@@ -77,6 +77,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             Loc.SetLanguage(value.Code);
             _settings.Language = value.Code;
             _settings.Save();
+            OnPropertyChanged(nameof(RotationOptions));
+            OnPropertyChanged(nameof(SelectedRotation));
             RebuildAll();
         }
     }

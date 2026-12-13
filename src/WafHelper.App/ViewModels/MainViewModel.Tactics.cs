@@ -31,9 +31,9 @@ public partial class MainViewModel
     public ObservableCollection<string> MatchNotes { get; } = [];
     [ObservableProperty] public partial bool HasMatchNotes { get; set; }
     /// <summary>Recommended values for the game's tactics screen (orientation, pressing, sliders, fouls).</summary>
-    public ObservableCollection<SettingAdvice> SettingItems { get; } = [];
+    public ObservableCollection<SettingSliderViewModel> SettingItems { get; } = [];
     /// <summary>Five attacking lanes: advantage and recommended share.</summary>
-    public ObservableCollection<BarViewModel> LaneBars { get; } = [];
+    public ObservableCollection<LaneViewModel> LaneBars { get; } = [];
     [ObservableProperty] public partial bool HasLanes { get; set; }
     [ObservableProperty] public partial string SideSwitchText { get; set; } = "";
     [ObservableProperty] public partial string SideSwitchReason { get; set; } = "";
@@ -47,15 +47,14 @@ public partial class MainViewModel
     /// <summary>Live mode: the game currently has a lineup set (the tactics tab can be built for it).</summary>
     [ObservableProperty] public partial bool HasInGameLineup { get; set; }
 
-    /// <summary>Tactics tab for the lineup set in the game instead of the recommended eleven.</summary>
-    [ObservableProperty] public partial bool TacticsForInGame { get; set; }
-
-    partial void OnTacticsForInGameChanged(bool value) => ShowTactics();
+    /// <summary>Which eleven the tactics tab is built for (follows the pitch switch).</summary>
+    public string TacticsBasis => Loc.T(ShowInGame && _shownInGame is not null ? "Ui_TacticsForInGame" : "Ui_TacticsForRecommended");
 
     /// <summary>Philosophy, settings, lanes, player types and tasks for the recommended or the in-game eleven.</summary>
     private void ShowTactics()
     {
-        var proposal = TacticsForInGame && _shownInGame is not null ? _shownInGame : _shownProposal;
+        OnPropertyChanged(nameof(TacticsBasis));
+        var proposal = ShowInGame && _shownInGame is not null ? _shownInGame : _shownProposal;
         if (proposal is null) return;
         var analysis = Analyze(proposal);
         var tactic = TacticAdvisor.Advise(proposal, analysis);
@@ -71,12 +70,9 @@ public partial class MainViewModel
         var avgFresh = outfield.Count == 0 ? 100 : outfield.Average(a => a.Player.Freshness);
         var settings = TacticSettingsAdvisor.Advise(proposal, analysis, tactic.GamePhilosophy ?? 5, avgFresh, _evaluator);
         SettingItems.Clear();
-        foreach (var s in settings.Settings) SettingItems.Add(s);
+        foreach (var s in settings.Settings) SettingItems.Add(new SettingSliderViewModel(s));
         LaneBars.Clear();
-        foreach (var l in settings.Lanes)
-            LaneBars.Add(new BarViewModel(l.Name, Math.Max(3, l.Percent * 2.5),
-                $"{l.Advantage.ToString("+0.0;-0.0;±0", Loc.Culture)} · {l.Percent} %",
-                l.Advantage >= 0.3 ? Palette.Good : l.Advantage <= -0.3 ? Palette.Bad : Palette.Ok));
+        foreach (var l in settings.Lanes) LaneBars.Add(new LaneViewModel(l));
         HasLanes = LaneBars.Count > 0;
         SideSwitchText = Loc.T(settings.SideSwitch ? "Ui_On" : "Ui_Off");
         SideSwitchReason = settings.SideSwitchReason;

@@ -47,6 +47,9 @@ public sealed partial class PitchSlotViewModel(SlotAssignment a, Action<Player> 
     public int Form => a.Player.Form;
     public string TypeGlyph => Palette.GlyphForType(a.Type);
     public IBrush TypeBrush => Palette.ForType(a.Type);
+    /// <summary>Smiley only for unhappy players (they need minutes) – keeps the chips quiet otherwise.</summary>
+    public string MoodGlyph => Palette.MoodGlyph(a.Player);
+    public string MoodTip => Palette.MoodTip(a.Player);
 
     /// <summary>White = main position, blue = secondary, red = foreign (like the game).</summary>
     public IBrush PositionBrush => a.Rating.Fit switch
@@ -83,6 +86,8 @@ public sealed partial class BenchItemViewModel(BenchPick b, int number, Action<P
     public IBrush FitnessBrush => Palette.ForFitness(b.Player.Fitness);
     public string TypeGlyph => Palette.GlyphForType(b.Type);
     public IBrush TypeBrush => Palette.ForType(b.Type);
+    public string MoodGlyph => Palette.MoodGlyph(b.Player);
+    public string MoodTip => Palette.MoodTip(b.Player);
     public string Tooltip => Loc.F("Ui_BenchTip", b.Player.Name, b.Reason, b.Player.Fitness, b.Player.Form, b.Rating.Strength, b.Rating.Value);
 
     [RelayCommand]
@@ -96,7 +101,8 @@ public sealed record PitchViewModel(
     IReadOnlyList<PitchSlotViewModel> Slots,
     IReadOnlyList<BenchItemViewModel> Bench,
     IReadOnlyList<BenchItemViewModel> Reserves,
-    IBrush Accent)
+    IBrush Accent,
+    bool IsRecommendation)
 {
     public bool HasReserves => Reserves.Count > 0;
 }
@@ -106,6 +112,53 @@ public sealed class FormationOptionViewModel(LineupProposal proposal, bool recom
 {
     public LineupProposal Proposal { get; } = proposal;
     public string Display => $"{Proposal.Formation.Name}   {Loc.T("Ui_Average")} {Proposal.AverageValue:0.00}{(recommended ? "   " + Loc.T("Ui_Recommended") : "")}";
+}
+
+/// <summary>
+/// One control of the game's tactics screen drawn like the game: a read-only slider at the recommended position and,
+/// where known, the training level ("Trainingszustand") as a thin bar. The reasoning sits in the tooltip.
+/// </summary>
+public sealed class SettingSliderViewModel(SettingAdvice a)
+{
+    public string Name => a.Name;
+    public string Value => a.Value;
+    public string Reason => a.Reason;
+    public bool HasSlider => a.Level >= 0;
+    public double Level => Math.Max(0, a.Level);
+    public double Maximum => a.Key switch
+    {
+        "Orientation" or "Pressing" or "CounterPressing" => 10,
+        "Crosses" => 2,
+        "CornersShort" or "CornersEdge" => 20,
+        "Fouls" => 7,
+        _ => 3,
+    };
+    /// <summary>Tick spacing: one per step, every 5 % for the corner sliders.</summary>
+    public double TickFrequency => Maximum == 20 ? 5 : 1;
+    public string LowLabel => a.Key switch { "Orientation" => Loc.T("SetEnd_Defensive"), "Crosses" => Loc.T("SetEnd_Low"), _ => "" };
+    public string HighLabel => a.Key switch { "Orientation" => Loc.T("SetEnd_Offensive"), "Crosses" => Loc.T("SetEnd_High"), _ => "" };
+    public bool HasEndLabels => LowLabel.Length > 0;
+    public bool HasTrained => a.Trained is not null;
+    public int Trained => a.Trained ?? 0;
+    public string TrainedText => a.Trained is { } t ? $"{t}/100" : "";
+    /// <summary>Green from the level the advisor counts as trained, amber below, red when barely trained.</summary>
+    public IBrush TrainedBrush => a.Trained switch
+    {
+        >= TacticAdvisor.MinTrained => Palette.Good,
+        >= 30 => Palette.Ok,
+        _ => Palette.Bad,
+    };
+}
+
+/// <summary>One of the five attacking lanes, drawn like the game's "Flügelspiel" panel.</summary>
+public sealed class LaneViewModel(LaneAdvice l)
+{
+    public string Name => l.Name;
+    public string Advantage => l.Advantage.ToString("+0.0;-0.0;±0", Loc.Culture);
+    public IBrush AdvantageBrush => l.Advantage >= 0.3 ? Palette.Good : l.Advantage <= -0.3 ? Palette.Bad : Brushes.White;
+    public string Percent => $"{l.Percent} %";
+    /// <summary>Share of attacks on the vertical bar; 40 % fills it (the game's lanes rarely go beyond).</summary>
+    public double Fill => Math.Min(100, l.Percent * 2.5);
 }
 
 /// <summary>A labelled bar (tactic dimensions, character traits, type balance).</summary>

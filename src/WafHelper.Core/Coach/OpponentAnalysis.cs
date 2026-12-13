@@ -23,6 +23,14 @@ public sealed class OpponentAnalysis
         DuelDefence = "Opp_Cmp_Defence", DuelKeeper = "Opp_Cmp_Keeper";
 
     public required Fixture Match { get; init; }
+    /// <summary>The own match after this one (null when the save has none).</summary>
+    public Fixture? FollowingMatch { get; init; }
+    /// <summary>
+    /// The following match comes within <see cref="WeeklyPlanAdvisor.EnglishWeekGap"/> days (English week):
+    /// freshness lost in this match is not back by then.
+    /// </summary>
+    public bool IsCongested => FollowingMatch is { } f && f.Date.DayNumber - Match.Date.DayNumber <= WeeklyPlanAdvisor.EnglishWeekGap;
+    public int? DaysToFollowingMatch => FollowingMatch is { } f ? f.Date.DayNumber - Match.Date.DayNumber : null;
     public required uint Opponent { get; init; }
     public required string OpponentName { get; init; }
     public bool IsHome { get; init; }
@@ -60,11 +68,12 @@ public sealed class OpponentAnalysis
     {
         if (save.OwnTeam == 0 || save.NextMatch(today) is not { } match) return null;
         var team = match.Opponent(save.OwnTeam);
+        var following = save.NextMatch(match.Date.AddDays(1));
         save.TeamSheets.TryGetValue(save.OwnTeam, out var ownSheet);
         if (!save.TeamSheets.TryGetValue(team, out var sheet))
             return new OpponentAnalysis
             {
-                Match = match, Opponent = team, OpponentName = save.Clubs.TeamName(team),
+                Match = match, FollowingMatch = following, Opponent = team, OpponentName = save.Clubs.TeamName(team),
                 IsHome = match.IsHome(save.OwnTeam), OwnTactics = ownSheet?.Tactics,
             };
 
@@ -81,6 +90,7 @@ public sealed class OpponentAnalysis
         return new OpponentAnalysis
         {
             Match = match,
+            FollowingMatch = following,
             Opponent = team,
             OpponentName = save.Clubs.TeamName(team),
             IsHome = match.IsHome(save.OwnTeam),

@@ -27,8 +27,24 @@ public partial class MainViewModel
         if (value is not null) ShowProposal(value.Proposal);
     }
 
-    /// <summary>One or two pitches: the recommendation and — in live mode — the current lineup in the game.</summary>
-    public ObservableCollection<PitchViewModel> Pitches { get; } = [];
+    private PitchViewModel? _recommendedPitch, _inGamePitch;
+
+    /// <summary>The pitch on screen: the recommendation or — in live mode, switched — the lineup set in the game.</summary>
+    [ObservableProperty] public partial PitchViewModel? Pitch { get; set; }
+
+    /// <summary>Show the lineup set in the game instead of the recommendation (pitch and tactics tab follow it).</summary>
+    [ObservableProperty] public partial bool ShowInGame { get; set; }
+
+    partial void OnShowInGameChanged(bool value)
+    {
+        UpdateShownPitch();
+        ShowTactics();
+    }
+
+    [RelayCommand] private void ShowRecommendedPitch() => ShowInGame = false;
+    [RelayCommand] private void ShowInGamePitch() => ShowInGame = true;
+
+    private void UpdateShownPitch() => Pitch = ShowInGame && _inGamePitch is not null ? _inGamePitch : _recommendedPitch;
     public ObservableCollection<string> Notes { get; } = [];
 
     [ObservableProperty]
@@ -41,20 +57,58 @@ public partial class MainViewModel
     [ObservableProperty] public partial string CompareOut { get; set; } = "";
     [ObservableProperty] public partial bool HasCompareChanges { get; set; }
 
+    // ---------------------------------------------------------------- rotation (starts for unhappy players)
+    public sealed record RotationOption(RotationMode Mode, string Name);
+
+    /// <summary>Rebuilt on each read so the names follow the UI language (records compare by value).</summary>
+    public IReadOnlyList<RotationOption> RotationOptions =>
+        Enum.GetValues<RotationMode>().Select(m => new RotationOption(m, Loc.T($"Rot_{m}"))).ToList();
+
+    public RotationOption SelectedRotation
+    {
+        get => RotationOptions.First(o => o.Mode == _settings.Rotation);
+        set
+        {
+            if (value is null || value.Mode == _settings.Rotation) return;
+            _settings.Rotation = value.Mode;
+            _settings.Save();
+            OnPropertyChanged();
+            Recalculate();
+        }
+    }
+
+    /// <summary>The strongest eleven without rotation – the squad planner judges depth against it.</summary>
+    private LineupProposal? _strongestProposal;
+
     private void Recalculate()
     {
         var available = Squad.Where(r => r.IsAvailable).Select(r => r.Player).ToList();
         var keepFormation = SelectedFormation?.Proposal.Formation.Name;
-        var proposals = available.Count >= 11 ? _planner.PlanAll(available) : [];
-        // opponent-aware: among nearly equal formations prefer the one that fits the next opponent's XI
-        var (ordered, reason, _) = MatchupAdvisor.Order(proposals, proposals.Count > 0 ? Analyze(null) : null);
-        proposals = reason is null ? ordered : [ordered[0] with { Notes = [reason, .. ordered[0].Notes] }, .. ordered.Skip(1)];
+        var opponent = available.Count >= 11 ? Analyze(null) : null;
+        var proposals = OrderByMatchup(available.Count >= 11 ? _planner.PlanAll(available) : [], opponent);
+        _strongestProposal = proposals.FirstOrDefault();
+
+        // give unhappy players a start where the gap to the next opponent allows it
+        if (_strongestProposal is { } strongest && _settings.Rotation != RotationMode.Off)
+        {
+            var gap = Analyze(strongest)?.Duel(OpponentAnalysis.DuelTotal)?.Difference;
+            var policy = RotationPolicy.For(_settings.Rotation, gap);
+            if (policy.MaxSwaps > 0) proposals = OrderByMatchup(_planner.PlanAll(available, policy), opponent);
+        }
 
         Formations.Clear();
         for (var i = 0; i < proposals.Count; i++)
             Formations.Add(new FormationOptionViewModel(proposals[i], i == 0));
         SelectedFormation = Formations.FirstOrDefault(f => f.Proposal.Formation.Name == keepFormation) ?? Formations.FirstOrDefault();
         if (SelectedFormation is null) { ClearLineup(); UpdateOpponent(Analyze(null)); }
+    }
+
+    /// <summary>Opponent-aware: among nearly equal formations prefer the one that fits the next opponent's XI.</summary>
+    private static IReadOnlyList<LineupProposal> OrderByMatchup(IReadOnlyList<LineupProposal> proposals, OpponentAnalysis? opponent)
+    {
+        if (proposals.Count == 0) return proposals;
+        var (ordered, reason, _) = MatchupAdvisor.Order(proposals, opponent);
+        return reason is null ? ordered : [ordered[0] with { Notes = [reason, .. ordered[0].Notes] }, .. ordered.Skip(1)];
     }
 
     /// <summary>Next opponent against the given own XI (null without save, date or fixture).</summary>
@@ -66,7 +120,8 @@ public partial class MainViewModel
 
     private void ClearLineup()
     {
-        Pitches.Clear();
+        _recommendedPitch = _inGamePitch = null;
+        Pitch = null;
         Notes.Clear();
         HasNotes = false;
     }
@@ -78,11 +133,11 @@ public partial class MainViewModel
         var currentIds = current?.StartingEleven.Select(a => a.Player.Id).ToHashSet();
         var recommendedIds = proposal.StartingEleven.Select(a => a.Player.Id).ToHashSet();
 
-        Pitches.Add(BuildPitch(proposal, Loc.T("Pitch_Recommended"), Palette.Good,
-            a => currentIds is not null && !currentIds.Contains(a.Player.Id) ? SlotDiff.In : SlotDiff.None));
-        if (current is not null)
-            Pitches.Add(BuildPitch(current, Loc.T("Pitch_Current"), Palette.Analytiker,
-                a => !recommendedIds.Contains(a.Player.Id) ? SlotDiff.Out : SlotDiff.None));
+        _recommendedPitch = BuildPitch(proposal, Loc.T("Pitch_Recommended"), Palette.Good,
+            a => currentIds is not null && !currentIds.Contains(a.Player.Id) ? SlotDiff.In : SlotDiff.None, recommendation: true);
+        _inGamePitch = current is null ? null : BuildPitch(current, Loc.T("Pitch_Current"), Palette.Analytiker,
+            a => !recommendedIds.Contains(a.Player.Id) ? SlotDiff.Out : SlotDiff.None, recommendation: false);
+        UpdateShownPitch();
         foreach (var n in proposal.Notes) Notes.Add(n);
         foreach (var n in current?.Notes ?? []) Notes.Add(n); // in-game lineup: players off their ideal spot
         HasNotes = Notes.Count > 0;
@@ -108,14 +163,15 @@ public partial class MainViewModel
         UpdateTraining(proposal);
     }
 
-    private PitchViewModel BuildPitch(LineupProposal p, string title, IBrush accent, Func<SlotAssignment, SlotDiff> diff) =>
+    private PitchViewModel BuildPitch(LineupProposal p, string title, IBrush accent, Func<SlotAssignment, SlotDiff> diff, bool recommendation) =>
         new(title,
             Loc.F("Pitch_Subtitle", p.Formation.Name, p.AverageValue,
                 p.StartingEleven.Count == 0 ? 0 : p.StartingEleven.Average(x => x.Rating.Strength)),
             p.StartingEleven.Select(a => new PitchSlotViewModel(a, SelectPlayer, diff(a))).ToList(),
             p.Bench.Select((b, i) => new BenchItemViewModel(b, i + 1, SelectPlayer)).ToList(),
             Reserves(p),
-            accent);
+            accent,
+            recommendation);
 
     /// <summary>Everybody of the squad outside the eleven and the bench, in squad-list order; unavailable ones dimmed.</summary>
     private List<BenchItemViewModel> Reserves(LineupProposal p)

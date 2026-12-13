@@ -18,6 +18,7 @@
   <data name="Matchup_Attack" xml:space="preserve"><value>greift {0} gegen {1} an (Duell {2:+0.0;−0.0} statt {3:+0.0;−0.0})</value></data>
   <data name="Ui_TacticsForRecommended" xml:space="preserve"><value>Für die empfohlene Startelf</value></data>
   <data name="Ui_TacticsForInGame" xml:space="preserve"><value>Für die Aufstellung im Spiel</value></data>
+  <data name="Ui_PitchSwitchTip" xml:space="preserve"><value>Live-Modus: zwischen der empfohlenen Aufstellung und der Aufstellung im Spiel umschalten. Die Taktik-Seite folgt der Auswahl; + und − markieren die Unterschiede.</value></data>
   <data name="Ui_TacticsForTip" xml:space="preserve"><value>Live-Modus: Taktik, Spielertypen und Aufgaben für die aktuelle Aufstellung im Spiel berechnen</value></data>
   <data name="GoalCheck_Unknown" xml:space="preserve"><value>Trainingsziel im Spiel unbekannt</value></data>
   <data name="GoalCheck_Best" xml:space="preserve"><value>passt – ist auch unsere erste Empfehlung</value></data>
@@ -127,6 +128,11 @@
   <data name="Sat_SehrZufrieden" xml:space="preserve"><value>sehr zufrieden</value></data>
   <data name="Sat_Gluecklich" xml:space="preserve"><value>glücklich</value></data>
   <data name="Sat_Tip" xml:space="preserve"><value>Zufriedenheit: {0} ({1:+0.0;-0.0;±0} Stärke im Spiel)</value></data>
+  <data name="Rot_Off" xml:space="preserve"><value>Einsatzzeit: keine Rotation</value></data>
+  <data name="Rot_Balanced" xml:space="preserve"><value>Einsatzzeit: ausgewogen</value></data>
+  <data name="Rot_Generous" xml:space="preserve"><value>Einsatzzeit: viel Rotation</value></data>
+  <data name="Rot_Tip" xml:space="preserve"><value>Wie bereitwillig unzufriedene Spieler in die Startelf kommen. Gegen klar schwächere Gegner wird mehr rotiert, gegen stärkere gar nicht; die Kosten stehen in den Hinweisen.</value></data>
+  <data name="Note_Rotation" xml:space="preserve"><value>{0} spielt für {1} ({2}, braucht Einsatzzeit) – kostet die Elf {3:0.0} Stärke.</value></data>
   <data name="Note_GiveMinutes" xml:space="preserve"><value>{0} ist {1} – einwechseln, schon ein paar Minuten Einsatzzeit helfen.</value></data>
   <data name="Note_UnhappyLeftOut" xml:space="preserve"><value>{0} ist {1} und nicht im Spieltagskader – ohne Einsatzzeit droht weiterer Unmut.</value></data>
   <data name="Note_Unhappy" xml:space="preserve"><value>{0} ist {1} ({2:+0.0;-0.0} Stärke) – Gespräch, Einsatzzeit oder Vertrag können helfen.</value></data>
@@ -367,6 +373,10 @@ Fitness {2} · Form {3}</value></data>
   <data name="Ui_PhilosophyFitHint" xml:space="preserve"><value>Sterne wie im Spiel (Summe der passenden Fähigkeiten, 4 Punkte je Stern) – hier für die empfohlene Startelf; das Spiel bewertet die dort aufgestellte Elf. Rechts: einstudiert (%).</value></data>
   <data name="Ui_PhilosophyFitTip" xml:space="preserve"><value>Passende Fähigkeiten: {0}
 Summe {1} · Aufwand {2}/5</value></data>
+  <data name="TPhil_EffortSaved" xml:space="preserve"><value>„{0}“ wäre noch offensiver, kostet aber mehr Kraft (Aufwand {1} statt {2}) – das reicht hier auch ohne.</value></data>
+  <data name="TPhil_Congested" xml:space="preserve"><value>Das nächste Spiel ist schon {0} Tage später – Kräfte sparen.</value></data>
+  <data name="Effort_WeakerOpponent" xml:space="preserve"><value> Gegen den schwächeren Gegner reicht das – spart Frische für die nächsten Spiele.</value></data>
+  <data name="Effort_Congested" xml:space="preserve"><value> Das nächste Spiel ist schon {0} Tage später – Frische sparen.</value></data>
   <data name="TPhil_Tired" xml:space="preserve"><value>Die Startelf ist nicht frisch (Ø Frische {0:0}) – Philosophien mit hohem Aufwand werden gemieden.</value></data>
   <data name="Orient_0" xml:space="preserve"><value>Extrem defensiv</value></data>
   <data name="Press_Freq_0" xml:space="preserve"><value>Kein Pressing.</value></data>
@@ -403,6 +413,10 @@ Summe {1} · Aufwand {2}/5</value></data>
   <data name="Lane_2" xml:space="preserve"><value>Zentral</value></data>
   <data name="Lane_3" xml:space="preserve"><value>Rechts</value></data>
   <data name="Lane_4" xml:space="preserve"><value>Flügel rechts</value></data>
+  <data name="SetEnd_Defensive" xml:space="preserve"><value>Defensiv</value></data>
+  <data name="SetEnd_Offensive" xml:space="preserve"><value>Offensiv</value></data>
+  <data name="SetEnd_Low" xml:space="preserve"><value>Flach</value></data>
+  <data name="SetEnd_High" xml:space="preserve"><value>Hoch</value></data>
   <data name="Set_Orientation" xml:space="preserve"><value>Ausrichtung</value></data>
   <data name="Set_Pressing" xml:space="preserve"><value>Pressing – Häufigkeit</value></data>
   <data name="Set_CounterPressing" xml:space="preserve"><value>Gegenpressing – Häufigkeit</value></data>

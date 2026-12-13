@@ -56,6 +56,32 @@
       <Setter Property="FontSize" Value="17" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <!-- display-only sliders (tactics tab): the game's yellow knob on a dark track -->
+    <Style Selector="Slider.readonly">
+      <Setter Property="Margin" Value="0,-8,0,-4" />
+      <Setter Property="Foreground" Value="#F5C542" />
+    </Style>
+    <Style Selector="Slider.readonly Thumb">
+      <Setter Property="Background" Value="#F5C542" />
+    </Style>
+    <Style Selector="Border.segments">
+      <Setter Property="Background" Value="#1AFFFFFF" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.segment">
+      <Setter Property="Padding" Value="12,4" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Opacity" Value="0.7" />
+    </Style>
+    <Style Selector="Button.segment.selected">
+      <Setter Property="Background" Value="#33FFFFFF" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
     <Style Selector="Button.flat">
       <Setter Property="Padding" Value="6,1" />
       <Setter Property="Background" Value="Transparent" />
@@ -109,7 +135,10 @@
               <TextBlock Grid.Column="1" Text="{Binding Position}" FontSize="10" FontWeight="Bold" />
               <TextBlock Grid.Column="2" Text="{Binding Value}" FontSize="10" />
             </Grid>
-            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding MoodGlyph}" FontSize="11" Margin="2,0,0,0" ToolTip.Tip="{Binding MoodTip}" />
+            </Grid>
           </StackPanel>
         </Border>
       </Button>
@@ -245,9 +274,9 @@
               </DockPanel>
             </Border>
 
-            <!-- ===================================================== pitches: recommendation | current (in game) -->
+            <!-- ===================================================== pitch: recommendation or current (in game), switched -->
             <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
-              <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+              <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
                 <TextBlock Classes="h2" Margin="0,0,12,0" VerticalAlignment="Center" Text="{l:Tr Ui_Formation}" />
                 <ComboBox Grid.Column="1" ItemsSource="{Binding Formations}" SelectedItem="{Binding SelectedFormation}" MinWidth="260">
                   <ComboBox.ItemTemplate>
@@ -256,22 +285,40 @@
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
+                <!-- live mode: switch between the recommendation and the lineup set in the game -->
+                <Border Grid.Column="2" Classes="segments" IsVisible="{Binding HasInGameLineup}" Margin="12,0,8,0"
+                        ToolTip.Tip="{l:Tr Ui_PitchSwitchTip}">
+                  <StackPanel Orientation="Horizontal">
+                    <Button Classes="segment" Classes.selected="{Binding !ShowInGame}" Command="{Binding ShowRecommendedPitchCommand}"
+                            Content="{l:Tr Pitch_Recommended}" />
+                    <Button Classes="segment" Classes.selected="{Binding ShowInGame}" Command="{Binding ShowInGamePitchCommand}"
+                            Content="{l:Tr Pitch_Current}" />
+                  </StackPanel>
+                </Border>
               </Grid>
 
-              <ItemsControl Grid.Row="1" ItemsSource="{Binding Pitches}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <UniformGrid Rows="1" />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
+              <ContentControl Grid.Row="1" Content="{Binding Pitch}">
+                <ContentControl.ContentTemplate>
                   <DataTemplate x:DataType="vm:PitchViewModel">
                     <Border Classes="card" Margin="0,0,8,0" Padding="8" BorderBrush="{Binding Accent}" BorderThickness="0,3,0,0">
                       <Grid RowDefinitions="Auto,*,Auto">
-                        <StackPanel Margin="2,0,0,6">
-                          <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{Binding Accent}" />
-                          <TextBlock Text="{Binding Subtitle}" Classes="muted" />
-                        </StackPanel>
+                        <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,6">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Foreground="{Binding Accent}" />
+                            <TextBlock Text="{Binding Subtitle}" Classes="muted" />
+                          </StackPanel>
+                          <!-- how readily unhappy players start (recommendation only) -->
+                          <ComboBox Grid.Column="1" IsVisible="{Binding IsRecommendation}" VerticalAlignment="Center" MinWidth="170"
+                                    ItemsSource="{Binding $parent[Window].((vm:MainViewModel)DataContext).RotationOptions}"
+                                    SelectedItem="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectedRotation}"
+                                    ToolTip.Tip="{l:Tr Rot_Tip}">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="vm:MainViewModel+RotationOption">
+                                <TextBlock Text="{Binding Name}" />
+                              </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                        </Grid>
 
                         <Viewbox Grid.Row="1" Stretch="Uniform" VerticalAlignment="Top">
                           <Grid Width="430" Height="620">
@@ -288,10 +335,11 @@
                                     <Border CornerRadius="12" BorderBrush="{Binding DiffBrush}" BorderThickness="3">
                                       <Border Width="98" CornerRadius="9" Background="#E6101820" BorderBrush="{Binding TypeBrush}" BorderThickness="0,0,0,4" Padding="6,4">
                                         <StackPanel Spacing="1">
-                                          <Grid ColumnDefinitions="*,Auto,Auto">
+                                          <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                                             <TextBlock Text="{Binding Position}" Foreground="{Binding PositionBrush}" FontWeight="Bold" FontSize="14" />
                                             <TextBlock Grid.Column="1" Text="{Binding DiffMark}" Foreground="{Binding DiffBrush}" FontWeight="Bold" FontSize="14" Margin="0,0,4,0" />
-                                            <TextBlock Grid.Column="2" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="14" />
+                                            <TextBlock Grid.Column="2" Text="{Binding MoodGlyph}" FontSize="13" Margin="0,0,4,0" ToolTip.Tip="{Binding MoodTip}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding TypeGlyph}" Foreground="{Binding TypeBrush}" FontSize="14" />
                                           </Grid>
                                           <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="White" />
                                           <Grid ColumnDefinitions="Auto,Auto,*">
@@ -333,8 +381,8 @@
                       </Grid>
                     </Border>
                   </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+                </ContentControl.ContentTemplate>
+              </ContentControl>
 
               <!-- comparison + notes -->
               <StackPanel Grid.Row="2">
@@ -368,9 +416,9 @@
                 <TabItem Header="{l:Tr Ui_TabTactic}">
                   <ScrollViewer>
                     <StackPanel Margin="6" Spacing="2">
-                      <ToggleSwitch IsVisible="{Binding HasInGameLineup}" IsChecked="{Binding TacticsForInGame}"
-                                    OnContent="{l:Tr Ui_TacticsForInGame}" OffContent="{l:Tr Ui_TacticsForRecommended}"
-                                    ToolTip.Tip="{l:Tr Ui_TacticsForTip}" Margin="0,0,0,6" />
+                      <!-- follows the pitch switch -->
+                      <TextBlock Classes="muted" IsVisible="{Binding HasInGameLineup}" Margin="0,0,0,6" ToolTip.Tip="{l:Tr Ui_TacticsForTip}"
+                                 Text="{Binding TacticsBasis}" />
                       <TextBlock Classes="muted" Text="{l:Tr Ui_Philosophy}" />
                       <TextBlock Text="{Binding Philosophy}" FontSize="22" FontWeight="Bold" />
                       <ItemsControl ItemsSource="{Binding PhilosophyReasons}">
@@ -400,14 +448,25 @@
                       <TextBlock Classes="muted" Text="{l:Tr Ui_SettingsHint}" TextWrapping="Wrap" FontSize="12" />
                       <ItemsControl ItemsSource="{Binding SettingItems}" Margin="0,4,0,0">
                         <ItemsControl.ItemTemplate>
-                          <DataTemplate x:DataType="core:SettingAdvice">
-                            <StackPanel Margin="0,3">
-                              <Grid ColumnDefinitions="Auto,*">
-                                <TextBlock Text="{Binding Name}" Opacity="0.8" />
-                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap"
-                                           HorizontalAlignment="Right" TextAlignment="Right" Margin="8,0,0,0" />
+                          <!-- like the game's tactics screen: name and value, the slider at the recommended spot,
+                               the training level as a thin bar; the reasoning in the tooltip -->
+                          <DataTemplate x:DataType="vm:SettingSliderViewModel">
+                            <StackPanel Margin="0,2" Background="Transparent" ToolTip.Tip="{Binding Reason}">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Name}" Opacity="0.85" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontWeight="SemiBold" Margin="8,0,0,0" />
                               </Grid>
-                              <TextBlock Text="{Binding Reason}" Classes="muted" TextWrapping="Wrap" />
+                              <Slider Classes="readonly" IsVisible="{Binding HasSlider}" Minimum="0" Maximum="{Binding Maximum}"
+                                      Value="{Binding Level, Mode=OneWay}" TickFrequency="{Binding TickFrequency}" TickPlacement="BottomRight"
+                                      IsSnapToTickEnabled="False" IsHitTestVisible="False" Focusable="False" />
+                              <Grid ColumnDefinitions="*,*" IsVisible="{Binding HasEndLabels}" Margin="0,-6,0,0">
+                                <TextBlock Text="{Binding LowLabel}" Classes="muted" FontSize="11" />
+                                <TextBlock Grid.Column="1" Text="{Binding HighLabel}" Classes="muted" FontSize="11" HorizontalAlignment="Right" />
+                              </Grid>
+                              <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasTrained}" Margin="0,0,0,2">
+                                <ProgressBar Classes="bar" Height="3" MinHeight="3" Value="{Binding Trained}" Foreground="{Binding TrainedBrush}" />
+                                <TextBlock Grid.Column="1" Text="{Binding TrainedText}" Classes="muted" FontSize="11" Margin="6,0,0,0" />
+                              </Grid>
                             </StackPanel>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -416,7 +475,29 @@
                       <StackPanel IsVisible="{Binding HasLanes}">
                         <TextBlock Classes="h2" Text="{l:Tr Ui_Lanes}" />
                         <TextBlock Classes="muted" Text="{l:Tr Ui_LanesHint}" TextWrapping="Wrap" FontSize="12" />
-                        <ItemsControl ItemsSource="{Binding LaneBars}" ItemTemplate="{StaticResource DuelTemplate}" Margin="0,4,0,0" />
+                        <!-- the game's "Flügelspiel" panel: own advantage per lane on the pitch, share of attacks below -->
+                        <Border Background="#2E6B2E" CornerRadius="6" Padding="4,6" Margin="0,4,0,0">
+                          <ItemsControl ItemsSource="{Binding LaneBars}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                              </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:LaneViewModel">
+                                <StackPanel HorizontalAlignment="Center" Spacing="2">
+                                  <TextBlock Text="{Binding Advantage}" Foreground="{Binding AdvantageBrush}" FontWeight="Bold" FontSize="15"
+                                             HorizontalAlignment="Center" />
+                                  <TextBlock Text="{Binding Percent}" Foreground="White" FontSize="17" HorizontalAlignment="Center" />
+                                  <ProgressBar Orientation="Vertical" Height="56" MinHeight="0" Width="6" MinWidth="6" Minimum="0" Maximum="100"
+                                               Value="{Binding Fill}" Foreground="#F5C542" Background="#33000000" HorizontalAlignment="Center" />
+                                  <TextBlock Text="{Binding Name}" Foreground="White" FontSize="11" HorizontalAlignment="Center"
+                                             TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Border>
                       </StackPanel>
                       <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                         <TextBlock Text="{l:Tr Ui_SideSwitch}" Opacity="0.8" />

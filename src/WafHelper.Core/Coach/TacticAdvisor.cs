@@ -105,15 +105,7 @@ public static class TacticAdvisor
             : pressingScore > 0.15 ? Loc.T("Press_High")
             : Loc.T("Press_Mid");
 
-        var einsatz = avgFresh switch
-        {
-            < 70 => Loc.T("Effort_Low"),
-            < 85 => Loc.T("Effort_Normal"),
-            _ => Loc.T("Effort_High"),
-        };
-        if (avgCond < 85) einsatz += Loc.F("Effort_Condition", avgCond);
-        if (match?.Duel(OpponentAnalysis.DuelTotal) is { Difference: <= -0.3 } && avgFresh >= 70)
-            einsatz += " " + Loc.T("Effort_StrongerOpponent");
+        var einsatz = MatchEffort(avgFresh, avgCond, match);
 
         var left = xi.Where(a => a.Slot.X < 0.35).Sum(a => a.Player.SkillValue(Skill.Flanken) + a.Player.SkillValue(Skill.Dribbling));
         var right = xi.Where(a => a.Slot.X > 0.65).Sum(a => a.Player.SkillValue(Skill.Flanken) + a.Player.SkillValue(Skill.Dribbling));
@@ -136,7 +128,7 @@ public static class TacticAdvisor
         var fits = Enumerable.Range(0, GuideData.PhilosophySkills.Count)
             .Select(i => new PhilosophyFit(i, SkillSum(lineup.StartingEleven, GuideData.PhilosophySkills[i]), own?.PhilosophyLevels[i]))
             .ToList();
-        var (philosophy, reasons) = ChoosePhilosophy(fits, opp, match, avgFresh);
+        var (philosophy, reasons) = ChoosePhilosophy(fits, opp, match, avgFresh, avgCond);
         return new TacticAdvice(dims, GameTerms.Philosophy(philosophy),
             Loc.F("Phil_Reason", best.Name, best.Score, best.Description),
             pressing, einsatz, fluegel, typeNotes)
@@ -160,28 +152,49 @@ public static class TacticAdvisor
     /// <summary>Weight of the skill fit (0…1 = 0…5 stars) against the distance in offensiveness (0…8).</summary>
     private const double SkillFitWeight = 2.0;
 
-    /// <summary>Below this average freshness, high-effort philosophies are penalised.</summary>
-    private const double FreshForEffort = 85;
+    /// <summary>Own minus opponent average from which the match counts as clearly won on paper.</summary>
+    public const double ClearlyStronger = 0.5;
+
+    /// <summary>
+    /// Most offensive level the strength comparison aims for (6.5 = "Angriffsfußball mit kurzen Pässen"). A clearly
+    /// stronger team wins with a controlled attacking style; "Volle Attacke" (effort 5) or "Direkter Angriff" (4) only
+    /// come in when the XI's skills or training clearly favour them.
+    /// </summary>
+    private const double MaxTargetOffensiveness = 6.5;
+
+    /// <summary>
+    /// What one point of "Aufwand" above the calmest philosophy (2) costs, in steps of offensiveness. Effort always
+    /// costs freshness – which the next matches need – and costs more the more tired the XI already is, the lower
+    /// its conditioning and when the following match comes within three days.
+    /// </summary>
+    internal static double EffortWeight(double avgFresh, double avgCond, bool congested)
+    {
+        var w = 0.25 + 0.05 * Math.Max(0, 90 - avgFresh) + 0.03 * Math.Max(0, 85 - avgCond);
+        return congested ? 1.5 * w + 0.25 : w;
+    }
 
     internal static (int Philosophy, List<string> Reasons) ChoosePhilosophy(
-        IReadOnlyList<PhilosophyFit> fits, TacticalProfile? opp, OpponentAnalysis? match, double avgFresh = 100)
+        IReadOnlyList<PhilosophyFit> fits, TacticalProfile? opp, OpponentAnalysis? match, double avgFresh = 100, double avgCond = 100)
     {
-        var tired = avgFresh < FreshForEffort;
+        var congested = match?.IsCongested ?? false;
+        var effortWeight = EffortWeight(avgFresh, avgCond, congested);
         var diff = match?.Duel(OpponentAnalysis.DuelTotal)?.Difference ?? 0;
-        var target = 5 + Math.Clamp(diff * 4, -4, 3);
+        var target = Math.Min(MaxTargetOffensiveness, 5 + Math.Clamp(diff * 3, -4, 3));
         var oppPresses = opp is not null && (opp.Pressing >= 75 || opp.CounterPressing >= 80);
         var trainingKnown = fits.All(f => f.Trained is not null);
 
         var eligible = trainingKnown ? fits.Where(f => f.Trained >= MinTrained).ToList() : fits.ToList();
         if (eligible.Count == 0) eligible = [fits.MaxBy(f => f.Trained ?? 0)!];
 
-        double Score(PhilosophyFit f) =>
+        double Fit(PhilosophyFit f) =>
             -Math.Abs(Offensiveness[f.Index] - target)
             + (f.Trained ?? 0) / 200.0
             + (oppPresses && ShortBuildUp.Contains(f.Index) ? -1.0 : 0)
-            + (tired ? -0.4 * Math.Max(0, f.Effort - 3) : 0)
             + SkillFitWeight * f.Score;
-        var choice = eligible.MaxBy(Score)!;
+        double EffortCost(PhilosophyFit f) => effortWeight * Math.Max(0, f.Effort - 2);
+        var choice = eligible.MaxBy(f => Fit(f) - EffortCost(f))!;
+        // the choice without the effort cost: when it differs, effort was what decided
+        var withoutEffort = eligible.MaxBy(Fit)!;
 
         var reasons = new List<string>();
         if (match?.Duel(OpponentAnalysis.DuelTotal) is { } total)
@@ -191,8 +204,12 @@ public static class TacticAdvisor
         }
         reasons.Add(Loc.F(choice.Stars >= 2 ? "TPhil_Skills" : "TPhil_SkillsWeak", choice.Stars,
             string.Join(", ", choice.Skills.Select(s => s.Text()))));
-        if (tired && choice.Effort <= 3 && fits.Any(f => f.Effort > 3 && f.Stars > choice.Stars))
-            reasons.Add(Loc.F("TPhil_Tired", avgFresh));
+        if (withoutEffort.Index != choice.Index && withoutEffort.Effort > choice.Effort)
+        {
+            reasons.Add(Loc.F("TPhil_EffortSaved", withoutEffort.Name, withoutEffort.Effort, choice.Effort));
+            if (congested) reasons.Add(Loc.F("TPhil_Congested", match!.DaysToFollowingMatch ?? 0));
+            else if (avgFresh < FreshForEffort) reasons.Add(Loc.F("TPhil_Tired", avgFresh));
+        }
         if (choice.Trained is { } level) reasons.Add(Loc.F("TPhil_Trained", level));
         if (oppPresses && eligible.Any(f => ShortBuildUp.Contains(f.Index)))
             reasons.Add(Loc.F("TPhil_AvoidBuildUp", match!.OpponentName));
@@ -204,6 +221,28 @@ public static class TacticAdvisor
                 reasons.Add(Loc.F("TPhil_NotTrained", ideal.Name, ideal.Trained));
         }
         return (choice.Index, reasons);
+    }
+
+    /// <summary>Below this average freshness the XI counts as tired.</summary>
+    private const double FreshForEffort = 85;
+
+    /// <summary>
+    /// "Einsatz" for the match: high only when it pays – the team is fresh, the opponent is not clearly weaker and
+    /// the next match is not within three days. Against a stronger opponent a little more effort is worth it.
+    /// </summary>
+    internal static string MatchEffort(double avgFresh, double avgCond, OpponentAnalysis? match)
+    {
+        var diff = match?.Duel(OpponentAnalysis.DuelTotal)?.Difference;
+        var congested = match?.IsCongested ?? false;
+        string text;
+        if (avgFresh < 70) text = Loc.T("Effort_Low");
+        else if (congested) text = Loc.T("Effort_Normal") + Loc.F("Effort_Congested", match!.DaysToFollowingMatch ?? 0);
+        else if (diff >= ClearlyStronger) text = Loc.T("Effort_Normal") + Loc.T("Effort_WeakerOpponent");
+        else if (avgFresh < FreshForEffort) text = Loc.T("Effort_Normal");
+        else text = Loc.T("Effort_High");
+        if (avgCond < 85) text += Loc.F("Effort_Condition", avgCond);
+        if (diff <= -0.3 && avgFresh >= 70 && !congested) text += " " + Loc.T("Effort_StrongerOpponent");
+        return text;
     }
 
     private static string TrainedPressing(TacticalProfile own)

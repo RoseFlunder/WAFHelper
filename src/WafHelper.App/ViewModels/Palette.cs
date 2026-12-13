@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using WafHelper.Core.Localization;
 using WafHelper.Core.Model;
 
 namespace WafHelper.App.ViewModels;
@@ -50,6 +51,11 @@ public static class Palette
     public static IBrush ForForm(int form) => form >= 9 ? Good : form >= 7 ? Ok : Bad;
 
     public static IBrush ForSkill(int v) => v > 0 ? Good : v < 0 ? Bad : Neutral;
+
+    /// <summary>Smiley for the pitch and bench chips: only for unhappy players, empty otherwise.</summary>
+    public static string MoodGlyph(Player p) => p.Satisfaction <= Satisfaction.Unzufrieden ? GlyphForSatisfaction(p.Satisfaction) : "";
+
+    public static string MoodTip(Player p) => Loc.F("Sat_Tip", p.Satisfaction.Text(), p.Satisfaction.StrengthEffect());
 
     /// <summary>Smileys like the game's "Zuf." column.</summary>
     public static string GlyphForSatisfaction(Satisfaction s) => s switch

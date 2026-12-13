@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WafHelper.Core.Coach;
 using WafHelper.Core.Localization;
 
 namespace WafHelper.App;
@@ -15,6 +16,8 @@ public sealed class AppSettings
     public string? SaveFolder { get; set; }
     /// <summary>Optional override; default is detected from Steam.</summary>
     public string? GameFolder { get; set; }
+    /// <summary>How readily the recommendation lets unhappy players start (Aus / Ausgewogen / Viel Rotation).</summary>
+    public RotationMode Rotation { get; set; } = RotationMode.Balanced;
     /// <summary>Kaderplaner: transfer budget (€); null = default.</summary>
     public double? PlannerBudget { get; set; }
     /// <summary>Kaderplaner: highest salary per year for new players (€); null = the squad's highest salary.</summary>

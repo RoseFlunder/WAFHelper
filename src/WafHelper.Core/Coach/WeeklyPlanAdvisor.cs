@@ -56,8 +56,9 @@ public sealed record WeekInput(
 /// Suggests the training days until the next match, following the game's own day types (Regeneration – Frei –
 /// Belastung – Tapering – Spiel) and the guide's rules on freshness and conditioning (Teil "Fitness"):
 /// <list type="bullet">
-/// <item>Fitness = Kondition × Frische; freshness drops with hard training and matches (about 1 point per 3 minutes
-/// played), recovers within about three days, "Aktive Erholung" speeds that up (once per day).</item>
+/// <item>Fitness = Kondition × Frische. What the fitness log measured (<see cref="FreshnessForecast"/>): training
+/// fatigue is gone two days later, match fatigue fades slowly (about 78 % left per day) and "Aktive Erholung" takes about
+/// 12 off it. So the plan looks at the freshness forecast for the next match day, not at today's freshness.</item>
 /// <item>English weeks hurt freshness most → between two matches within three days only regeneration and tapering.</item>
 /// <item>Conditioning grows in training and above all in matches → players who don't play need extra fitness units
 /// (game: training group "Kondition", units for "Reservisten" only).</item>
@@ -69,11 +70,21 @@ public sealed record WeekInput(
 /// </summary>
 public static class WeeklyPlanAdvisor
 {
+    // Thresholds on the forecast for the match day. It includes the lasting fatigue (about 10) and what is left of the
+    // last training days, so even a fresh eleven comes out near 84: the log showed 79–88 at the end of the day before
+    // the match (24.04.–20.05.2028).
+
     /// <summary>
-    /// Freshness under which a player trains in the regeneration group: tired players recover there while the
-    /// others train, so the team needs no free days and no empty slots.
+    /// Forecast freshness on the next match day under which a player trains in the regeneration group, and under which
+    /// the eleven get an extra recovery day: tired players recover there while the others train.
     /// </summary>
-    public const int RegenerationFreshness = 80;
+    public const int RegenerationFreshness = 76;
+    /// <summary>Forecast freshness of the eleven on the match day from which a strain day may be hard (intensity 3).</summary>
+    public const int HardDayForecast = 82;
+    /// <summary>Forecast freshness of the eleven under which strain days are light (intensity 1).</summary>
+    public const int LightDayForecast = 74;
+    /// <summary>Match fatigue (average of the eleven) still left on the day before the match from which its second unit is "Aktive Erholung".</summary>
+    public const double PreMatchRecoveryMatchFatigue = 4;
     /// <summary>Conditioning under which a player who does not play goes into the conditioning group.</summary>
     public const int LowCondition = 85;
     /// <summary>Goal progress from which a player is worth the "Fähigkeiten" group and the boost at the start of the week.</summary>
@@ -82,10 +93,13 @@ public static class WeeklyPlanAdvisor
     public const int MaxGroups = 3;
     /// <summary>Below this freshness a group's hard week (intensity 3) is eased to 2.</summary>
     public const int HardWeekFreshness = 85;
+    /// <summary>
+    /// Strain days in a row after which a calmer day follows: the fitness log has at most six in a row (15.–20.05.2028,
+    /// freshness steady near 72 %), longer blocks are not observed yet – so a calmer day as a precaution.
+    /// </summary>
+    public const int MaxStrainInRow = 6;
     /// <summary>Two matches at most this many days apart form an English week.</summary>
     public const int EnglishWeekGap = 3;
-    /// <summary>Strain days in a row before a regeneration day (game's standard week has three to five).</summary>
-    public const int MaxStrainInRow = 5;
     /// <summary>Training slots per day in the game's training screen.</summary>
     public const int SlotsPerDay = 2;
 
@@ -108,8 +122,11 @@ public static class WeeklyPlanAdvisor
         TrainingUnit.Elfmeter, TrainingUnit.Freistoesse, TrainingUnit.Gymnastik,
     ];
 
-    /// <summary>Average freshness of the eleven from which a set piece may replace the recovery the day before a match.</summary>
-    public const int PreMatchSetPieceFreshness = 90;
+    /// <summary>
+    /// Forecast freshness of the eleven from which a set piece may replace the recovery the day before a match (when no
+    /// match fatigue is left for the recovery to take off).
+    /// </summary>
+    public const int PreMatchSetPieceFreshness = 76;
 
     private static bool IsCorner(TrainingUnit u) => u is TrainingUnit.EckenKurz or TrainingUnit.EckenStrafraum or TrainingUnit.EckenRueckraum;
 
@@ -127,10 +144,18 @@ public static class WeeklyPlanAdvisor
         var available = input.Squad.Where(p => !p.IsInjured(today)).ToList();
         var starters = available.Where(p => input.Starters.Contains(p.Id)).ToList();
         var reserves = available.Where(p => !input.Starters.Contains(p.Id)).ToList();
-        // tired players recover in the regeneration group, so the team's strain follows the others
-        var training = starters.Where(p => p.Freshness >= RegenerationFreshness).ToList();
-        var fresh = training.Count > 0 ? training.Average(p => p.Freshness)
-            : starters.Count > 0 ? starters.Average(p => p.Freshness) : 100;
+        // freshness of the eleven on the next match day, from today's fatigue parts and the days up to it
+        var firstMatch = matches.FirstOrDefault();
+        var extraRecovery = new HashSet<DateOnly>();
+        double Forecast(Player p) => firstMatch == default ? p.Freshness
+            : FreshnessForecast.After(p, ForecastDays(today, firstMatch, played, extraRecovery));
+        double TeamForecast() => starters.Count > 0 ? starters.Average(Forecast) : 100;
+        double MatchFatigue() => starters.Count > 0 ? starters.Average(p => FreshnessForecast.Parts(p).Match) : 0;
+        // match fatigue of the eleven left on the day before the first match (what a recovery unit there could take off)
+        double MatchFatigueBefore() => firstMatch == default || starters.Count == 0 ? 0
+            : starters.Average(p => FreshnessForecast.PartsAfter(p,
+                ForecastDays(today, firstMatch.AddDays(-1), played, extraRecovery)).Match);
+        var fresh = TeamForecast();
         var reservesLowCondition = reserves.Count(p => p.Condition < LowCondition && p.MainPosition != Position.TW);
 
         // needs are used in turn and come round again (tactics are unlearned without training)
@@ -211,16 +236,30 @@ public static class WeeklyPlanAdvisor
                 var second = k == 1
                     ? input.AwayMatches?.Contains(next) == true
                         ? new PlannedUnit(TrainingUnit.Anreise, Loc.T("Unit_Travel"))
-                        : PreMatchUnit(input, fresh, afterAMatch, prepMissing)
+                        : PreMatchUnit(input, fresh, afterAMatch ? double.MaxValue : MatchFatigueBefore(), prepMissing)
                     : TakePrep(3, units) ?? TakeNeed(3, units) ?? new(TrainingUnit.Paesse, Loc.T("Unit_Light"));
                 units.Add(second);
                 Used(second.Unit);
                 days.Add(new PlanDay(d, DayKind.Tapering, 1, units, Loc.T(englishWeek ? "Week_TaperShort" : "Week_Taper")));
                 continue;
             }
+            if (!afterAMatch && k >= 3 && extraRecovery.Count == 0 && fresh < RegenerationFreshness
+                && MatchFatigue() >= FreshnessForecast.RecoveryRelief / 2.0)
+            {
+                // the last match still weighs on the eleven by the next one: one more recovery day (training fatigue
+                // would be gone by then anyway, match fatigue is not)
+                extraRecovery.Add(d);
+                var before = fresh;
+                fresh = TeamForecast();
+                var units = new List<PlannedUnit> { new(TrainingUnit.AktiveErholung, Loc.T("Unit_Recovery")) };
+                units.Add(Filler(3, units, prepOpen));
+                foreach (var u in units) Used(u.Unit);
+                days.Add(new PlanDay(d, DayKind.Regeneration, 1, units, Loc.F("Week_RegenForecast", before, fresh)));
+                strainInRow = 0;
+                continue;
+            }
             if (strainInRow >= MaxStrainInRow && k >= 3)
             {
-                // a lighter day after five strain days in a row: recovery plus one light unit
                 var units = new List<PlannedUnit> { new(TrainingUnit.AktiveErholung, Loc.T("Unit_Recovery")) };
                 units.Add(Filler(3, units, prepOpen));
                 foreach (var u in units) Used(u.Unit);
@@ -229,8 +268,9 @@ public static class WeeklyPlanAdvisor
                 continue;
             }
 
-            // strain day: intensity by freshness; heavy (red) units only three or more days before a match
-            var intensity = fresh >= 90 && k >= 4 && !afterAMatch ? 3 : fresh < 75 ? 1 : 2;
+            // strain day: intensity by the forecast for the match day – training fatigue three or more days before
+            // it is gone by then (14 → 5 → 2 → 1), two days before a little is left; heavy (red) units from three days
+            var intensity = fresh >= HardDayForecast && k >= 3 && !afterAMatch ? 3 : fresh < LightDayForecast ? 1 : 2;
             if (k <= 2 || afterAMatch) intensity = Math.Min(intensity, 2);
             if (days.Count > 0 && days[^1].Intensity >= 3) intensity = Math.Min(intensity, 2); // never two hard days running
             var maxLoad = k >= 3 && intensity > 1 ? 5 : 4;
@@ -247,7 +287,21 @@ public static class WeeklyPlanAdvisor
             days.Add(new PlanDay(d, DayKind.Load, intensity, dayUnits, Loc.F("Week_Load", intensity, fresh)));
         }
 
-        return new WeekPlan(days, Groups(input, starters, reserves), Hints(input, matches, fresh));
+        return new WeekPlan(days, Groups(input, starters, reserves, Forecast), Hints(input, matches, fresh));
+    }
+
+    /// <summary>
+    /// The days from <paramref name="today"/> up to the match as the plan treats the eleven: the day after a match and the
+    /// extra recovery days are recovery without training, the day before the match is the light tapering day, the others
+    /// are strain days at intensity 2 (the usual one; one hard day changes the match day by about one point).
+    /// </summary>
+    internal static IEnumerable<ForecastDay> ForecastDays(DateOnly today, DateOnly match, IReadOnlySet<DateOnly> played,
+        IReadOnlySet<DateOnly> extraRecovery)
+    {
+        for (var d = today; d < match; d = d.AddDays(1))
+            yield return played.Contains(d.AddDays(-1)) || extraRecovery.Contains(d) ? new ForecastDay(0, true)
+                : d.AddDays(1) == match ? new ForecastDay(FreshnessForecast.TaperingLoad, false)
+                : new ForecastDay(FreshnessForecast.TrainingLoad(2), false);
     }
 
     /// <summary>
@@ -257,12 +311,18 @@ public static class WeeklyPlanAdvisor
     /// unknown then).
     /// Corners: short only when they fit the eleven clearly better than corners into the box (<see cref="SceneFit"/>).
     /// </summary>
-    private static PlannedUnit PreMatchUnit(WeekInput input, double fresh, bool afterAMatch, IReadOnlyList<TrainingUnit> prepMissing)
+    /// <param name="matchFatigue">Match fatigue of the eleven left that day; <see cref="double.MaxValue"/> when unknown
+    /// (a match comes before in the plan).</param>
+    internal static PlannedUnit PreMatchUnit(WeekInput input, double fresh, double matchFatigue, IReadOnlyList<TrainingUnit> prepMissing)
     {
         var setPiece = prepMissing.FirstOrDefault(u => PreMatchUnits.Contains(u) && u != TrainingUnit.AktiveErholung, (TrainingUnit)(-1));
-        if (afterAMatch || fresh < PreMatchSetPieceFreshness || (int)setPiece < 0)
+        var unknown = matchFatigue == double.MaxValue;
+        // recovery only takes match fatigue off – with none left a set piece is worth more
+        if (unknown || matchFatigue >= PreMatchRecoveryMatchFatigue || fresh < PreMatchSetPieceFreshness)
             return new PlannedUnit(TrainingUnit.AktiveErholung,
-                afterAMatch ? Loc.T("Unit_PreMatchRecoveryLater") : Loc.F("Unit_PreMatchRecovery", fresh));
+                unknown ? Loc.T("Unit_PreMatchRecoveryLater") : Loc.F("Unit_PreMatchRecovery", fresh));
+        if ((int)setPiece < 0)
+            return new PlannedUnit(TrainingUnit.AktiveErholung, Loc.T("Unit_PreMatchNothingLeft"));
         if (IsCorner(setPiece) && input.SceneFits is { } fits
             && fits.FirstOrDefault(f => f.Style == EngineStyle.CornersShort) is { } shortFit
             && fits.FirstOrDefault(f => f.Style == EngineStyle.CornersBox) is { } boxFit
@@ -339,7 +399,7 @@ public static class WeeklyPlanAdvisor
     /// At most <see cref="MaxGroups"/> groups, by priority: rebuild, regeneration, condition, skills.
     /// A player is in one group only (the first that wants him).
     /// </summary>
-    private static List<PlanGroup> Groups(WeekInput input, List<Player> starters, List<Player> reserves)
+    private static List<PlanGroup> Groups(WeekInput input, List<Player> starters, List<Player> reserves, Func<Player, double> forecast)
     {
         var today = input.Today;
         var groups = new List<PlanGroup>();
@@ -358,7 +418,8 @@ public static class WeeklyPlanAdvisor
         Add(GroupKind.Rebuild, input.Squad.Where(p => p.InjuredUntil is { } u && u >= today.AddDays(-7) && u < today.AddDays(7))
             .OrderBy(p => p.InjuredUntil), Loc.T("Group_Rebuild"));
 
-        Add(GroupKind.Regeneration, starters.Concat(reserves).Where(p => p.Freshness < RegenerationFreshness).OrderBy(p => p.Freshness),
+        // by the forecast for the match day: who is tired now only from training or from the last match recovers anyway
+        Add(GroupKind.Regeneration, starters.Concat(reserves).Where(p => forecast(p) < RegenerationFreshness).OrderBy(forecast),
             Loc.F("Group_Regen", RegenerationFreshness));
 
         Add(GroupKind.Condition, reserves.Where(p => p.Condition < LowCondition && p.MainPosition != Position.TW).OrderBy(p => p.Condition),
@@ -400,6 +461,7 @@ public static class WeeklyPlanAdvisor
             if (best is not null && goals[best.Id].Progress >= 50)
                 hints.Add(Loc.F("Hint_Boost", best.Name, goals[best.Id].Skill.Text(), goals[best.Id].Progress));
         }
+        hints.Add(Loc.T("Hint_Freshness"));
         hints.Add(Loc.T("Hint_Intensity"));
         return hints;
     }

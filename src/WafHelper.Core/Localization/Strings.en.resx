@@ -193,9 +193,10 @@
   <data name="Train_Normal" xml:space="preserve"><value>strength on {1} {0:0.##}, checked in match scenes {3:P0}, learning time {2}</value></data>
   <data name="Train_Philosophy" xml:space="preserve"><value> · fits the philosophy “{0}”</value></data>
   <data name="Unit_Travel" xml:space="preserve"><value>Away match – the game uses this slot for the travel.</value></data>
-  <data name="Unit_PreMatchRecovery" xml:space="preserve"><value>Last unit before the match: recover freshness (starters avg {0:0}).</value></data>
+  <data name="Unit_PreMatchNothingLeft" xml:space="preserve"><value>All set pieces of the opponent preparation were trained this week – active recovery as a calm last unit.</value></data>
+  <data name="Unit_PreMatchRecovery" xml:space="preserve"><value>Last unit before the match: shed match fatigue (starting eleven expected {0:0} % fresh on the match day).</value></data>
   <data name="Unit_PreMatchRecoveryLater" xml:space="preserve"><value>Last unit before the match: recover freshness (after the previous match).</value></data>
-  <data name="Unit_PreMatchSetPiece" xml:space="preserve"><value>Preparation for the opponent – the XI is fresh enough (avg {0:0}).</value></data>
+  <data name="Unit_PreMatchSetPiece" xml:space="preserve"><value>Preparation for the opponent – no match fatigue left to shed, the eleven is fresh enough (expected {0:0} %).</value></data>
   <data name="Unit_PreMatchShortCorners" xml:space="preserve"><value>Preparation for the opponent – short corners suit the XI better ({0}).</value></data>
   <data name="Learn_1" xml:space="preserve"><value>fast</value></data>
   <data name="Learn_2" xml:space="preserve"><value>medium</value></data>
@@ -576,8 +577,10 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Week_Taper" xml:space="preserve"><value>Day before the match: little volume so the players are rested.</value></data>
   <data name="Week_TaperShort" xml:space="preserve"><value>English week: only light training between the matches.</value></data>
   <data name="Week_Free" xml:space="preserve"><value>Day off after the regeneration – the week is long enough.</value></data>
-  <data name="Week_RegenRhythm" xml:space="preserve"><value>Recover after {0} strain days in a row.</value></data>
-  <data name="Week_Load" xml:space="preserve"><value>Strain at intensity {0} (starting eleven {1:0} % fresh).</value></data>
+  <data name="Week_RegenForecast" xml:space="preserve"><value>The match fatigue lingers: the eleven would be only {0:0} % fresh on the match day – active recovery brings them to about {1:0} %.</value></data>
+  <data name="Hint_Freshness" xml:space="preserve"><value>Freshness forecast from the freshness log: training fatigue is gone after two days, match fatigue fades slowly (about 22 % a day) – active recovery right after the match takes about 12 points off it.</value></data>
+  <data name="Week_RegenRhythm" xml:space="preserve"><value>A calmer day after {0} strain days in a row – longer blocks are not in the freshness log yet.</value></data>
+  <data name="Week_Load" xml:space="preserve"><value>Strain at intensity {0} (starting eleven expected {1:0} % fresh on the match day).</value></data>
   <data name="Unit_Recovery" xml:space="preserve"><value>speeds up recovery, only once per day</value></data>
   <data name="Unit_RecoveryEleven" xml:space="preserve"><value>the first eleven recover from the match</value></data>
   <data name="Unit_ReservesGoals" xml:space="preserve"><value>the reserves work on their training goals</value></data>
@@ -591,7 +594,7 @@ Sum {1} · effort {2}/5</value></data>
   <data name="Hint_PrepMissing" xml:space="preserve"><value>Preparation for the match on {0:ddd dd/MM}: no room left for {1}.</value></data>
   <data name="Unit_Goals" xml:space="preserve"><value>the players' training goals</value></data>
   <data name="Group_Rebuild" xml:space="preserve"><value>Back from an injury or about to be – bring them back gently.</value></data>
-  <data name="Group_Regen" xml:space="preserve"><value>Below {0} % freshness – they recover this week while the others train normally.</value></data>
+  <data name="Group_Regen" xml:space="preserve"><value>Expected below {0} % freshness on the match day – they recover this week while the others train normally.</value></data>
   <data name="Group_Condition" xml:space="preserve"><value>No match practice and below {0} % condition – extra conditioning units.</value></data>
   <data name="Group_Skills" xml:space="preserve"><value>Training goal from {0} % – keep working intensively.</value></data>
   <data name="Hint_EnglishWeek" xml:space="preserve"><value>English week: {0:ddd dd/MM} and {1:ddd dd/MM} – no strain in between, consider rotation.</value></data>

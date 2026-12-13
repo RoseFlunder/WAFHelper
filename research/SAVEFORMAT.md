@@ -413,6 +413,19 @@ saves around "Spielermarkt sondieren" for a new country.
   writes into, and the effect of the regeneration group (intensity 1) and "Aktive Erholung". Note the training units
   of each day next to the log; the game does not store them readably.
 
+* **Measured with the log (24.04.–26.05.2028, three replayed weeks, 13.12.2026):**
+  - parts 42–45 are the training days in turn: a strain day writes about 9 / 12 / 14 (intensity 1 / 2 / 3; extra groups
+    up to 20); what is left the next day: × 0.33 after a strain day, × 0.25 after a recovery day, × 0.11 after a day
+    without strain (day before the match, free day), which adds nothing itself;
+  - parts 46–47 are the last two matches: about 30 for 90 minutes, × 0.78 per day with or without training;
+  - a recovery day takes about 12 off the match part at once (30 → 18, 21 → 9, 13 → 5), about 6 more later that day;
+  - part 48 hardly moved in a month (9–12) – lasting fatigue;
+  - byte 49 is the same for the whole squad on a day: the day type of the plan (224 strain day, 160 recovery,
+    96 free / day before the match / match day, 32 on match days in one week);
+  - six strain days in a row kept the eleven at 67–73 %, one free day brought them to 90 %.
+  `FreshnessForecast` uses these numbers; back-tested on 44 Monday → Friday runs of starters with the actual daily
+  loads: mean error 2.5 points, bias −0.6. The week plan now goes by the forecast for the match day.
+
 ### Training impression and satisfaction reasons (open)
 * Game texts: training impression `ID_TRAININGSEINDRUCK_0…7` = hat nicht trainiert, miserabel, schwach, unauffällig,
   normal, gut, stark, top ("bezieht sich in der Regel auf die letzte Woche … bestimmt vor allem die Form derjenigen

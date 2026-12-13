@@ -178,7 +178,11 @@ public class WeeklyPlanTests(ITestOutputHelper output)
         Dump(plan);
         Assert.Equal(14, plan.Days.Count);
         Assert.DoesNotContain(plan.Days, d => d.Kind is DayKind.Match or DayKind.Tapering);
-        Assert.Equal([DayKind.Regeneration, DayKind.Load], plan.Days.Skip(5).Take(2).Select(d => d.Kind));
+        // no match fatigue to shed: daily training keeps the eleven near 72 % but builds nothing up (fitness log,
+        // six training days in a row 15.–20.05.2028); longer blocks are not observed, so a calmer day after six
+        Assert.Equal(Enumerable.Repeat(DayKind.Load, WeeklyPlanAdvisor.MaxStrainInRow).Append(DayKind.Regeneration),
+            plan.Days.Take(WeeklyPlanAdvisor.MaxStrainInRow + 1).Select(d => d.Kind));
+        Assert.DoesNotContain(plan.Days.Zip(plan.Days.Skip(1)), p => p.First.Intensity >= 3 && p.Second.Intensity >= 3);
         Assert.All(plan.Days, d => Assert.Equal(WeeklyPlanAdvisor.SlotsPerDay, d.Units.Count));
     }
     [Fact]
